@@ -511,12 +511,16 @@ export type DynamicProbeResult = typeof DynamicProbeResult.Type;
 
 // ── Agent apply result ───────────────────────────────────────────────────────────
 
+export const DynamicModState = Schema.Literals(["pending-add", "pending-update", "kept"]);
+export type DynamicModState = typeof DynamicModState.Type;
+
 const DynamicModApplied = Schema.Struct({
   ok: Schema.Literal(true),
   id: DynamicModId,
   revision: DynamicModRevision,
   unchanged: Schema.optionalKey(Schema.Literal(true)),
-  state: Schema.Literals(["pending-add", "pending-update"]),
+  /** `kept` only when an unchanged apply hit the revision the active view already pins. */
+  state: DynamicModState,
   compile: DynamicCompileSummary,
   mount: DynamicMountReport,
   /** One line telling the agent what to do next. */
@@ -654,9 +658,6 @@ export function resolveDynamicCapabilityDecision(
 }
 
 // ── Index (the only thing pushed) ────────────────────────────────────────────────
-
-export const DynamicModState = Schema.Literals(["pending-add", "pending-update", "kept"]);
-export type DynamicModState = typeof DynamicModState.Type;
 
 export const DynamicModStatus = Schema.Literals(["ok", "errored", "quarantined"]);
 export type DynamicModStatus = typeof DynamicModStatus.Type;
