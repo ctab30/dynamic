@@ -205,7 +205,7 @@ function SubagentRowTrailing(props: {
       )}
     >
       {showLabel ? (
-        <span className={props.attention ? "font-medium" : undefined}>
+        <span className={props.attention ? "font-normal" : undefined}>
           {props.attention ?? threadRelationshipStatusLabel(props.status, m)}
         </span>
       ) : null}
@@ -243,7 +243,7 @@ function SubagentRowLayout(props: {
       {props.avatar}
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="min-w-0 truncate text-sm font-medium text-foreground">
+          <span className="min-w-0 truncate text-sm font-normal text-foreground">
             {props.title}
           </span>
           {props.titleBadge}
@@ -413,7 +413,7 @@ function RemoteSubagentRow(props: {
         triggerProps={opener ? trigger(opener.open, { panel: opener.mode === "linked" }) : null}
         tooltip={
           <TooltipPopup side="left">
-            <span className="block font-medium">{title}</span>
+            <span className="block font-normal">{title}</span>
             <span className="block text-muted-foreground">
               {opener?.mode === "linked"
                 ? gt`Read the thread on ${{ label: remoteChild.label }}`
@@ -696,7 +696,7 @@ function SubagentRowItem(props: {
             </ThreadHoverCardPopup>
           ) : (
             <TooltipPopup side="left">
-              <span className="block font-medium">{title}</span>
+              <span className="block font-normal">{title}</span>
               <span className="block text-muted-foreground">
                 {attention ?? threadRelationshipStatusLabel(status, m)}
               </span>
@@ -777,7 +777,7 @@ function SubagentRowItem(props: {
                     setPhaseOpen((current) => new Map(current).set(phase.index, !isOpen))
                   }
                   style={{ paddingLeft: `${0.5 + Math.min(depth + 1, 3) * 1.25}rem` }}
-                  className="flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md pr-2 text-left text-2xs font-medium text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                  className="flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md pr-2 text-left text-2xs font-normal text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                 >
                   <span aria-hidden className="-ml-2 h-5 w-px shrink-0 bg-border/70" />
                   <ChevronDownIcon
@@ -893,7 +893,7 @@ function EnabledThreadSubagentsPanel({ threadRef }: { readonly threadRef: Scoped
         ) : (
           <>
             <BotIcon aria-hidden className="size-6 text-muted-foreground/60" />
-            <p className="text-sm font-medium">
+            <p className="text-sm font-normal">
               {familyReadState === "failed" ? (
                 <T>Could not load subagents</T>
               ) : (

@@ -31,7 +31,7 @@ const GNOME_ACCESS_COPY = {
   "not-installed": {
     title: msg("Install the extension"),
     description: msg(
-      "The T3 Code GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
+      "The Dynamic GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
     ),
   },
   "restart-required": {
@@ -48,7 +48,7 @@ const GNOME_ACCESS_COPY = {
   },
   disabled: {
     title: msg("Enable the extension"),
-    description: msg("Enable T3 Code SnapShots to start capturing windows."),
+    description: msg("Enable Dynamic SnapShots to start capturing windows."),
   },
   enabled: {
     title: msg("Capture is ready"),
@@ -60,7 +60,7 @@ const GNOME_ACCESS_COPY = {
   },
   error: {
     title: msg("Couldn't set up the extension"),
-    description: msg("Check T3 Code SnapShots in GNOME Extensions, then try again."),
+    description: msg("Check Dynamic SnapShots in GNOME Extensions, then try again."),
   },
 };
 
@@ -177,7 +177,7 @@ export function SnapShotSetupDialog({
                     helper?.status === "update-required"
                       ? gt`Update the capture helper`
                       : gt`Allow snapshots`,
-                  description: gt`T3 Code's capture helper lets you capture other apps and return to your draft. It's included with T3 Code.`,
+                  description: gt`Dynamic's capture helper lets you capture other apps and return to your draft. It's included with Dynamic.`,
                 }
           : backend === "niri"
             ? {
@@ -252,7 +252,7 @@ export function SnapShotSetupDialog({
         <WizardPanel>
           <div className="space-y-4 text-sm">
             <div className="space-y-2" aria-live="polite">
-              <h3 className="flex items-center gap-2 font-medium">{title}</h3>
+              <h3 className="flex items-center gap-2 font-semibold">{title}</h3>
               <DialogDescription>{description}</DialogDescription>
             </div>
             {step === "access" ? (
@@ -362,7 +362,7 @@ export function SnapShotSetupDialog({
                   ))}
                   {step === "access" && (backend === "gnome" || helperBackend) ? (
                     <p>
-                      <T>Included with T3 Code. No download needed.</T>
+                      <T>Included with Dynamic. No download needed.</T>
                     </p>
                   ) : null}
                   {step === "access" && backend === "gnome" && extension?.status === "enabled" ? (

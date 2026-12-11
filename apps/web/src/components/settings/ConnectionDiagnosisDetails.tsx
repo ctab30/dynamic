@@ -181,7 +181,7 @@ export function ConnectionDiagnosisPanel({
         ))}
       </ol>
       <div>
-        <p className="font-medium text-foreground">
+        <p className="font-normal text-foreground">
           <T>What to try</T>
         </p>
         <ol className="list-decimal pl-4 text-muted-foreground">

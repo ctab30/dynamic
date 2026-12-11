@@ -108,9 +108,7 @@ export function AgentRowLayout({
         />
       </RowIcon>
       <div className="min-w-0 flex-1">
-        <span className={cn("block truncate text-sm text-foreground", !compact && "font-medium")}>
-          {name}
-        </span>
+        <span className="block truncate text-sm text-foreground">{name}</span>
         {detail ? (
           <div className="line-clamp-2 text-xs leading-relaxed break-words text-muted-foreground">
             {detail}
@@ -124,7 +122,7 @@ export function AgentRowLayout({
 
 export function ReadyMark() {
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success-foreground">
+    <span className="inline-flex items-center gap-1.5 text-xs font-normal text-success-foreground">
       <CheckIcon className="size-3.5" />
       <T context="agent status">Ready</T>
     </span>
@@ -785,7 +783,7 @@ function StepItem({
 
 function StepTitle({ children, done }: { readonly children: ReactNode; readonly done: boolean }) {
   return (
-    <p className={cn("leading-5 text-foreground", done ? "font-normal" : "font-medium")}>
+    <p className={cn("leading-5 text-foreground", done ? "font-normal" : "font-semibold")}>
       {children}
     </p>
   );
@@ -1293,9 +1291,7 @@ function CopyCodeStep({
   return (
     <>
       {title}
-      <code className="mt-1 block font-mono text-2xl tracking-widest text-foreground select-all">
-        {code}
-      </code>
+      <code className="mt-1 block font-mono text-2xl text-foreground select-all">{code}</code>
       {error}
       <StepActions>
         <Button

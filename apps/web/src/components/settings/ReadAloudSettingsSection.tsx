@@ -144,7 +144,7 @@ function LocalSpeechModel({
       <div className="flex flex-col gap-2.5 @min-[28rem]/voice-models:flex-row @min-[28rem]/voice-models:items-start @min-[28rem]/voice-models:gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-sm font-medium leading-5">{model.name}</span>
+            <span className="text-sm font-normal leading-5">{model.name}</span>
             {recommended && (
               <Badge variant="outline">
                 <StarIcon className="mr-1 size-3" />
@@ -961,7 +961,7 @@ export function ReadAloudSettingsSection() {
                     ? readAloudController.stop()
                     : void readAloudController.start(
                         "read-aloud-preview",
-                        gt`This is T3 Code. Your agent’s response is ready to read aloud.`,
+                        gt`This is Dynamic. Your agent’s response is ready to read aloud.`,
                         settings,
                       )
                 }

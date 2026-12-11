@@ -1,60 +1,67 @@
+/* Floating surfaces (doctrine §3.8-3.9). Sheets, dialogs, menus, popovers and the palette are
+   thick glass: a fill at least 86% opaque, so labels stay legible over anything behind, and the
+   float shadow. The shadow's 0.5px ring is the edge, so these surfaces draw no CSS border (R8).
+   The Glass opacity setting can only make them more solid. */
 @utility dialog-glass {
-  background: color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
-  border-color: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--contrast-foreground) 10%, transparent),
-    var(--foreground) var(--appearance-contrast-border-boost)
-  );
-  box-shadow: 0 24px 64px -24px rgb(0 0 0 / 65%);
-
-  @variant dark {
-    border-color: color-mix(
-      in srgb,
-      color-mix(in srgb, var(--color-white) 8%, transparent),
-      var(--foreground) var(--appearance-contrast-border-boost)
-    );
-    box-shadow:
-      inset 0 1px rgb(255 255 255 / 4%),
-      0 24px 72px -20px rgb(0 0 0 / 90%);
-  }
+  background: color-mix(in srgb, var(--popover) max(var(--glass-opacity), 86%), transparent);
+  -webkit-backdrop-filter: var(--glass-thick-filter, blur(32px) saturate(180%));
+  backdrop-filter: var(--glass-thick-filter, blur(32px) saturate(180%));
+  border-color: transparent;
+  box-shadow: var(--shadow-float);
 
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     background: var(--popover) !important;
   }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
+/* A sheet does not blur the window behind it: a light dim is enough to set it apart. */
 @utility dialog-backdrop {
-  background: color-mix(in srgb, var(--background) 60%, transparent);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgb(0 0 0 / 10%);
 
   @variant dark {
-    background: color-mix(in srgb, var(--background) 64%, transparent);
+    background: rgb(0 0 0 / 30%);
   }
 }
 
 @utility dropdown-glass {
-  --dropdown-glass-surface: var(--popover);
-  @supports (color: oklch(from white l c h / 1)) {
-    --dropdown-glass-surface: oklch(from var(--popover) l c h / 1);
-  }
-  background: color-mix(
-    in srgb,
-    var(--dropdown-glass-surface) 18%,
-    color-mix(in srgb, var(--dropdown-glass-surface) var(--glass-opacity), transparent)
-  );
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid
-    color-mix(
-      in srgb,
-      color-mix(in srgb, var(--contrast-foreground) 10%, transparent),
-      var(--foreground) var(--appearance-contrast-border-boost)
-    );
+  background: color-mix(in srgb, var(--popover) max(var(--glass-opacity), 86%), transparent);
+  -webkit-backdrop-filter: var(--glass-thick-filter, blur(32px) saturate(180%));
+  backdrop-filter: var(--glass-thick-filter, blur(32px) saturate(180%));
+  box-shadow: var(--shadow-float);
 
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    background: var(--dropdown-glass-surface) !important;
+    background: var(--popover) !important;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* An inactive window's glass goes opaque (doctrine §3.9). */
+html[data-window-active="false"] :is(.dialog-glass, .dropdown-glass) {
+  background: var(--popover);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The panel's add-surface button appears with the tab bar's hover or keyboard focus, and stays
+   while its menu is open; its slot stays reserved so the tabs never shift. Touch always shows it. */
+@media (hover: hover) and (pointer: fine) {
+  [data-right-panel-tabbar] [data-panel-add-surface] {
+    transition: opacity var(--dur-quick, 150ms) var(--ease-fade, ease);
+  }
+
+  [data-right-panel-tabbar]:not(:hover, :focus-within)
+    [data-panel-add-surface]:not([data-popup-open]) {
+    opacity: 0;
   }
 }

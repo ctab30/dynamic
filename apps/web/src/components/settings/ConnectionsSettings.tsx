@@ -1134,7 +1134,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
         {desktopWslState.enabled ? (
           <SettingsRow
             title={gt`WSL only`}
-            description={gt`Run only the WSL backend. T3 Code restarts when this changes.`}
+            description={gt`Run only the WSL backend. Dynamic restarts when this changes.`}
             className="bg-muted/20 pl-7 sm:pl-8"
             control={
               <Switch
@@ -1470,7 +1470,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             ) : null}
             {accessEnvironment ? (
               <details className="group px-3 sm:px-4">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-normal outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                   <T>Permissions</T>
                   <ChevronRightIcon
                     aria-hidden
@@ -1568,8 +1568,8 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                   {pendingDesktopServerExposureMode === "network-accessible"
-                    ? gt`Let your other devices connect to T3 Code over the network. Pair devices to give them access. T3 Code will restart.`
-                    : gt`Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. T3 Code will restart.`}
+                    ? gt`Let your other devices connect to Dynamic over the network. Pair devices to give them access. Dynamic will restart.`
+                    : gt`Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. Dynamic will restart.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -1627,15 +1627,15 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 <AlertDialogDescription>
                   {pendingWslChange?.kind === "disable"
                     ? pendingWslChange.wasWslOnly
-                      ? gt`T3 Code will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.`
-                      : gt`The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in T3 Code until you re-enable WSL.`
+                      ? gt`Dynamic will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.`
+                      : gt`The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in Dynamic until you re-enable WSL.`
                     : pendingWslChange?.kind === "distro"
-                      ? gt`T3 Code will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.`
+                      ? gt`Dynamic will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.`
                       : pendingWslChange?.kind === "enable"
                         ? gt`Run the WSL backend alongside the Windows one, or stop the Windows backend and use only WSL? You can change this later from Settings.`
                         : pendingWslChange?.nextValue
-                          ? gt`T3 Code will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.`
-                          : gt`T3 Code will restart and bring the Windows backend back up alongside WSL.`}
+                          ? gt`Dynamic will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.`
+                          : gt`Dynamic will restart and bring the Windows backend back up alongside WSL.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -1723,7 +1723,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                   <T>Disable Tailscale HTTPS?</T>
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  <T>T3 Code will restart the local backend without Tailscale Serve.</T>
+                  <T>Dynamic will restart the local backend without Tailscale Serve.</T>
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -1764,14 +1764,14 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 </DialogTitle>
                 <DialogDescription>
                   <T>
-                    T3 Code will restart the local backend with Tailscale Serve enabled and ask
+                    Dynamic will restart the local backend with Tailscale Serve enabled and ask
                     Tailscale to proxy HTTPS traffic to this backend.
                   </T>
                 </DialogDescription>
               </DialogHeader>
               <DialogPanel>
                 <label className="block">
-                  <span className="text-sm font-medium text-foreground">
+                  <span className="text-sm font-normal text-foreground">
                     <T>HTTPS port</T>
                   </span>
                   <Input
@@ -1791,8 +1791,8 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                     <T>Enter a port from 1 to 65535.</T>
                   </p>
                 ) : null}
-                <div className="rounded-md border border-border/70 bg-muted/20 px-3 py-2">
-                  <p className="text-xs font-medium text-muted-foreground">
+                <div className="rounded-md bg-fill-3 px-3 py-2">
+                  <p className="text-xs font-normal text-muted-foreground">
                     <T>HTTPS endpoint</T>
                   </p>
                   <Tooltip>
@@ -1932,12 +1932,12 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
               return (
                 <Fragment key={environment.environmentId}>
                   {showPinnedHeading ? (
-                    <div className="bg-muted/20 px-3 py-1.5 text-xs font-medium text-muted-foreground sm:px-4">
+                    <div className="bg-muted/20 px-3 py-1.5 text-xs font-normal text-muted-foreground sm:px-4">
                       <T context="section heading for pinned environments">Pinned</T>
                     </div>
                   ) : null}
                   {showOtherHeading ? (
-                    <div className="bg-muted/20 px-3 py-1.5 text-xs font-medium text-muted-foreground sm:px-4">
+                    <div className="bg-muted/20 px-3 py-1.5 text-xs font-normal text-muted-foreground sm:px-4">
                       <T context="section heading for unpinned environments">Other environments</T>
                     </div>
                   ) : null}

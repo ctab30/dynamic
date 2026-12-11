@@ -321,7 +321,7 @@ export default function EpubViewer(props: {
             role="alert"
             className="flex flex-1 flex-col items-center justify-center gap-1 px-6 text-center"
           >
-            <p className="text-sm font-medium">
+            <p className="text-sm font-normal">
               <T>No preview for this file</T>
             </p>
             <p className="max-w-sm text-xs text-muted-foreground">

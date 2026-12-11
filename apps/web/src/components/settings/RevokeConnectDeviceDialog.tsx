@@ -94,7 +94,7 @@ function RevokeConnectDeviceDialogPopup({
             onCheckedChange={(checked) => setTurnOnApproval(checked === true)}
           />
           <span className="min-w-0">
-            <span className="block text-sm font-medium text-foreground">
+            <span className="block text-sm font-normal text-foreground">
               <T>Require approval for new devices</T>
             </span>
             <span className="block text-xs text-muted-foreground">

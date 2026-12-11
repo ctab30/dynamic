@@ -81,7 +81,7 @@ export function ModelBenchmarks({
             {score ? (
               <T>
                 <Var>{languageLabel(code, locale)}</Var>:{" "}
-                <strong className="font-medium text-foreground">
+                <strong className="font-normal text-foreground">
                   <Var>{score.grade}</Var>
                 </strong>{" "}
                 (<Var>{decimal.format(score.errorPercent)}</Var>% error)
@@ -103,7 +103,7 @@ export function ModelBenchmarks({
           ) : (
             <T>
               Speed:{" "}
-              <strong className="font-medium text-foreground">
+              <strong className="font-normal text-foreground">
                 <Var>{decimal.format(seconds)}</Var> s
               </strong>{" "}
               / 30 s

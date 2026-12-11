@@ -18,11 +18,13 @@ export function SettingsGroup({
       className={cn(
         "relative overflow-visible text-foreground",
         variant === "grouped"
-          ? "rounded-xl border border-border/60 bg-card/40 shadow-xs/5"
+          ? // Inset-grouped (System Settings): canvas rows on the under-page ground, no border.
+            "rounded-xl bg-background"
           : "space-y-1",
         variant === "grouped" &&
           divided &&
-          "*:not-first:border-t *:not-first:border-border/50 [&>[data-slot=settings-row]]:rounded-none",
+          // Hairlines between rows, inset to the row's text.
+          "*:not-first:relative *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:inset-x-3 *:not-first:before:top-0 *:not-first:before:h-(--hairline) *:not-first:before:bg-sep sm:*:not-first:before:inset-x-4 [&>[data-slot=settings-row]]:rounded-none",
         className,
       )}
     />

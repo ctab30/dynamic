@@ -109,7 +109,7 @@ export default function VirtualTablePreview(props: {
               {props.header.map((cell, i) => (
                 <th
                   key={i}
-                  className="min-w-32 max-w-80 border-b px-3 py-1.5 text-left font-medium whitespace-nowrap"
+                  className="min-w-32 max-w-80 border-b px-3 py-1.5 text-left font-normal whitespace-nowrap"
                 >
                   {cell}
                 </th>
@@ -167,7 +167,7 @@ export default function VirtualTablePreview(props: {
           {!props.source ? (
             <div
               role="row"
-              className="relative z-10 flex min-h-[29px] shrink-0 border-b border-border bg-muted/60 font-medium backdrop-blur"
+              className="relative z-10 flex min-h-[29px] shrink-0 border-b border-border bg-muted/60 font-normal backdrop-blur"
             >
               <div className="sticky left-0 z-10 w-14 shrink-0 border-r border-border bg-background" />
               <div style={{ width: offset(firstColumn), flexShrink: 0 }} />

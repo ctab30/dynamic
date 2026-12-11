@@ -132,7 +132,7 @@ export function NewProjectSummary(props: {
   const environment = props.environmentLabel;
   return (
     <div className="p-2 pb-0">
-      <div className="flex min-h-8 items-center rounded-sm px-2 py-1.5">
+      <div className="flex min-h-8 items-center rounded-lg px-2 py-1.5">
         <PickerRowContent
           variant="palette"
           icon={<FolderGit2Icon className={ITEM_ICON_CLASS} />}
@@ -140,7 +140,7 @@ export function NewProjectSummary(props: {
             <span className="truncate">{props.name.length > 0 ? props.name : gt`New project`}</span>
           }
           description={
-            <span className="truncate text-muted-foreground/85 text-xs">
+            <span className="truncate text-label-2 text-caption">
               {props.name.length > 0
                 ? environment === null
                   ? gt`Creates ${{ path: props.pathPreview }}`
@@ -163,16 +163,16 @@ export function RemoteRepositorySummary(props: {
 }) {
   return (
     <div className="shrink-0 p-2 pb-0">
-      <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">
+      <div className="px-2 py-1.5 font-semibold text-label-2 text-caption">
         <T>Repository</T>
       </div>
-      <div className="flex min-h-8 items-center rounded-sm px-2 py-1.5">
+      <div className="flex min-h-8 items-center rounded-lg px-2 py-1.5">
         <PickerRowContent
           variant="palette"
           icon={remoteProjectSourceIcon(props.source, ITEM_ICON_CLASS)}
           title={<span className="truncate">{props.title}</span>}
           description={
-            <span className="truncate text-muted-foreground/85 text-xs">{props.description}</span>
+            <span className="truncate text-label-2 text-caption">{props.description}</span>
           }
         />
       </div>

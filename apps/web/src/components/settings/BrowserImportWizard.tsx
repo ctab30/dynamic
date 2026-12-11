@@ -285,12 +285,12 @@ function FullDiskAccessStep({
       <DialogHeader>
         <DialogTitle>
           <T>
-            Let T3 Code read <Var>{source.name}</Var>&rsquo;s cookies
+            Let Dynamic read <Var>{source.name}</Var>&rsquo;s cookies
           </T>
         </DialogTitle>
         <DialogDescription>
           <T>
-            To import cookies from <Var>{source.name}</Var>, T3 Code needs Full Disk Access. Turn it
+            To import cookies from <Var>{source.name}</Var>, Dynamic needs Full Disk Access. Turn it
             on in System Settings, then come back to finish the import. You can revoke it again once
             the import is done.
           </T>
@@ -323,8 +323,8 @@ function FullDiskAccessStep({
         {!permission.isReady(["fullDiskAccess"]) ? (
           <p className="mt-3 text-xs text-muted-foreground">
             {stillRequired
-              ? gt`Access is still required. Quit and reopen T3 Code if you just allowed it, then retry the import.`
-              : gt`If access doesn't update after you allow it, quit and reopen T3 Code, then retry the import.`}
+              ? gt`Access is still required. Quit and reopen Dynamic if you just allowed it, then retry the import.`
+              : gt`If access doesn't update after you allow it, quit and reopen Dynamic, then retry the import.`}
           </p>
         ) : null}
       </DialogPanel>
@@ -386,7 +386,7 @@ function ConfigureStep({
       <DialogPanel>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
           <section className="flex-1 space-y-2">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-normal text-muted-foreground">
               {gt({ context: "source browser profile" })`From`}
             </p>
             {source.profiles.map((profile) => (
@@ -404,7 +404,7 @@ function ConfigureStep({
             <ArrowRightIcon className="hidden size-4 sm:block" />
           </div>
           <section className="flex-1 space-y-2">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-normal text-muted-foreground">
               {gt({ context: "destination profile" })`Into`}
             </p>
             {canCreateProfile ? (
@@ -471,7 +471,7 @@ function SelectableTile({
       )}
     >
       <span className="min-w-0">
-        <span className="block truncate text-sm font-medium text-foreground">{title}</span>
+        <span className="block truncate text-sm font-normal text-foreground">{title}</span>
         {subtitle ? (
           <span className="block truncate text-xs tabular-nums text-muted-foreground">
             {subtitle}
@@ -605,7 +605,7 @@ function DoneStep({
       </DialogHeader>
       {skippedDomains.length > 0 ? (
         <DialogPanel>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="text-xs font-normal text-muted-foreground">
             {gt({ context: "heading, cookie domains that were skipped" })`Skipped`}
           </p>
           <p className="mt-1 text-sm text-foreground">{formatSkippedDomains(skippedDomains, m)}</p>

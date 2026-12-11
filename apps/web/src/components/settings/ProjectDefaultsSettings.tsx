@@ -420,7 +420,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
                         className="min-w-64"
                       >
                         <div className="grid gap-0.5">
-                          <span className="inline-flex items-center gap-1.5 font-medium">
+                          <span className="inline-flex items-center gap-1.5 font-normal">
                             <Icon className="size-3.5 shrink-0 text-muted-foreground" />
                             {m(option.label)}
                           </span>

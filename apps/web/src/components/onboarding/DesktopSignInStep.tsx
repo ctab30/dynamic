@@ -268,8 +268,8 @@ function SignInPage({
         {/* Short windows tighten spacing so Skip stays in view at the minimum window size. */}
         <div className="flex min-h-0 flex-1 overflow-y-auto scrollbar-gutter-both px-5 pt-3 pb-10 [@media(max-height:30rem)]:pt-1 [@media(max-height:30rem)]:pb-3">
           <div className="m-auto w-full max-w-98">
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-              <T>Welcome to T3 Code</T>
+            <h1 className="text-3xl font-semibold text-foreground">
+              <T>Welcome to Dynamic</T>
             </h1>
             <p className="mt-2.5 text-sm text-muted-foreground [@media(max-height:30rem)]:mt-1.5">
               <T>Sign in below for the best experience</T>

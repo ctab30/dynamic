@@ -198,7 +198,7 @@ function TrackerRow({
                 )}
               />
             </span>
-            <span className="truncate text-sm font-medium text-foreground">
+            <span className="truncate text-sm font-normal text-foreground">
               {tracker.displayName}
             </span>
             {tracker.workspace ? (

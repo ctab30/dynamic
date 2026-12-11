@@ -267,7 +267,7 @@ function UnknownWhenVariableWarning({
   return (
     <WarningTooltipIcon label={label} focusable={focusable} className="size-4.5">
       <T>
-        T3 Code does not recognize this condition yet. It can still be saved, but it may not match
+        Dynamic does not recognize this condition yet. It can still be saved, but it may not match
         unless the runtime provides it.
       </T>
     </WarningTooltipIcon>
@@ -411,7 +411,7 @@ function WhenExpressionNodeEditor({
     return (
       <div
         className={cn(
-          "space-y-2 rounded-lg border border-border/70 bg-muted/20 p-2",
+          "space-y-2 rounded-lg bg-fill-3 p-2",
           depth > 0 && "border-border/50 bg-background/50",
         )}
       >
@@ -513,7 +513,7 @@ function WhenExpressionNodeEditor({
   return (
     <div
       className={cn(
-        "space-y-2 rounded-lg border border-border/60 bg-muted/10 p-2",
+        "space-y-2 rounded-lg bg-fill-3 p-2",
         depth > 0 && "border-border/70 bg-background/55",
       )}
     >
@@ -634,7 +634,7 @@ function WhenExpressionBuilder({
     <div className="w-[min(34rem,calc(100vw-2rem))] space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-sm font-medium text-foreground">
+          <div className="text-sm font-normal text-foreground">
             {gt({ context: "heading for keybinding conditions" })`When`}
           </div>
         </div>
@@ -697,7 +697,7 @@ function WhenExpressionBuilder({
               onRemove={() => updateExpressionValue(undefined)}
             />
           ) : (
-            <div className="rounded-md border border-dashed border-border/80 bg-muted/15 p-3">
+            <div className="rounded-md border-dashed bg-fill-3 p-3">
               <div className="flex flex-wrap gap-2">
                 <Button type="button" size="compact" onClick={addRootCondition}>
                   <PlusIcon className="size-3.5" />

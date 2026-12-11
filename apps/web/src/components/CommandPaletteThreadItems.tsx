@@ -155,20 +155,26 @@ function useThreadActionItems(input: {
           providerEntryByEnvironmentAndInstanceId.get(
             `${thread.environmentId}:${modelInstanceId}`,
           ) ?? null;
+        const project = projectByKey.get(`${thread.environmentId}:${thread.projectId}`) ?? null;
+        // Name the machine only when it tells rows apart: several environments, or no project.
+        const showEnvironment = environments.length > 1 || (project === null && !projectTitle);
         return (
           <ThreadCommandSubtitle
-            project={projectByKey.get(`${thread.environmentId}:${thread.projectId}`) ?? null}
+            project={project}
             projectTitle={projectTitle ?? null}
             environmentLabel={
-              projectEnvironmentLocationById.get(thread.environmentId)?.label ??
-              gt({ context: "machine location" })`Remote`
+              showEnvironment
+                ? (projectEnvironmentLocationById.get(thread.environmentId)?.label ??
+                  gt({ context: "machine location" })`Remote`)
+                : null
             }
             branch={thread.branch}
             worktreePath={thread.worktreePath}
             isCurrent={
               thread.id === activeThread?.id && thread.environmentId === activeThread.environmentId
             }
-            driverKind={providerEntry?.driverKind ?? null}
+            // The row's glyph and words carry the thread; the agent behind it is one click away.
+            driverKind={null}
             providerDisplayName={
               thread.runtime?.providerName ?? providerEntry?.displayName ?? modelInstanceId
             }

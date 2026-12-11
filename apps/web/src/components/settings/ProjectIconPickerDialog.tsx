@@ -163,7 +163,7 @@ function ProjectIconPickerBody({
 
         {mode !== "emoji" ? (
           <div>
-            <div className="mb-2 text-xs font-medium text-muted-foreground">
+            <div className="mb-2 text-xs font-normal text-muted-foreground">
               <T>Color</T>
             </div>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label={gt`Icon color`}>
@@ -247,7 +247,7 @@ function ProjectIconPickerBody({
               className="size-12"
             />
             <div className="flex-1 space-y-2">
-              <label htmlFor="project-monogram" className="text-sm font-medium">
+              <label htmlFor="project-monogram" className="text-sm font-normal">
                 <T>Letters</T>
               </label>
               <Input
@@ -288,7 +288,7 @@ function ProjectIconPickerBody({
               </div>
             </ScrollArea>
             <div>
-              <div className="mb-2 text-xs font-medium text-muted-foreground">
+              <div className="mb-2 text-xs font-normal text-muted-foreground">
                 <T>Or paste any emoji</T>
               </div>
               <Input

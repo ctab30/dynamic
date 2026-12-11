@@ -182,6 +182,12 @@ export const DIFF_VIEW_UNSAFE_CSS = `${DIFF_SURFACE_THEME_UNSAFE_CSS}
   flex-shrink: 0;
 }
 
+/* A modified file is the ordinary case: its glyph stays neutral so only added and deleted files
+   carry color, beside the counts that already say what changed. */
+[data-diffs-header] :is([data-change-icon="change"], [data-change-icon^="rename"]) {
+  color: color-mix(in srgb, var(--code-foreground) 50%, var(--code-background)) !important;
+}
+
 [data-title] {
   cursor: pointer;
   transition: color 120ms ease;

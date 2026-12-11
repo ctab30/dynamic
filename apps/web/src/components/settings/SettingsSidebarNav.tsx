@@ -324,7 +324,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
         }
       }}
       className={cn(
-        "flex w-60 shrink-0 flex-col border-e bg-sidebar text-sidebar-foreground max-md:w-14",
+        "flex w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground max-md:w-14",
         compactSearchOpen &&
           "max-md:absolute max-md:inset-y-0 max-md:start-0 max-md:z-10 max-md:w-full",
       )}
@@ -334,11 +334,11 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
           <div className="flex flex-col gap-2">
             <div
               className={cn(
-                "flex h-8 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
+                "flex h-7 items-center gap-2 rounded-md bg-fill-3 px-2 py-1 text-sm text-label-2",
                 !compactSearchOpen && "max-md:hidden",
               )}
             >
-              <SearchIcon className="size-4 shrink-0 text-sidebar-muted-foreground/80" />
+              <SearchIcon className="size-4 shrink-0 text-label-2" />
               {/* Native search inputs clear on Escape even during IME composition. */}
               <SidebarInput
                 ref={searchInputRef}
@@ -384,10 +384,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
               )}
             </div>
             {isSearching && results.length === 0 ? (
-              <p
-                role="status"
-                className="px-2 py-6 text-center text-xs text-sidebar-muted-foreground"
-              >
+              <p role="status" className="px-2 py-6 text-center text-caption text-label-2">
                 <T>No settings found</T>
               </p>
             ) : null}
@@ -425,12 +422,12 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                       <PickerRowContent
                         icon={<SettingsSectionIcon to={item.to} />}
                         title={
-                          <span className="truncate text-sm font-medium text-sidebar-foreground">
+                          <span className="truncate text-sm text-sidebar-foreground">
                             {m(item.title)}
                           </span>
                         }
                         description={
-                          <span className="truncate text-2xs text-sidebar-muted-foreground/75">
+                          <span className="truncate text-caption text-label-2">
                             {m(SETTINGS_SECTION_LABELS[item.to])}
                           </span>
                         }
@@ -458,12 +455,12 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                   {navGroups.map((group, index) => (
                     <div
                       key={group.heading}
-                      className="flex flex-col gap-1 max-md:border-t max-md:border-sidebar-border max-md:pt-4 max-md:first:border-t-0 max-md:first:pt-0"
+                      className="flex flex-col gap-1 max-md:pt-4 max-md:first:pt-0"
                     >
                       <h3
                         id={`settings-nav-group-${index}`}
                         className={cn(
-                          "px-2 text-xs font-medium text-sidebar-muted-foreground/80",
+                          "px-2 text-caption font-semibold text-label-2",
                           group.headingHidden ? "sr-only" : !compactSearchOpen && "max-md:sr-only",
                         )}
                       >

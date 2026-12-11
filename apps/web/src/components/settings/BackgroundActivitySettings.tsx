@@ -135,11 +135,11 @@ function BackgroundActivityAdvancedDialog({
         <DialogPanel>
           <fieldset
             disabled={!canWriteSettings}
-            className="min-w-0 overflow-hidden rounded-xl border bg-card text-card-foreground"
+            className="min-w-0 overflow-hidden rounded-xl bg-fill-3 text-card-foreground"
           >
             <div className="flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 space-y-1">
-                <div className="text-sm font-medium">
+                <div className="text-sm font-normal">
                   <T>Shared policy</T>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
@@ -183,7 +183,7 @@ function BackgroundActivityAdvancedDialog({
 
             <div className="flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 space-y-1">
-                <div className="text-sm font-medium">
+                <div className="text-sm font-normal">
                   {searchableSetting("git-fetch-interval").title}
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
@@ -219,7 +219,7 @@ function BackgroundActivityAdvancedDialog({
 
             <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 space-y-1">
-                <div className="text-sm font-medium">
+                <div className="text-sm font-normal">
                   <T>Provider health interval</T>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
@@ -258,7 +258,7 @@ function BackgroundActivityAdvancedDialog({
 
             <div className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 space-y-1">
-                <div className="text-sm font-medium">
+                <div className="text-sm font-normal">
                   <T>Host power monitor</T>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
@@ -294,7 +294,7 @@ function BackgroundActivityAdvancedDialog({
 
             <div className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 space-y-1">
-                <div className="text-sm font-medium">
+                <div className="text-sm font-normal">
                   <T>Idle host monitor</T>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
@@ -334,7 +334,7 @@ function BackgroundActivityAdvancedDialog({
                   key={key}
                   className="flex items-center justify-between gap-3 border-b px-4 py-3 last:border-b-0 sm:border-r sm:even:border-r-0 sm:nth-last-2:odd:border-b-0"
                 >
-                  <span className="text-sm font-medium">{m(label)}</span>
+                  <span className="text-sm font-normal">{m(label)}</span>
                   <Switch
                     checked={resolvedBackgroundActivity[key]}
                     onCheckedChange={(checked) =>

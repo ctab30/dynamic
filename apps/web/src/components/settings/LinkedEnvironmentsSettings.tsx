@@ -153,7 +153,7 @@ export function LinkedEnvironmentsSettings({
       ) : links.data.links.length === 0 ? (
         <SettingsRow
           title={gt`No linked environments`}
-          description={gt`Link another machine running T3 Code, such as a VPS, so agents here can launch and drive threads there.`}
+          description={gt`Link another machine running Dynamic, such as a VPS, so agents here can launch and drive threads there.`}
         />
       ) : (
         links.data.links.map((link) => (
@@ -200,7 +200,7 @@ function LinkedEnvironmentRow({
               }
               pingClassName={null}
             />
-            <h3 className="text-sm font-medium text-foreground">{link.label}</h3>
+            <h3 className="text-sm font-semibold text-foreground">{link.label}</h3>
           </div>
           <p className="text-xs text-muted-foreground">
             {m(accessConfig[link.access].label)} · {status}
@@ -611,7 +611,7 @@ export function LinkEnvironmentDialog({
             ) : null}
             {needsAddress && through === null ? (
               <label className="block space-y-1.5">
-                <span className="block text-xs font-medium text-foreground">
+                <span className="block text-xs font-normal text-foreground">
                   <T>Address</T>
                 </span>
                 <Input
@@ -650,7 +650,7 @@ export function LinkEnvironmentDialog({
               />
             ) : (
               <label className="block space-y-1.5">
-                <span className="block text-xs font-medium text-foreground">
+                <span className="block text-xs font-normal text-foreground">
                   <T>Pairing code</T>
                 </span>
                 <Input
@@ -692,7 +692,7 @@ export function LinkEnvironmentDialog({
                   onCheckedChange={setAlsoLinkBack}
                 />
                 <span className="min-w-0 space-y-0.5">
-                  <span className="block font-medium text-foreground">
+                  <span className="block font-normal text-foreground">
                     {gt`Also link ${{ target: machine.label }} back to ${{ source: source.label }}`}
                   </span>
                   <span className="block text-xs text-muted-foreground">

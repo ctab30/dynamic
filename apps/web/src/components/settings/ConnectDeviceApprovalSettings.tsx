@@ -76,7 +76,7 @@ export function ConnectDeviceApprovalSettings({
           <div key={request.id} className={ITEM_ROW_CLASSNAME}>
             <div className={ITEM_ROW_INNER_CLASSNAME}>
               <div className="min-w-0 flex-1 space-y-1">
-                <p className="text-sm font-medium text-foreground">
+                <p className="text-sm font-normal text-foreground">
                   <T>
                     Waiting for approval ·{" "}
                     <span className="font-mono tabular-nums">
@@ -132,7 +132,7 @@ export function ConnectDeviceApprovalSettings({
           <div key={device.proofKeyThumbprint} className={ITEM_ROW_CLASSNAME}>
             <div className={ITEM_ROW_INNER_CLASSNAME}>
               <div className="min-w-0 flex-1 space-y-1">
-                <p className="text-sm font-medium text-foreground">
+                <p className="text-sm font-normal text-foreground">
                   {describeConnectDeviceClient(device, resolve)}
                 </p>
                 <p className="text-xs text-muted-foreground">

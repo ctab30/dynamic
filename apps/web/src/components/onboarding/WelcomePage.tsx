@@ -411,7 +411,7 @@ function WelcomeHeadline({
         ];
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+      <h1 className="text-2xl font-semibold text-foreground">
         {bright} <span className="text-muted-foreground">{muted}</span>
       </h1>
       {action}
@@ -426,7 +426,7 @@ function TelemetryNotice({ environmentId }: { readonly environmentId: Environmen
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
       {telemetryOff === undefined ? (
         <T>
-          T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the{" "}
+          Dynamic collects pseudonymous product usage data to improve the app. To opt out, see the{" "}
           <a
             className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
             href={PRIVACY_POLICY_URL}
@@ -960,12 +960,12 @@ function FindProjectsSection({
           <FolderSearchIcon className="size-4" />
         </RowIcon>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium text-foreground">
+          <span className="block text-sm font-normal text-foreground">
             <T>Bring in your projects</T>
           </span>
           <span className="block text-xs text-muted-foreground">
             <T>
-              T3 Code can read your <Var>{importSourcesLabel}</Var> session history to find the
+              Dynamic can read your <Var>{importSourcesLabel}</Var> session history to find the
               folders you worked in, and their git remotes.
             </T>
           </span>
@@ -1085,7 +1085,7 @@ function ProjectsSection({
             />
           </RowIcon>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium text-foreground">
+            <span className="block text-sm font-normal text-foreground">
               {canWrite && selected.length > 0
                 ? gt`${plural(
                     { count: selected.length },
@@ -1197,8 +1197,8 @@ function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId
           <RowIcon>
             <SmartphoneIcon className="size-4" />
           </RowIcon>
-          <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
-            <T>Use T3 Code on your phone</T>
+          <span className="min-w-0 flex-1 text-sm font-normal text-foreground">
+            <T>Use Dynamic on your phone</T>
           </span>
           <CollapsibleTrigger render={<Button variant="ghost-muted" size="xs" />}>
             {open ? gt`Hide` : gt`Set up`}
@@ -1224,7 +1224,7 @@ function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId
                 size={124}
                 level="M"
                 marginSize={2}
-                title={gt`T3 Code app for iPhone and Android`}
+                title={gt`Dynamic app for iPhone and Android`}
               />
             </div>
           </div>
@@ -1529,7 +1529,7 @@ function AgentInstallTerminal({
       className="mt-4 overflow-hidden rounded-lg border border-border/70 bg-background text-foreground"
     >
       <div className="flex items-center justify-between border-b border-border/60 bg-background/60 px-3 py-1.5">
-        <span className="text-2xs font-medium text-muted-foreground">
+        <span className="text-2xs font-normal text-muted-foreground">
           {!canOperateTerminal ? (
             gt`This connection cannot control terminals.`
           ) : setupState === "writeFailed" ? (
@@ -1995,7 +1995,7 @@ function ImportRepositoryGroup({
         />
         <CollapsibleTrigger className="group flex min-w-0 flex-1 items-center gap-1.5 text-left">
           <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-90" />
-          <span className="truncate text-sm font-medium">{group.label}</span>
+          <span className="truncate text-sm font-normal">{group.label}</span>
           <ImportRowMeta
             sources={[...new Set(group.candidates.flatMap((c) => c.sources))]}
             threadCount={group.threadCount}
@@ -2063,7 +2063,7 @@ function ImportCandidateRow({
         label={candidate.path}
         variant="path"
       >
-        {label !== undefined ? <span className="truncate text-sm font-medium">{label}</span> : null}
+        {label !== undefined ? <span className="truncate text-sm font-normal">{label}</span> : null}
         {path !== undefined ? (
           <ProjectPathText
             path={path}

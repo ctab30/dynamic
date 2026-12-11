@@ -951,7 +951,7 @@ export function ThemeEditorPanel({
 
   const renderNameField = () => (
     <label className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-center gap-3">
-      <span className="text-sm font-medium">
+      <span className="text-sm font-normal">
         <T>Theme name</T>
       </span>
       <Input
@@ -981,7 +981,7 @@ export function ThemeEditorPanel({
 
   const renderAppearanceButtons = () => (
     <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-center gap-3">
-      <span className="text-sm font-medium">
+      <span className="text-sm font-normal">
         <T>Appearance</T>
       </span>
       <ToggleGroup
@@ -1007,7 +1007,7 @@ export function ThemeEditorPanel({
   const renderColorsHeader = () => (
     <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-start gap-3">
       <div>
-        <h3 className="text-sm font-medium">
+        <h3 className="text-sm font-semibold">
           <T>Colors</T>
         </h3>
         {isAdvanced ? null : (
@@ -1035,7 +1035,7 @@ export function ThemeEditorPanel({
             value={roleQuery}
           />
         ) : null}
-        <label className="ml-auto flex shrink-0 cursor-pointer items-center gap-2 pt-0.5 text-sm font-medium">
+        <label className="ml-auto flex shrink-0 cursor-pointer items-center gap-2 pt-0.5 text-sm font-normal">
           <span>
             <T>Advanced</T>
           </span>
@@ -1090,7 +1090,7 @@ export function ThemeEditorPanel({
       <div className="space-y-5">
         {groups.map((group) => (
           <section className="space-y-2" key={group.id}>
-            <h4 className="text-sm font-medium text-foreground">{messages(group.title)}</h4>
+            <h4 className="text-sm font-semibold text-foreground">{messages(group.title)}</h4>
             {renderRoleFields(group.families, "grid gap-1")}
           </section>
         ))}
@@ -1235,7 +1235,7 @@ export function ThemeEditorPanel({
         onPointerUp={endDrag}
       >
         <div className="flex min-w-0 flex-1 items-baseline gap-2">
-          <h2 className="shrink-0 truncate text-sm font-medium">
+          <h2 className="shrink-0 truncate text-sm font-semibold">
             {isEditing ? gt`Edit theme` : gt`Create theme`}
           </h2>
           {isMinimized ? null : (

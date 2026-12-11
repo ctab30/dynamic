@@ -224,7 +224,7 @@ export function CaptureShortcutConfig({
         <>
           <p className="text-muted-foreground">
             <T>
-              Allow T3 Code to read your desktop settings. You'll review any changes here before
+              Allow Dynamic to read your desktop settings. You'll review any changes here before
               saving.
             </T>
           </p>
@@ -246,7 +246,7 @@ export function CaptureShortcutConfig({
         <p role="status" className="text-muted-foreground">
           {state.shortcutPending
             ? gt`Connecting to your desktop…`
-            : gt`Restart T3 Code to finish connecting your shortcut.`}
+            : gt`Restart Dynamic to finish connecting your shortcut.`}
         </p>
       ) : null}
       <details className="text-xs text-muted-foreground">
@@ -256,14 +256,14 @@ export function CaptureShortcutConfig({
         <div className="mt-3 space-y-3">
           {error?.detail || result?.warning ? (
             <div className="space-y-1">
-              <p className="font-medium text-foreground">
+              <p className="font-normal text-foreground">
                 <T>Troubleshooting</T>
               </p>
               <p className="break-words">{error?.detail ?? result?.warning}</p>
             </div>
           ) : null}
           <div className="space-y-1">
-            <p className="font-medium text-foreground">
+            <p className="font-normal text-foreground">
               <T>Settings file</T>
             </p>
             <p className="break-all font-mono">
@@ -273,7 +273,7 @@ export function CaptureShortcutConfig({
             </p>
             {niri ? (
               <p>
-                <T>T3 Code also reads any files included by this file.</T>
+                <T>Dynamic also reads any files included by this file.</T>
               </p>
             ) : null}
             {preview && preview.resolvedPath !== preview.path ? (
@@ -320,7 +320,7 @@ export function CaptureShortcutConfig({
           {result?.backupPath ? (
             <p className="break-all">{gt`Backup: ${{ path: result.backupPath }}`}</p>
           ) : null}
-          <p className="font-medium text-foreground">
+          <p className="font-normal text-foreground">
             <T>Manual setup</T>
           </p>
           <p>
@@ -343,7 +343,7 @@ export function CaptureShortcutConfig({
           </Button>
           <p>
             <T>
-              Turn capture off in T3 Code to stop it. Remove the shortcut from <Var>{desktop}</Var>{" "}
+              Turn capture off in Dynamic to stop it. Remove the shortcut from <Var>{desktop}</Var>{" "}
               to free up the keys.
             </T>
           </p>

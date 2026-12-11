@@ -60,7 +60,7 @@ function AppMark(props: { readonly signedIn: boolean }) {
 /** The device code, one cell per character, as GitHub prints it. */
 function DeviceCode(props: { readonly code: string }) {
   return (
-    <div className="flex items-center gap-1 font-mono text-lg font-medium">
+    <div className="flex items-center gap-1 font-mono text-lg font-normal">
       <span className="sr-only">{props.code}</span>
       {Array.from(props.code, (char, index) =>
         char === "-" ? (
@@ -220,14 +220,14 @@ export function SourceControlAppSignInSettings({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border bg-card",
+        "overflow-hidden rounded-xl bg-fill-3",
         state.status === "failed" && !signedIn ? "border-destructive/40" : "border-border",
       )}
     >
       <div className="flex items-center gap-3 p-3">
         <AppMark signedIn={signedIn} />
         <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="text-sm font-medium text-foreground">{appSignIn.appName}</p>
+          <p className="text-sm font-normal text-foreground">{appSignIn.appName}</p>
           <div className="text-xs text-muted-foreground">{subtitle}</div>
         </div>
         <div className="shrink-0">{action}</div>

@@ -81,8 +81,8 @@ export function PreviewUnreachable({ url, code, description, onReload, move }: P
         </p>
 
         {showDetails ? (
-          <div className="mt-6 rounded-lg border border-border bg-muted/40 p-4 text-sm">
-            <p className="mb-2 font-medium text-foreground">
+          <div className="mt-6 rounded-lg bg-fill-3 p-4 text-sm">
+            <p className="mb-2 font-normal text-foreground">
               <T>Try:</T>
             </p>
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
@@ -104,9 +104,7 @@ export function PreviewUnreachable({ url, code, description, onReload, move }: P
           </div>
         ) : null}
 
-        <div className="mt-8 text-xs uppercase tracking-wide text-muted-foreground/70">
-          {errorLabel}
-        </div>
+        <div className="mt-8 text-xs text-muted-foreground/70">{errorLabel}</div>
 
         <div className="mt-auto flex items-center gap-2 pt-8">
           <Button

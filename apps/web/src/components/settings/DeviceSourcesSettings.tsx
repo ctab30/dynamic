@@ -752,7 +752,7 @@ function PlatformIcon(props: {
         ) : null}
       </PopoverTrigger>
       <PopoverPopup side="top" align="end" width="sm">
-        <p className="text-sm font-medium">
+        <p className="text-sm font-normal">
           {available
             ? partial
               ? gt`${{ platform: props.label }} available on some`
@@ -839,9 +839,9 @@ function DeviceSourceRow(props: { row: SourceRow }) {
     <div className="flex items-center gap-3 border-t border-border/60 px-3 py-3 first:border-t-0 sm:px-4">
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5">
-          <p className="truncate text-sm font-medium">{row.title}</p>
+          <p className="truncate text-sm font-normal">{row.title}</p>
           {row.kind ? (
-            <span className="shrink-0 rounded border border-border px-1 text-3xs uppercase tracking-wide text-muted-foreground">
+            <span className="shrink-0 rounded border border-border px-1 text-3xs text-muted-foreground">
               {row.kind}
             </span>
           ) : null}

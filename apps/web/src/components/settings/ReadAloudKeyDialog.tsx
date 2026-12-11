@@ -128,7 +128,7 @@ export function ReadAloudKeyDialog({
             {remove ? (
               <T>
                 Everyone using <Var>{company}</Var> for dictation or read aloud on{" "}
-                <strong className="font-medium text-foreground">
+                <strong className="font-normal text-foreground">
                   <Var>{environment.label}</Var>
                 </strong>{" "}
                 will lose access.
@@ -136,7 +136,7 @@ export function ReadAloudKeyDialog({
             ) : (
               <T>
                 Replies you play are sent to <Var>{company}</Var> through{" "}
-                <strong className="font-medium text-foreground">
+                <strong className="font-normal text-foreground">
                   <Var>{environment.label}</Var>
                 </strong>
                 , which bills its API key. The key is shared with dictation.
