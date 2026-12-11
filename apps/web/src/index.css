@@ -311,6 +311,70 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
+  /* Native tokens (docs/dynamic/design/DOCTRINE.md §3). Values live in the "Native tokens"
+     :root block; these names make them utilities (text-label-2, bg-fill-3, border-sep). */
+  --color-label-1: var(--label-1);
+  --color-label-2: var(--label-2);
+  --color-label-3: var(--label-3);
+  --color-label-4: var(--label-4);
+  --color-fill-1: var(--fill-1);
+  --color-fill-2: var(--fill-2);
+  --color-fill-3: var(--fill-3);
+  --color-fill-4: var(--fill-4);
+  --color-sep: var(--sep);
+  --color-under: var(--bg-under);
+  --color-selected-unemph: var(--bg-selected-unemph);
+  --color-system-accent: var(--system-accent);
+  --color-accent-text: var(--accent-text);
+  --color-caution: var(--caution);
+  --shadow-float: var(--elevation-float);
+  --shadow-glass: var(--elevation-glass);
+  --shadow-drag: var(--elevation-drag);
+  /* The macOS type ramp in rem, so the interface font size setting still scales it.
+     Registered with tailwind-merge in lib/utils.ts. */
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 0.875rem;
+  --text-small: 0.75rem;
+  --text-small--line-height: 0.9375rem;
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1rem;
+  --text-read: 0.8125rem;
+  --text-read--line-height: 1.25rem;
+  --text-title3: 0.9375rem;
+  --text-title3--line-height: 1.25rem;
+  --text-title2: 1.0625rem;
+  --text-title2--line-height: 1.375rem;
+  --text-title1: 1.375rem;
+  --text-title1--line-height: 1.625rem;
+  --text-large-title: 1.625rem;
+  --text-large-title--line-height: 2rem;
+  --text-mono: 0.75rem;
+  --text-mono--line-height: 1.125rem;
+  /* A critically damped spring (no overshoot) and Apple's opacity easing. */
+  --ease-spring: linear(
+    0,
+    0.082,
+    0.243,
+    0.413,
+    0.562,
+    0.682,
+    0.774,
+    0.841,
+    0.89,
+    0.925,
+    0.949,
+    0.965,
+    0.977,
+    0.984,
+    0.99,
+    0.993,
+    0.995,
+    0.997,
+    0.998,
+    0.999,
+    1
+  );
+  --ease-fade: cubic-bezier(0.4, 0, 0.6, 1);
   @keyframes skeleton {
     /* The single loading-bar breath used by every skeleton: one opacity pulse
        per container, stepped so however many bars sit under it, the compositor
@@ -1107,6 +1171,119 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --sidebar-stage-fade: var(--card);
     --terminal-cursor: rgb(180 203 255);
     --terminal-selection-background: rgb(180 203 255 / 25%);
+  }
+}
+
+/* Native tokens (docs/dynamic/design/DOCTRINE.md §3): Apple's measured neutrals, label alphas,
+   fills, one hairline, the system accent, glass and elevation. Labels and fills are alpha so
+   they sit on any surface, glass and tonal fills included. */
+:root {
+  --bg-under: #f6f6f6;
+  --bg-sidebar: #f4f4f6;
+  --bg-selected-unemph: #dcdcdc;
+  --bg-text-selection: #b3d7ff;
+  --label-1: rgb(0 0 0 / 85%);
+  --label-2: rgb(0 0 0 / 58%);
+  --label-3: rgb(0 0 0 / 26%);
+  --label-4: rgb(0 0 0 / 10%);
+  --fill-1: rgb(0 0 0 / 9.8%);
+  --fill-2: rgb(0 0 0 / 7.8%);
+  --fill-3: rgb(0 0 0 / 4.7%);
+  --fill-4: rgb(0 0 0 / 2.7%);
+  --sep: rgb(0 0 0 / 10%);
+  --hairline: 1px;
+  /* The user's accent on desktop (AccentColor, below); Apple blue elsewhere. */
+  --system-accent: #007aff;
+  --accent-fill: #0064e1;
+  --accent-text: #0068da;
+  --on-accent: #ffffff;
+  --focus-ring: rgb(0 103 244 / 50%);
+  --alert: #d70015;
+  --caution: #c55300;
+  --diff-add: #008932;
+  --diff-add-bg: rgb(52 199 89 / 10%);
+  --diff-del: var(--alert);
+  --diff-del-bg: rgb(255 56 60 / 8%);
+  --glass-fill: rgb(252 252 253 / 72%);
+  --glass-filter: blur(16px) saturate(170%);
+  --glass-rim:
+    inset 0 0.5px 0 rgb(255 255 255 / 80%), inset 0 0 0 0.5px rgb(255 255 255 / 40%),
+    0 0 0 0.5px rgb(0 0 0 / 8%);
+  --glass-thick-fill: rgb(250 250 252 / 86%);
+  --glass-thick-filter: blur(32px) saturate(180%);
+  --glass-sidebar-fill: rgb(244 244 246 / 78%);
+  --glass-sidebar-filter: blur(30px) saturate(180%);
+  --glass-opaque-fill: #f6f6f6;
+  --elevation-float:
+    0 0 0 0.5px rgb(0 0 0 / 10%), 0 2px 6px rgb(0 0 0 / 6%), 0 10px 30px rgb(0 0 0 / 14%);
+  --elevation-glass: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 14px rgb(0 0 0 / 8%);
+  --elevation-drag: 0 6px 20px rgb(0 0 0 / 16%);
+  /* CSS aliases for the doctrine names; utilities read the --elevation-* values directly. */
+  --shadow-float: var(--elevation-float);
+  --shadow-glass: var(--elevation-glass);
+  --shadow-drag: var(--elevation-drag);
+  --dur-quick: 300ms;
+  --dur-standard: 375ms;
+  --dur-emerge: 600ms;
+
+  @media (min-resolution: 2dppx) {
+    --hairline: 0.5px;
+  }
+
+  @variant dark {
+    --bg-under: #282828;
+    --bg-sidebar: #262628;
+    --bg-selected-unemph: #464646;
+    --bg-text-selection: #3f638b;
+    --label-1: rgb(255 255 255 / 85%);
+    --label-2: rgb(255 255 255 / 55%);
+    --label-3: rgb(255 255 255 / 25%);
+    --label-4: rgb(255 255 255 / 10%);
+    --fill-1: rgb(255 255 255 / 9.8%);
+    --fill-2: rgb(255 255 255 / 7.8%);
+    --fill-3: rgb(255 255 255 / 6%);
+    --fill-4: rgb(255 255 255 / 3.5%);
+    --sep: rgb(255 255 255 / 12%);
+    --accent-fill: #0059d1;
+    --accent-text: #419cff;
+    --focus-ring: rgb(26 169 255 / 50%);
+    --alert: #ff6165;
+    --caution: #ff9230;
+    --diff-add: #30d158;
+    --diff-add-bg: rgb(48 209 88 / 12%);
+    --diff-del-bg: rgb(255 66 69 / 12%);
+    --glass-fill: rgb(40 40 42 / 78%);
+    --glass-rim:
+      inset 0 0.5px 0 rgb(255 255 255 / 16%), inset 0 0 0 0.5px rgb(255 255 255 / 7%),
+      0 0 0 0.5px rgb(0 0 0 / 50%);
+    --glass-thick-fill: rgb(38 38 40 / 86%);
+    --glass-sidebar-fill: rgb(30 30 32 / 72%);
+    --glass-opaque-fill: #2c2c2e;
+    --elevation-float:
+      0 0 0 0.5px rgb(0 0 0 / 55%), inset 0 0 0 0.5px rgb(255 255 255 / 8%),
+      0 12px 36px rgb(0 0 0 / 45%);
+    --elevation-glass: 0 1px 2px rgb(0 0 0 / 30%), 0 6px 18px rgb(0 0 0 / 30%);
+    --elevation-drag: 0 6px 20px rgb(0 0 0 / 45%);
+  }
+
+  /* Increase Contrast (doctrine §3.4). */
+  @media (prefers-contrast: more) {
+    --label-2: rgb(0 0 0 / 72%);
+    --sep: rgb(0 0 0 / 30%);
+    --system-accent: #1e6ef4;
+
+    @variant dark {
+      --label-2: rgb(255 255 255 / 70%);
+      --sep: rgb(255 255 255 / 35%);
+      --system-accent: #5cb8ff;
+    }
+  }
+}
+
+/* The macOS accent the user picked, where Electron exposes it to CSS. */
+@supports (color: AccentColor) {
+  :root.electron {
+    --system-accent: AccentColor;
   }
 }
 
