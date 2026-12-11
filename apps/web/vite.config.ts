@@ -196,6 +196,21 @@ const browserTestProject = {
   },
 } satisfies TestProjectInlineConfiguration;
 
+// evals/dynamic-ui-authoring starts this page as its Dynamic window and sets the URL it polls.
+// Without that URL the project does not exist, so no ordinary test run picks it up.
+const authoringMountUrl = process.env.DYNAMIC_AUTHORING_MOUNT_URL;
+const authoringMountProject = {
+  ...browserTestProject,
+  define: { __DYNAMIC_AUTHORING_MOUNT_URL__: JSON.stringify(authoringMountUrl ?? "") },
+  test: {
+    ...browserTestProject.test,
+    name: "dynamic-authoring-mount",
+    include: ["src/dynamic/authoringMount.eval.tsx"],
+    // One test serves the whole eval run; the eval ends it.
+    testTimeout: 24 * 60 * 60 * 1000,
+  },
+} satisfies TestProjectInlineConfiguration;
+
 function resolveDevProxyTarget(
   backendPort: string | undefined,
   backendHost: string | undefined,
@@ -565,6 +580,7 @@ export default defineConfig(({ command, mode }) => {
       projects: [
         ...(namesUnitTest === false ? [] : [defineProject(unitTestProject)]),
         ...(namesBrowserTest === false ? [] : [defineProject(browserTestProject)]),
+        ...(authoringMountUrl === undefined ? [] : [defineProject(authoringMountProject)]),
       ],
     },
   };
