@@ -21,6 +21,7 @@ import { userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 
 import { act, render } from "../../../test/render";
+import { __setClientSettingsForTests, getClientSettings } from "../../hooks/useSettings";
 import { makeThreadProjectionFixture } from "../../test-fixtures";
 import { GuestPage } from "./GuestPage";
 
@@ -192,6 +193,11 @@ function visit(path: string): Disposable {
 describe("GuestPage", () => {
   it("shows the shared thread in the real timeline without opening an environment connection", async () => {
     using _page = visit(`/guest?share=${SHARE_ID}`);
+    // The command row is a successful call, which the default visibility folds away.
+    using settings = new DisposableStack();
+    const previousSettings = getClientSettings();
+    settings.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests({ ...previousSettings, toolCallVisibility: "showAll" });
     using _session = vi
       .spyOn(window, "fetch")
       .mockImplementation(async () => new Response(null, { status: 204 }));
