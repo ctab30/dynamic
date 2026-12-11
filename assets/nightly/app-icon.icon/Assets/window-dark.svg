@@ -1,0 +1,20 @@
+<svg width="1024" height="1024" viewBox="100 100 824 824" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="window"><rect x="176" y="250" width="612" height="500" rx="54"/></clipPath>
+  </defs>
+  <rect x="176" y="250" width="612" height="500" rx="54" fill="#2C2C2E"/>
+  <g clip-path="url(#window)">
+    <rect x="176" y="250" width="196" height="500" fill="#3A3A3D"/>
+    <circle cx="226" cy="300" r="13" fill="#5C5C61"/>
+    <circle cx="266" cy="300" r="13" fill="#5C5C61"/>
+    <circle cx="306" cy="300" r="13" fill="#5C5C61"/>
+    <rect x="214" y="368" width="122" height="20" rx="10" fill="#545458"/>
+    <rect x="214" y="412" width="96" height="20" rx="10" fill="#545458"/>
+    <rect x="214" y="456" width="112" height="20" rx="10" fill="#545458"/>
+    <rect x="420" y="312" width="310" height="22" rx="11" fill="#4B4B4F"/>
+    <rect x="420" y="360" width="236" height="22" rx="11" fill="#4B4B4F"/>
+    <rect x="420" y="530" width="280" height="22" rx="11" fill="#4B4B4F"/>
+    <rect x="420" y="578" width="200" height="22" rx="11" fill="#4B4B4F"/>
+    <rect x="420" y="626" width="250" height="22" rx="11" fill="#4B4B4F"/>
+  </g>
+</svg>

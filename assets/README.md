@@ -6,7 +6,7 @@ The three Icon Composer projects are the source of truth for full application ic
 - `nightly/app-icon.icon`
 - `prod/app-icon.icon`
 
-Each project uses `text.svg` for the T3 mark and `background.svg` when the background is a vector layer. Additional layers use semantic names that describe their role and placement.
+Each project draws the Dynamic icon, a Mac window with one new pane, from `window.svg` (with `window-dark.svg` for the dark appearance) and `pane.svg`. The plate is the project's fill. Development and nightly differ only in the pane color and, for nightly, a dark plate. The older `text.svg`, `background.svg`, `annotations.svg` and cloud layers are no longer referenced by `icon.json`; they stay because `vp run icons:export:android` still renders the Android artwork from them.
 
 Run `vp run icons:export` from the repository root to regenerate the tracked iOS, Linux, Windows, and web assets. The development web exports are also copied to `apps/web/public` for the browser favicon, web app manifest icons, and splash screen. Run `vp run icons:check` to verify that the generated assets and public copies match their sources without changing files.
 
