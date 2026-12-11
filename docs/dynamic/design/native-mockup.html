@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dynamic, Interpretation 1: Native, v3</title>
+<!--
+  Dynamic, Interpretation 1 "Native", revision 3 (after three critiques and the owner's check-mark amendment).
+  Tokens follow DOCTRINE.md section 3.
+  Render one frame with ?frame=f1 ... ?frame=f9.
+  F1 extras: &t=250 pauses the emerge 250 ms in; &play runs it live (any pointer, key or wheel event jumps it to the end);
+  &state=hover|keeping|native shows the later moments; &cursor and &tip add the pointer and the tooltip; &txtop=N sets the transcript top.
+  design-1-emerge.mp4 is rendered from these parameters by d1v3/film.py.
+-->
+<style>
+@font-face { font-family: "SF Mono Local"; src: local("SF Mono"), local("SFMono-Regular"), url("file:///System/Library/Fonts/SFNSMono.ttf"); }
+
+/* ================= tokens: light ================= */
+:root, .light {
+  --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono Local", "SF Mono", ui-monospace, Menlo, monospace;
+  --bg-canvas: #FFFFFF; --bg-under: #F6F6F6; --bg-sb-fallback: #F4F4F6; --bg-sel-unemph: #DCDCDC;
+  --label-1: rgba(0,0,0,.85); --label-2: rgba(0,0,0,.58); --label-3: rgba(0,0,0,.26); --label-4: rgba(0,0,0,.10);
+  --fill-1: rgba(0,0,0,.098); --fill-2: rgba(0,0,0,.078); --fill-3: rgba(0,0,0,.047); --fill-4: rgba(0,0,0,.027);
+  --sep: rgba(0,0,0,.10); --hair: 1px;
+  --accent: #007AFF; --accent-text: #0068DA; --accent-fill: #0064E1; --on-accent: #FFFFFF; --accent-ring: rgba(0,122,255,.40);
+  --focus-ring: rgba(0,103,244,.50);
+  --alert: #D70015; --caution: #C55300;
+  --diff-add: #008932; --diff-add-bg: rgba(52,199,89,.06); --diff-add-word: rgba(52,199,89,.24);
+  --diff-del: #D70015; --diff-del-bg: rgba(255,56,60,.05); --diff-del-word: rgba(255,56,60,.18);
+  --syn-kw: #8F4966; --syn-str: #8C5331; --syn-fn: #11697A;
+  --glass-fill: rgba(252,252,253,.72); --glass-filter: blur(16px) saturate(170%);
+  --glass-rim: inset 0 .5px 0 rgba(255,255,255,.80), inset 0 0 0 .5px rgba(255,255,255,.40), 0 0 0 .5px rgba(0,0,0,.08);
+  --eg-fill: rgba(255,255,255,.34); --eg-filter: blur(2.5px) saturate(180%) brightness(1.06);
+  --eg-rim: inset 1.25px 1.25px 0 -.25px rgba(255,255,255,.95), inset -1px -1px 0 -.25px rgba(255,255,255,.55), inset 0 0 0 .5px rgba(255,255,255,.5);
+  --eg-edge: 0 0 0 .5px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.05);
+  --shadow-glass: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.08);
+  --glass-thick-fill: rgba(250,250,252,.86); --glass-thick-filter: blur(32px) saturate(180%);
+  --shadow-float: 0 0 0 .5px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.06), 0 10px 30px rgba(0,0,0,.14);
+  --glass-opaque: #F6F6F6;
+  /* behind-window vibrancy, simulated: the wallpaper under the window, blurred, under a material tint */
+  --wp: url("d1v2/wp/Tree-Light.jpg"); --sb-tint: rgba(243,243,246,.80);
+  --win-rim: rgba(0,0,0,.22); --win-rim-in: rgba(255,255,255,0);
+  --tl-off: #D6D6D8;
+  --ease-spring: linear(0, 0.082, 0.243, 0.413, 0.562, 0.682, 0.774, 0.841, 0.89, 0.925, 0.949, 0.965, 0.977, 0.984, 0.99, 0.993, 0.995, 0.997, 0.998, 0.999, 1);
+  --ease-fade: cubic-bezier(.4, 0, .6, 1);
+  --dur-quick: 300ms; --dur-standard: 375ms; --dur-emerge: 600ms;
+}
+/* ================= tokens: dark ================= */
+.dark {
+  --bg-canvas: #1E1E1E; --bg-under: #282828; --bg-sb-fallback: #262628; --bg-sel-unemph: #464646;
+  --label-1: rgba(255,255,255,.85); --label-2: rgba(255,255,255,.55); --label-3: rgba(255,255,255,.25); --label-4: rgba(255,255,255,.10);
+  --fill-1: rgba(255,255,255,.098); --fill-2: rgba(255,255,255,.078); --fill-3: rgba(255,255,255,.06); --fill-4: rgba(255,255,255,.035);
+  --sep: rgba(255,255,255,.12);
+  --accent: #007AFF; --accent-text: #419CFF; --accent-fill: #0059D1; --accent-ring: rgba(10,132,255,.50);
+  --focus-ring: rgba(26,169,255,.50);
+  --alert: #FF6165; --caution: #FF9230;
+  --diff-add: #30D158; --diff-add-bg: rgba(48,209,88,.06); --diff-add-word: rgba(48,209,88,.22);
+  --diff-del: #FF6165; --diff-del-bg: rgba(255,66,69,.07); --diff-del-word: rgba(255,66,69,.22);
+  --syn-kw: #DF99B4; --syn-str: #DBAD81; --syn-fn: #82C3D3;
+  --glass-fill: rgba(40,40,42,.78);
+  --glass-rim: inset 0 .5px 0 rgba(255,255,255,.16), inset 0 0 0 .5px rgba(255,255,255,.07), 0 0 0 .5px rgba(0,0,0,.50);
+  --eg-fill: rgba(255,255,255,.06); --eg-filter: blur(2.5px) saturate(160%) brightness(1.18);
+  --eg-rim: inset 1.25px 1.25px 0 -.25px rgba(255,255,255,.30), inset -1px -1px 0 -.25px rgba(255,255,255,.12), inset 0 0 0 .5px rgba(255,255,255,.10);
+  --eg-edge: 0 0 0 .5px rgba(0,0,0,.6), 0 2px 8px rgba(0,0,0,.28);
+  --shadow-glass: 0 1px 2px rgba(0,0,0,.30), 0 6px 18px rgba(0,0,0,.30);
+  --glass-thick-fill: rgba(38,38,40,.86);
+  --shadow-float: 0 0 0 .5px rgba(0,0,0,.55), inset 0 0 0 .5px rgba(255,255,255,.08), 0 12px 36px rgba(0,0,0,.45);
+  --glass-opaque: #2C2C2E;
+  --wp: url("d1v2/wp/Tree-Dark.jpg"); --sb-tint: rgba(34,34,37,.76);
+  --win-rim: rgba(0,0,0,.60); --win-rim-in: rgba(255,255,255,.16);
+  --tl-off: #4A4A4D;
+}
+@media (min-resolution: 2dppx) { :root, .light, .dark { --hair: .5px; } }
+
+/* Increase Contrast (macOS also turns on Reduce Transparency with it) */
+.ic { --label-2: rgba(0,0,0,.72); --sep: rgba(0,0,0,.30); --accent: #1E6EF4; --accent-text: #0058C4; }
+.ic.dark { --label-2: rgba(255,255,255,.70); --sep: rgba(255,255,255,.35); --accent: #5CB8FF; --accent-text: #6CC0FF; }
+
+/* ================= page ================= */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; }
+body { background: #8E8E93; font-family: var(--font-ui); padding: 40px 0; display: flex; flex-direction: column; align-items: center; gap: 40px; }
+body.solo { padding: 0; gap: 0; display: block; }
+body.solo .frame:not(.on) { display: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: default; }
+svg.i { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.i10 { width: 10px; height: 10px; stroke-width: 2.4; }
+.i12 { width: 12px; height: 12px; stroke-width: 2.2; }
+.i14 { width: 14px; height: 14px; stroke-width: 2.0; }
+.i16 { width: 16px; height: 16px; stroke-width: 1.75; }
+.i18 { width: 18px; height: 18px; stroke-width: 1.56; }
+svg.ud { width: 8px; height: 10px; stroke-width: 1.4; color: var(--label-2); }
+.tab { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+.c-acc { color: var(--accent); } .c-l2 { color: var(--label-2); } .c-alert { color: var(--alert); }
+.dark .c-acc { color: var(--accent-text); }
+
+/* ================= desktop and window ================= */
+.frame { width: 1440px; height: 900px; position: relative; flex: none; overflow: hidden;
+  background-image: var(--wp); background-size: 1440px 1440px; background-position: 0 -270px; }
+.win { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border-radius: 16px; overflow: hidden; background: var(--bg-canvas); color: var(--label-1);
+  font: 400 13px/16px var(--font-ui); isolation: isolate; --wx: 0px; --wy: 0px; --sbw: 280px; }
+.win.floating { box-shadow: 0 22px 70px rgba(0,0,0,.30), 0 4px 14px rgba(0,0,0,.14); }
+.win.inactive.floating { box-shadow: 0 12px 36px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.10); }
+.win::after { content: ""; position: absolute; inset: 0; border-radius: 16px; pointer-events: none; z-index: 60;
+  box-shadow: inset 0 0 0 .5px var(--win-rim-in), inset 0 0 0 .5px var(--win-rim); }
+.tl { position: absolute; left: 19px; top: 19px; display: flex; gap: 9px; z-index: 6; }
+.tl i { width: 14px; height: 14px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.14); }
+.tl .c { background: #FF5F57; } .tl .m { background: #FEBC2E; } .tl .z { background: #28C840; }
+.inactive .tl i { background: var(--tl-off); }
+
+/* ================= menu bar: where the name lives ================= */
+.mbar { position: absolute; left: 0; right: 0; top: 0; height: 24px; display: flex; align-items: center; gap: 18px; padding: 0 12px 0 20px; font: 400 13px/16px var(--font-ui); color: rgba(0,0,0,.85); z-index: 2; }
+.frame.dark .mbar { color: rgba(255,255,255,.92); }
+.mbar b { font-weight: 600; }
+.mbar .apple { font-size: 15px; width: 14px; }
+.mbar .r { margin-left: auto; display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+.mbar .r svg { width: 16px; height: 16px; }
+
+/* ================= glass ================= */
+.glass { background: var(--glass-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--glass-rim), var(--shadow-glass); }
+.rt .glass, .ic .glass, .inactive .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-opaque); }
+.ic .glass { box-shadow: inset 0 0 0 1px var(--label-2); }
+
+/* ================= sidebar: behind-window vibrancy over the real wallpaper ================= */
+.sb { position: absolute; left: 0; top: 0; bottom: 0; width: var(--sbw); padding-top: 52px; overflow: hidden; isolation: isolate; }
+.sb::before { content: ""; position: absolute; inset: -90px; z-index: -2; background-image: var(--wp); background-size: 1440px 1440px;
+  background-position: calc(90px - var(--wx)) calc(-180px - var(--wy)); filter: blur(46px) saturate(1.5); }
+.sb::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--sb-tint); }
+.rt .sb::before, .ic .sb::before, .inactive .sb::before { display: none; }
+.rt .sb::after, .ic .sb::after, .inactive .sb::after { background: var(--bg-sb-fallback); }
+.ic .sb { box-shadow: inset -1px 0 0 var(--sep); }
+.sb-cap { position: absolute; right: 12px; top: 10px; height: 32px; border-radius: 16px; display: flex; padding: 0 2px; z-index: 5; }
+.ib { width: 36px; height: 32px; display: grid; place-items: center; color: var(--label-2); border-radius: 16px; }
+.search { margin: 4px 10px 0; height: 28px; border-radius: 6px; background: var(--fill-2); display: flex; align-items: center; gap: 6px; padding: 0 8px; color: var(--label-2); }
+.search .kbd { margin-left: auto; font: 400 11px/14px var(--font-ui); }
+.ic .search { box-shadow: inset 0 0 0 1px var(--label-2); }
+.sbs { position: absolute; left: 0; right: 0; top: 84px; bottom: 0; overflow: hidden; }
+/* scrolled: a soft scroll edge under the search field (the only kind of gradient allowed) */
+.sbs.scrolled { -webkit-mask-image: linear-gradient(transparent 0, #000 20px); mask-image: linear-gradient(transparent 0, #000 20px); }
+.list { padding-top: 8px; position: relative; }
+.grp + .grp, .grp + .ewrap, .ewrap + .grp { margin-top: 16px; }
+.ewrap:first-child + .grp { margin-top: 0; }
+.gh { height: 28px; display: flex; align-items: center; padding: 0 14px 0 18px; font: 600 11px/14px var(--font-ui); color: var(--label-2); position: relative; }
+.gh .ght { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ghx { display: flex; align-items: center; margin-left: 8px; }
+.gb { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: var(--label-2); }
+/* the unsaved mark: the dot a Mac draws in an edited window's close button. Hover turns it into Remove and Keep. */
+.udot { width: 16px; height: 24px; display: grid; place-items: center; flex: none; margin-right: 4px; }
+.udot::after { content: ""; width: 6px; height: 6px; border-radius: 3px; background: var(--accent); }
+.gb.kept { color: var(--accent); }
+.dark .gb.kept { color: var(--accent-text); }
+.gb.hot { background: var(--fill-2); color: var(--label-1); }
+.row { height: 32px; margin: 0 10px; padding: 0 8px; border-radius: 8px; display: flex; align-items: center; gap: 6px; position: relative; }
+.slot { width: 16px; height: 16px; flex: none; display: grid; place-items: center; }
+.row .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .age { font: 400 11px/14px var(--font-ui); color: var(--label-2); font-variant-numeric: tabular-nums; flex: none; }
+.row.hov { background: var(--fill-4); }
+.row.sel { background: var(--bg-sel-unemph); }
+.row.sel .t { font-weight: 600; }
+.row.sel .age { color: var(--label-1); }
+.sb.focused .row.sel { background: var(--accent-fill); color: var(--on-accent); }
+.sb.focused .row.sel .age, .sb.focused .row.sel .slot, .sb.focused .row.sel svg.st { color: rgba(255,255,255,.92); }
+.inactive .sb.focused .row.sel { background: var(--bg-sel-unemph); color: var(--label-1); }
+.inactive .sb.focused .row.sel .age { color: var(--label-1); }
+.inactive .sb.focused .row.sel .slot { color: var(--label-2); }
+.sb .more { height: 28px; margin: 0 10px; padding: 0 8px 0 30px; display: flex; align-items: center; font: 400 12px/15px var(--font-ui); color: var(--label-2); }
+
+/* status glyphs: 8 px marks in a 16 px slot */
+svg.st { width: 16px; height: 16px; overflow: visible; }
+.working-arc { animation: spin 1.2s linear infinite; transform-origin: 50% 50%; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ================= toolbar: unified 52 pt, title and subtitle (AppKit, measured) ================= */
+.tb { position: absolute; top: 0; height: 52px; display: flex; align-items: center; padding: 0 12px 0 20px; background: var(--bg-canvas); z-index: 4; left: 0; right: 0; }
+.ttl { display: flex; flex-direction: column; min-width: 0; }
+.ttl .t1 { font: 600 13px/16px var(--font-ui); color: var(--label-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: baseline; gap: 8px; }
+.ttl .t1 .stw { font: 400 12px/15px var(--font-ui); color: var(--label-2); }
+.ttl .t2 { font: 400 11px/14px var(--font-ui); color: var(--label-2); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ttl .t2 svg { width: 11px; height: 11px; stroke-width: 2.2; margin-left: 4px; }
+.inactive .ttl .t1 { color: var(--label-2); }
+.tb-trail { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.prchip { height: 32px; padding: 0 8px; display: flex; align-items: center; gap: 6px; color: var(--label-2); font-variant-numeric: tabular-nums; border-radius: 16px; }
+.prominent { height: 32px; padding: 0 14px; border-radius: 16px; background: var(--accent-fill); color: var(--on-accent); }
+.inactive .prominent, .inactive .btn.prom { background: var(--fill-1); color: var(--label-1); }
+.tbi { width: 32px; height: 32px; border-radius: 16px; }
+.tbi.on { color: var(--label-1); }
+
+@supports (corner-shape: squircle) {
+  .cmp, .ub, .menu, .grpd, .palette, .pop { corner-shape: squircle; }
+  .cmp, .ub, .menu, .grpd, .pop { border-radius: 19px; }
+  .palette { border-radius: 26px; }
+}
+
+/* ================= chat ================= */
+.chat { position: absolute; top: 0; bottom: 0; }
+.tx { position: absolute; left: 0; right: 0; top: 52px; bottom: 0; padding: 24px 0 0; overflow: hidden; }
+.col { width: 598px; margin: 0 auto; }
+.turn + .turn { margin-top: 24px; }
+.read { font: 400 13px/20px var(--font-ui); }
+.turn > * + * { margin-top: 12px; }
+.turn > .work + .read { margin-top: 8px; }
+.ub { margin-left: auto; width: fit-content; max-width: 80%; background: var(--fill-3); border-radius: 12px; padding: 8px 12px; }
+code.ic { font: 400 0.92em/1 var(--font-mono); background: var(--fill-3); border-radius: 4px; padding: 1px 4px; }
+.work { display: flex; flex-direction: column; }
+.wh, .wr { height: 24px; display: flex; align-items: center; gap: 8px; font: 400 12px/15px var(--font-ui); color: var(--label-2); }
+.wh { gap: 4px; margin-left: -2px; }
+.wr { padding-left: 16px; }
+.wr .obj { font: 400 11px/15px var(--font-mono); color: var(--label-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.wr .meta { margin-left: auto; font: 400 11px/14px var(--font-ui); font-variant-numeric: tabular-nums; flex: none; padding-left: 12px; }
+.evs > .ev { height: 24px; display: flex; align-items: center; gap: 8px; font: 400 12px/15px var(--font-ui); color: var(--label-2); }
+.ev .mono { font-size: 11px; color: var(--label-1); }
+.rcpt { height: 28px; display: flex; align-items: center; gap: 8px; font: 400 12px/15px var(--font-ui); color: var(--label-2); }
+.tbtn, .btn { height: 24px; padding: 0 10px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; color: var(--label-1); background: var(--fill-2); font: 400 13px/16px var(--font-ui); white-space: nowrap; }
+.rcpt .tbtn { margin-left: 4px; font-size: 12px; }
+.btn.prom { background: var(--accent-fill); color: var(--on-accent); }
+.btn.big { height: 28px; padding: 0 14px; }
+.btn.plain { background: none; }
+.ic .btn:not(.prom), .ic .tbtn { box-shadow: inset 0 0 0 1px var(--label-2); }
+.errline { display: flex; gap: 8px; align-items: flex-start; }
+.errline svg { margin-top: 3px; color: var(--alert); }
+.errline .em { font: 400 13px/20px var(--font-ui); }
+.errline .em b { font-weight: 600; }
+.cb { background: var(--fill-3); border-radius: 8px; padding: 10px 12px; font: 400 12px/18px var(--font-mono); white-space: pre; color: var(--label-1); overflow: hidden; }
+.kw { color: var(--syn-kw); } .str { color: var(--syn-str); } .fn { color: var(--syn-fn); } .com { color: var(--label-2); }
+
+/* ================= composer: small glass, r-lg ================= */
+.cmp { position: absolute; left: 50%; transform: translateX(-50%); bottom: 16px; width: min(622px, calc(100% - 32px)); border-radius: 12px; padding: 12px; z-index: 3; }
+.cmp .field { font: 400 13px/20px var(--font-ui); color: var(--label-2); min-height: 20px; }
+.cmp .field.typed { color: var(--label-1); }
+.cmp .ctr { display: flex; align-items: center; gap: 2px; margin-top: 12px; height: 28px; margin-left: -6px; margin-right: -2px; }
+.cmp .sp { margin-left: auto; }
+.cbtn { height: 28px; padding: 0 6px; border-radius: 6px; display: flex; align-items: center; gap: 4px; font: 400 12px/15px var(--font-ui); color: var(--label-1); }
+.icb { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--label-2); }
+.send { width: 28px; height: 28px; border-radius: 14px; display: grid; place-items: center; background: var(--fill-1); color: var(--label-2); }
+.send.go { background: var(--accent-fill); color: var(--on-accent); }
+.req { padding: 0 0 12px; margin: 0 0 12px; position: relative; }
+.req::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--hair); background: var(--sep); }
+.req .rh { display: flex; align-items: center; gap: 6px; font: 600 13px/16px var(--font-ui); margin-left: -4px; }
+.req .rd { font: 400 12px/15px var(--font-ui); color: var(--label-2); margin-top: 4px; padding-left: 18px; }
+.req .cb { margin-top: 8px; padding: 8px 10px; font-size: 11px; line-height: 16px; white-space: pre-wrap; }
+.req .ra { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; align-items: center; }
+.req .ra .lead { margin-right: auto; font: 400 12px/15px var(--font-ui); color: var(--label-2); }
+.opt { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border-radius: 6px; font: 400 13px/16px var(--font-ui); margin: 0 -8px; }
+.opt.on { background: var(--fill-1); }
+.opt .rb { width: 14px; height: 14px; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--label-3); flex: none; display: grid; place-items: center; }
+.opt.on .rb { background: var(--accent-fill); box-shadow: none; }
+.opt.on .rb::after { content: ""; width: 6px; height: 6px; border-radius: 3px; background: #fff; }
+.opt .od { color: var(--label-2); font-size: 12px; }
+.opts { margin-top: 8px; padding-left: 18px; }
+
+/* ================= inspector ================= */
+.insp { position: absolute; top: 0; right: 0; bottom: 0; background: var(--bg-canvas); box-shadow: inset var(--hair) 0 0 var(--sep); }
+.insp-tb { height: 52px; display: flex; align-items: center; padding: 0 12px 0 16px; gap: 8px; }
+.seg { height: 32px; border-radius: 16px; padding: 2px; display: flex; background: var(--fill-3); }
+.seg span { height: 28px; padding: 0 10px; border-radius: 14px; display: grid; place-items: center; font: 400 13px/16px var(--font-ui); color: var(--label-2); white-space: nowrap; }
+.seg span.on { background: var(--fill-1); color: var(--label-1); }
+.ic .seg { box-shadow: inset 0 0 0 1px var(--label-2); }
+.insp-tb .tbi { margin-left: auto; }
+.dsum { height: 36px; display: flex; align-items: center; padding: 0 16px; font: 400 12px/15px var(--font-ui); color: var(--label-2); }
+.dsum .meta, .fh .meta { margin-left: auto; font-variant-numeric: tabular-nums; display: flex; gap: 6px; }
+.add { color: var(--diff-add); } .del { color: var(--diff-del); }
+.fh { height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 16px 0 12px; }
+.fh .path { font: 400 12px/15px var(--font-mono); }
+.fh .dir { color: var(--label-2); }
+.fh .meta { font: 400 12px/15px var(--font-ui); }
+.hunk { height: 24px; display: flex; align-items: center; padding: 0 16px; font: 400 11px/14px var(--font-mono); color: var(--label-2); background: var(--fill-4); }
+.dl { display: flex; font: 400 12px/18px var(--font-mono); white-space: pre; color: var(--label-1); }
+.dl .n { width: 44px; padding-right: 8px; text-align: right; color: var(--label-2); font-size: 11px; flex: none; }
+.dl .s { width: 16px; flex: none; text-align: center; }
+.dl.a { background: var(--diff-add-bg); } .dl.a .s { color: var(--diff-add); }
+.dl.d { background: var(--diff-del-bg); } .dl.d .s { color: var(--diff-del); }
+.dl.a .w { background: var(--diff-add-word); border-radius: 4px; }
+.dl.d .w { background: var(--diff-del-word); border-radius: 4px; }
+
+/* ================= pending bar: Mail/Xcode info bar under the toolbar ================= */
+.pend { position: absolute; top: 52px; left: 0; right: 0; height: 36px; background: var(--fill-3); display: flex; align-items: center; padding: 0 12px 0 14px; gap: 8px; z-index: 3; }
+.win .pend { background: color-mix(in srgb, var(--bg-canvas), #000 4.7%); }
+.win.dark .pend { background: color-mix(in srgb, var(--bg-canvas), #fff 6%); }
+.pend .pcount { height: 24px; padding: 0 6px; border-radius: 6px; display: flex; align-items: center; gap: 4px; color: var(--label-2); font: 400 13px/16px var(--font-ui); font-variant-numeric: tabular-nums; }
+.pend .pcount svg { color: var(--label-2); }
+.pend .sp { margin-left: auto; }
+.after-emerge { animation: fadein 150ms var(--ease-fade) 600ms both; }
+@keyframes fadein { from { opacity: 0; } }
+
+/* ================= mods (section 8, revised) ================= */
+.modbox { position: relative; margin: 0 10px; }
+.modbox .gh { padding: 0 4px 0 8px; }
+.modbox .row { margin: 0; }
+.modbox.hover::after, .modbox.ring::after { content: ""; position: absolute; inset: -2px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--accent-ring); pointer-events: none; }
+.tip { position: absolute; z-index: 30; height: 20px; padding: 0 8px; border-radius: 6px; display: flex; align-items: center; gap: 6px; font: 400 11px/14px var(--font-ui); color: var(--label-1);
+  background: var(--glass-thick-fill); -webkit-backdrop-filter: var(--glass-thick-filter); backdrop-filter: var(--glass-thick-filter); box-shadow: var(--shadow-float); white-space: nowrap; }
+.tip .k { color: var(--label-2); }
+.cursor { position: absolute; z-index: 31; width: 17px; height: 24px; }
+
+/* the emerge (7.1, revised).
+   A thin glass capsule lands on the seam where the item will go. The rows part; the capsule swells with the slot into the item's
+   rounded rect, its leading edge riding 20 px over the header it pushes, so real text is lensed only at the meniscus. The item's
+   content condenses inside by opacity alone, crisp from the first frame. Then the glass dissolves into the sidebar. */
+.ewrap { position: relative; }
+.eslot { overflow: clip; interpolate-size: allow-keywords; position: relative; z-index: 2; }
+.eslot > .grp { padding-bottom: 16px; }
+.ewrap + .grp { margin-top: 0; }
+.eglass { position: absolute; left: 6px; right: 6px; top: -2px; bottom: -20px; z-index: 1; pointer-events: none; opacity: 0; border-radius: 12px;
+  background: var(--eg-fill); -webkit-backdrop-filter: var(--eg-filter); backdrop-filter: var(--eg-filter); box-shadow: var(--eg-edge); }
+.eglass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--eg-rim); }
+.emerging .eslot { animation: e-slot var(--dur-emerge) var(--ease-spring) both; }
+.emerging .econtent { animation: e-content var(--dur-quick) var(--ease-spring) 60ms both; }
+.emerging .eglass { animation: e-glass var(--dur-emerge) linear both; }
+.emerging .udot, .emerging .pend.after-emerge { animation: fadein 150ms var(--ease-fade) var(--dur-emerge) both; }
+.eglass:not(.emerging *) { display: none; }
+@keyframes e-slot { from { height: 0; } to { height: auto; } }
+@keyframes e-content { from { opacity: 0; } to { opacity: 1; } }
+@keyframes e-glass {
+  0%   { opacity: 0; transform: scaleX(.94); border-radius: 18px; animation-timing-function: var(--ease-fade); }
+  5%   { opacity: 1; animation-timing-function: var(--ease-spring); }
+  42%  { opacity: 1; transform: scaleX(1); border-radius: 10px; animation-timing-function: var(--ease-fade); }
+  100% { opacity: 0; transform: scaleX(1); border-radius: 10px; }
+}
+/* Reduce Motion: a 150 ms crossfade, no glass, the slot jumps */
+.rm.emerging .eslot { animation: none; }
+.rm.emerging .eglass { animation: none; display: none; }
+.rm.emerging .econtent { animation: fadein 150ms var(--ease-fade) both; }
+/* Reduce Transparency: same timing, the glass is an opaque fill that fades out, no lensing */
+.rt .eglass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-sb-fallback); box-shadow: 0 0 0 .5px var(--sep); }
+.rt .eglass::after { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .working-arc { animation: none; } }
+
+/* ================= menus, popovers, palette: thick glass ================= */
+.menu { width: 240px; border-radius: 12px; padding: 6px; background: var(--glass-thick-fill); -webkit-backdrop-filter: var(--glass-thick-filter); backdrop-filter: var(--glass-thick-filter); box-shadow: var(--shadow-float); }
+.menu .mi { height: 24px; border-radius: 6px; padding: 0 10px; display: flex; align-items: center; font: 400 13px/16px var(--font-ui); color: var(--label-1); }
+.menu .mi.hl { background: var(--accent-fill); color: var(--on-accent); }
+.menu .mi .k { margin-left: auto; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.menu .mi.hl .k { color: rgba(255,255,255,.85); }
+.menu .mi.dim { color: var(--label-3); }
+.menu .mh { height: 22px; padding: 0 10px; display: flex; align-items: center; font: 600 11px/14px var(--font-ui); color: var(--label-2); }
+.menu .sepm { height: var(--hair); background: var(--sep); margin: 5px 10px; }
+.pop { border-radius: 12px; padding: 12px; background: var(--glass-thick-fill); -webkit-backdrop-filter: var(--glass-thick-filter); backdrop-filter: var(--glass-thick-filter); box-shadow: var(--shadow-float); }
+.palette { position: absolute; width: 640px; border-radius: 16px; padding: 8px; background: var(--glass-thick-fill); -webkit-backdrop-filter: var(--glass-thick-filter); backdrop-filter: var(--glass-thick-filter); box-shadow: var(--shadow-float); z-index: 20; }
+.palette .pf { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; font: 400 17px/22px var(--font-ui); }
+.palette .pf .q { color: var(--label-1); }
+.palette .pf .caret { width: 1.5px; height: 20px; background: var(--accent); margin-left: -8px; }
+.palette .ps { height: var(--hair); background: var(--sep); margin: 4px 0 6px; }
+.palette .ph { height: 24px; padding: 0 12px; display: flex; align-items: center; font: 600 11px/14px var(--font-ui); color: var(--label-2); }
+.palette .pr { height: 32px; border-radius: 8px; padding: 0 12px; display: flex; align-items: center; gap: 10px; }
+.palette .pr .t { flex: none; }
+.palette .pr .d { color: var(--label-2); font: 400 12px/15px var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.palette .pr .k { margin-left: auto; color: var(--label-2); font: 400 12px/15px var(--font-ui); flex: none; font-variant-numeric: tabular-nums; }
+.palette .pr.hl { background: var(--accent-fill); color: var(--on-accent); }
+.palette .pr.hl .d, .palette .pr.hl .k, .palette .pr.hl svg { color: rgba(255,255,255,.88); }
+.rt .menu, .rt .pop, .rt .palette, .rt .tip, .ic .menu, .ic .pop, .ic .palette, .ic .tip { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-opaque); }
+
+/* ================= Views detail ================= */
+.vd { position: absolute; left: 0; right: 0; top: 52px; bottom: 0; padding: 48px 32px 0; }
+.vd h1 { font: 600 22px/26px var(--font-ui); }
+.vd .meta { font: 400 11px/14px var(--font-ui); color: var(--label-2); margin-top: 4px; }
+.vd .act { margin-top: 16px; display: flex; gap: 8px; }
+.vd .cols { display: flex; gap: 32px; margin-top: 24px; align-items: flex-start; }
+.shot { width: 800px; height: 500px; position: relative; overflow: hidden; border-radius: 8px; flex: none; }
+.shot > .win { transform: scale(.55556); transform-origin: 0 0; }
+.shot .hl { position: absolute; border-radius: 6px; box-shadow: 0 0 0 1.5px var(--accent); z-index: 70; }
+.side { flex: 1; min-width: 0; }
+.side h3 { font: 600 15px/20px var(--font-ui); margin: 0 0 8px; }
+.side .grpd + h3 { margin-top: 24px; }
+.grpd { background: var(--fill-3); border-radius: 12px; padding: 4px 0; }
+.gr { display: flex; align-items: center; gap: 8px; padding: 8px 12px; position: relative; min-height: 36px; margin: 0 4px; border-radius: 8px; }
+.gr + .gr::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: var(--hair); background: var(--sep); }
+.gr.hov { background: var(--fill-3); }
+.gr.hov::before, .gr.hov + .gr::before { display: none; }
+.gr .k { flex: 1; min-width: 0; }
+.gr .d { font: 400 11px/14px var(--font-ui); color: var(--label-2); margin-top: 2px; }
+.gr .v { color: var(--label-2); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.gr .v.pu { color: var(--label-1); }
+
+/* ================= sheets (F3, F5, F7, F8) ================= */
+.sheet { position: absolute; left: 0; right: 0; top: 52px; bottom: 0; padding: 16px 32px 0; }
+.sheet h2 { font: 600 15px/20px var(--font-ui); }
+.sheet .cap { font: 400 11px/14px var(--font-ui); color: var(--label-2); }
+.sheet .sub { margin: 2px 0 12px; }
+.crop { position: relative; overflow: hidden; border-radius: 8px; flex: none; box-shadow: 0 0 0 .5px var(--sep); }
+.crop > .win { position: absolute; }
+.strip { display: flex; gap: 16px; }
+.strip figure { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.strip figcaption { width: 0; min-width: 100%; }
+
+/* F5 */
+.brand { width: 360px; flex: none; }
+.icons { display: flex; gap: 24px; align-items: flex-end; }
+.icons figure { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sizes { display: flex; gap: 18px; align-items: flex-end; margin-top: 16px; }
+.menubar { margin-top: 20px; height: 24px; border-radius: 6px; background: var(--fill-3); display: flex; align-items: center; gap: 18px; padding: 0 12px; font: 400 13px/16px var(--font-ui); }
+.menubar b { font-weight: 600; }
+.ramp { margin-top: 24px; }
+.ramp .rr { display: flex; align-items: baseline; gap: 12px; padding: 3px 0; }
+.ramp .rr .cap { width: 92px; flex: none; }
+.tok { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.pal { display: flex; gap: 16px; }
+.palp { flex: 1; border-radius: 12px; padding: 12px 16px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 0; }
+.palp.dark { background: #1E1E1E; color: var(--label-1); }
+.palp.light { background: var(--bg-under); }
+.palp .hd { grid-column: 1 / -1; font: 600 11px/14px var(--font-ui); color: var(--label-2); margin-bottom: 4px; }
+.sw { display: flex; align-items: center; gap: 8px; height: 22px; }
+.sw i { width: 16px; height: 16px; border-radius: 4px; display: block; flex: none; box-shadow: inset 0 0 0 .5px rgba(128,128,128,.35); }
+.sw .lbl { flex: 1; font: 400 12px/15px var(--font-ui); }
+.sw .val { font: 400 11px/14px var(--font-ui); color: var(--label-2); }
+.trio { display: flex; gap: 40px; }
+.radii { display: flex; gap: 14px; align-items: flex-end; }
+.radii figure, .spacing figure { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.radii .shape { background: var(--fill-1); }
+.spacing { display: flex; gap: 10px; align-items: flex-end; height: 64px; }
+.spacing .bar { width: 10px; background: var(--fill-1); }
+.statusgrid { display: grid; grid-template-columns: repeat(5, auto); column-gap: 20px; row-gap: 4px; justify-content: start; }
+.statusgrid .sgi { display: flex; align-items: center; gap: 4px; height: 20px; font: 400 12px/15px var(--font-ui); }
+.gray { filter: grayscale(1); }
+.mstate { width: 260px; height: 112px; border-radius: 8px; position: relative; overflow: hidden; box-shadow: 0 0 0 .5px var(--sep); }
+.mstate > .sb { position: absolute; inset: 0; width: auto; padding-top: 10px; }
+.mstate .sbs { top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- icon sprite: Lucide restyled to SF Symbols metrics, plus status glyphs on the same grid -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="sidebar-left" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M9 4.5v15"/></symbol>
+    <symbol id="sidebar-right" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M15 4.5v15"/></symbol>
+    <symbol id="compose" viewBox="0 0 24 24"><path d="M12 3.5H6a2.5 2.5 0 0 0-2.5 2.5v12A2.5 2.5 0 0 0 6 20.5h12a2.5 2.5 0 0 0 2.5-2.5v-6"/><path d="M18.4 2.6a1.5 1.5 0 0 1 3 3L12.6 14.4 9.5 15l.6-3.1z"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></symbol>
+    <symbol id="pr" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.6"/><circle cx="6" cy="5.5" r="2.6"/><circle cx="18" cy="8" r="2.6"/><path d="M6 8.1v7.3"/><path d="M18 10.6c0 4-5 3.4-10.7 6"/></symbol>
+    <symbol id="commit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M3 12h5.5M15.5 12H21"/></symbol>
+    <symbol id="clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M18.5 11a6.5 6.5 0 0 1-13 0"/><path d="M12 17.5v4"/></symbol>
+    <symbol id="arrow-up" viewBox="0 0 24 24"><path d="m6 11 6-6 6 6"/><path d="M12 19V5"/></symbol>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/><path d="M8.5 13h7M8.5 17h5"/></symbol>
+    <symbol id="doc-plus" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/><path d="M9 15h6M12 12v6"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="M17 3.5a2.1 2.1 0 0 1 3 3L8 18.5l-4 1 1-4z"/><path d="m14.5 6 3 3"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m5 17 5-5-5-5"/><path d="M12.5 18.5H19"/></symbol>
+    <symbol id="chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="chev-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="chev-updown" viewBox="0 0 8 10"><path d="M1.6 3.6 4 1.2l2.4 2.4M1.6 6.4 4 8.8l2.4-2.4"/></symbol>
+    <symbol id="xmark" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.8 9.6 17.4 19 7"/></symbol>
+    <symbol id="wifi" viewBox="0 0 24 24"><path d="M2.5 9.2a13.5 13.5 0 0 1 19 0"/><path d="M5.8 12.6a8.8 8.8 0 0 1 12.4 0"/><path d="M9.1 16a4.1 4.1 0 0 1 5.8 0"/><path d="M12 19.3h.01" stroke-width="2.8"/></symbol>
+    <symbol id="battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="3"/><rect x="4" y="9" width="11" height="6" rx="1.4" fill="currentColor" stroke="none"/><path d="M22 10.5v3"/></symbol>
+    <symbol id="cc" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="6" rx="3"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><rect x="2.5" y="13" width="19" height="6" rx="3"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="view" viewBox="0 0 24 24"><rect x="3" y="8" width="14" height="12" rx="2.5"/><path d="M7 4.5h11.5A2.5 2.5 0 0 1 21 7v9"/></symbol>
+    <symbol id="ellipsis-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.75 12h.01M12 12h.01M16.25 12h.01" stroke-width="2.6"/></symbol>
+    <symbol id="ellipsis" viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="2.8"/></symbol>
+    <symbol id="alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16.2h.01" stroke-width="2.6"/></symbol>
+    <symbol id="plan" viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 16.8h.01" stroke-width="2.6"/></symbol>
+    <!-- status glyphs: 16 box, 8 px marks. Three needs-you shapes: disc, ring, rounded square -->
+    <symbol id="st-working" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="16.5 22"/></symbol>
+    <symbol id="st-approval" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="currentColor"/></symbol>
+    <symbol id="st-input" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="st-plan" viewBox="0 0 16 16"><rect x="4.3" y="4.3" width="7.4" height="7.4" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="st-done" viewBox="0 0 16 16"><path d="M4.6 8.3 7 10.6l4.4-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="st-failed" viewBox="0 0 16 16"><path d="M5 5l6 6M11 5l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="st-queued" viewBox="0 0 16 16"><path d="M4.5 8h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="st-connecting" viewBox="0 0 16 16"><circle cx="4.6" cy="8" r="1.05" fill="currentColor"/><circle cx="8" cy="8" r="1.05" fill="currentColor"/><circle cx="11.4" cy="8" r="1.05" fill="currentColor"/></symbol>
+    <symbol id="st-offline" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 12 12 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<section class="frame light" id="f1"></section>
+<section class="frame dark" id="f2"></section>
+<section class="frame light" id="f3"></section>
+<section class="frame light" id="f4"></section>
+<section class="frame light" id="f5"></section>
+<section class="frame light" id="f6"></section>
+<section class="frame light" id="f7"></section>
+<section class="frame light" id="f8"></section>
+<section class="frame light" id="f9"></section>
+
+<!-- app icon: the product's own object. A Mac window; one new pane condenses out of glass into it. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="squircle" d="M634.0 100.0 L722.6 100.3 L753.7 101.1 L776.5 102.4 L795.1 104.3 L811.0 106.8 L825.0 109.8 L837.4 113.4 L848.5 117.6 L858.6 122.4 L867.7 127.8 L876.0 133.8 L883.4 140.6 L890.2 148.0 L896.2 156.3 L901.6 165.4 L906.4 175.5 L910.6 186.6 L914.2 199.0 L917.2 213.0 L919.7 228.9 L921.6 247.5 L922.9 270.3 L923.7 301.4 L924.0 390.0 L924.0 634.0 L923.7 722.6 L922.9 753.7 L921.6 776.5 L919.7 795.1 L917.2 811.0 L914.2 825.0 L910.6 837.4 L906.4 848.5 L901.6 858.6 L896.2 867.7 L890.2 876.0 L883.4 883.4 L876.0 890.2 L867.7 896.2 L858.6 901.6 L848.5 906.4 L837.4 910.6 L825.0 914.2 L811.0 917.2 L795.1 919.7 L776.5 921.6 L753.7 922.9 L722.6 923.7 L634.0 924.0 L390.0 924.0 L301.4 923.7 L270.3 922.9 L247.5 921.6 L228.9 919.7 L213.0 917.2 L199.0 914.2 L186.6 910.6 L175.5 906.4 L165.4 901.6 L156.3 896.2 L148.0 890.2 L140.6 883.4 L133.8 876.0 L127.8 867.7 L122.4 858.6 L117.6 848.5 L113.4 837.4 L109.8 825.0 L106.8 811.0 L104.3 795.1 L102.4 776.5 L101.1 753.7 L100.3 722.6 L100.0 634.0 L100.0 390.0 L100.3 301.4 L101.1 270.3 L102.4 247.5 L104.3 228.9 L106.8 213.0 L109.8 199.0 L113.4 186.6 L117.6 175.5 L122.4 165.4 L127.8 156.3 L133.8 148.0 L140.6 140.6 L148.0 133.8 L156.3 127.8 L165.4 122.4 L175.5 117.6 L186.6 113.4 L199.0 109.8 L213.0 106.8 L228.9 104.3 L247.5 102.4 L270.3 101.1 L301.4 100.3 L390.0 100.0Z"/>
+    <rect id="ic-win" x="176" y="250" width="612" height="500" rx="54"/>
+    <rect id="ic-pane" x="404" y="446" width="440" height="252" rx="44"/>
+    <clipPath id="ic-clip-win"><use href="#ic-win"/></clipPath>
+    <clipPath id="ic-clip-pane"><use href="#ic-pane"/></clipPath>
+    <clipPath id="ic-clip-sq"><use href="#squircle"/></clipPath>
+    <filter id="ic-shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".20"/></filter>
+    <filter id="ic-winshadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity=".12"/></filter>
+    <filter id="ic-paneshadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".22"/></filter>
+    <filter id="ic-lens" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
+    <!-- what the window holds: a sidebar and three lines of conversation. The pane lands over the lower half and overhangs the frame. -->
+    <g id="ic-body-light">
+      <rect x="176" y="250" width="196" height="500" fill="#E6E6EA"/>
+      <circle cx="226" cy="300" r="13" fill="#C6C6CC"/><circle cx="266" cy="300" r="13" fill="#C6C6CC"/><circle cx="306" cy="300" r="13" fill="#C6C6CC"/>
+      <rect x="214" y="368" width="122" height="20" rx="10" fill="#CDCDD3"/><rect x="214" y="412" width="96" height="20" rx="10" fill="#CDCDD3"/><rect x="214" y="456" width="112" height="20" rx="10" fill="#CDCDD3"/>
+      <rect x="420" y="312" width="310" height="22" rx="11" fill="#DADADF"/><rect x="420" y="360" width="236" height="22" rx="11" fill="#DADADF"/>
+      <rect x="420" y="530" width="280" height="22" rx="11" fill="#DADADF"/><rect x="420" y="578" width="200" height="22" rx="11" fill="#DADADF"/><rect x="420" y="626" width="250" height="22" rx="11" fill="#DADADF"/>
+    </g>
+    <g id="ic-body-dark">
+      <rect x="176" y="250" width="196" height="500" fill="#3A3A3D"/>
+      <circle cx="226" cy="300" r="13" fill="#5C5C61"/><circle cx="266" cy="300" r="13" fill="#5C5C61"/><circle cx="306" cy="300" r="13" fill="#5C5C61"/>
+      <rect x="214" y="368" width="122" height="20" rx="10" fill="#545458"/><rect x="214" y="412" width="96" height="20" rx="10" fill="#545458"/><rect x="214" y="456" width="112" height="20" rx="10" fill="#545458"/>
+      <rect x="420" y="312" width="310" height="22" rx="11" fill="#4B4B4F"/><rect x="420" y="360" width="236" height="22" rx="11" fill="#4B4B4F"/>
+      <rect x="420" y="530" width="280" height="22" rx="11" fill="#4B4B4F"/><rect x="420" y="578" width="200" height="22" rx="11" fill="#4B4B4F"/><rect x="420" y="626" width="250" height="22" rx="11" fill="#4B4B4F"/>
+    </g>
+    <!-- the pane: glass over the window's own lines, condensing toward solid accent, with a directional specular rim -->
+    <g id="ic-pane-g">
+      <use href="#ic-pane" fill="#1A73F0" filter="url(#ic-paneshadow)"/>
+      <g clip-path="url(#ic-clip-pane)"><g clip-path="url(#ic-clip-win)"><use href="#ic-body-light" filter="url(#ic-lens)" opacity=".5"/></g></g>
+      <use href="#ic-pane" fill="#1677F2" opacity=".78"/>
+      <rect x="446" y="496" width="200" height="24" rx="12" fill="#FFFFFF" opacity=".95"/>
+      <rect x="446" y="548" width="290" height="24" rx="12" fill="#FFFFFF" opacity=".6"/>
+      <rect x="446" y="600" width="160" height="24" rx="12" fill="#FFFFFF" opacity=".6"/>
+      <g clip-path="url(#ic-clip-pane)"><use href="#ic-pane" fill="none" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="7" transform="translate(4 4)"/></g>
+      <use href="#ic-pane" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="3"/>
+    </g>
+    <g id="appicon-light">
+      <use href="#squircle" fill="#EDEDF0" filter="url(#ic-shadow)"/>
+      <g clip-path="url(#ic-clip-sq)">
+        <use href="#ic-win" fill="#FFFFFF" filter="url(#ic-winshadow)"/>
+        <g clip-path="url(#ic-clip-win)"><use href="#ic-body-light"/></g>
+        <use href="#ic-win" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="3"/>
+        <use href="#ic-pane-g"/>
+      </g>
+      <use href="#squircle" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="5"/>
+      <use href="#squircle" fill="none" stroke="#000" stroke-opacity=".10" stroke-width="2"/>
+    </g>
+    <g id="appicon-dark">
+      <use href="#squircle" fill="#1C1C1E" filter="url(#ic-shadow)"/>
+      <g clip-path="url(#ic-clip-sq)">
+        <use href="#ic-win" fill="#2C2C2E" filter="url(#ic-winshadow)"/>
+        <g clip-path="url(#ic-clip-win)"><use href="#ic-body-dark"/></g>
+        <use href="#ic-win" fill="none" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="3"/>
+        <use href="#ic-pane-g"/>
+      </g>
+      <use href="#squircle" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="4"/>
+    </g>
+    <!-- 16 and 32 px: the same object with the detail removed, as Apple's small icon variants do -->
+    <g id="appicon-light-s">
+      <use href="#squircle" fill="#E4E4E8"/>
+      <g clip-path="url(#ic-clip-sq)">
+        <use href="#ic-win" fill="#FFFFFF"/>
+        <g clip-path="url(#ic-clip-win)"><rect x="176" y="250" width="196" height="500" fill="#D9D9DE"/></g>
+        <use href="#ic-win" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="10"/>
+        <use href="#ic-pane" fill="#1677F2"/>
+      </g>
+    </g>
+    <g id="appicon-dark-s">
+      <use href="#squircle" fill="#1C1C1E"/>
+      <g clip-path="url(#ic-clip-sq)">
+        <use href="#ic-win" fill="#3A3A3D"/>
+        <g clip-path="url(#ic-clip-win)"><rect x="176" y="250" width="196" height="500" fill="#4A4A4E"/></g>
+        <use href="#ic-pane" fill="#2F8CFF"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<script>
+/* ============================== builders ============================== */
+const I = (id, cls = 'i16', attrs = '') => `<svg class="i ${cls}" ${attrs}><use href="#${id}"/></svg>`;
+const UD = `<svg class="i ud"><use href="#chev-updown"/></svg>`;
+const STC = { working: 'c-l2 working-arc', approval: 'c-acc', input: 'c-acc', plan: 'c-acc', done: 'c-l2', failed: 'c-alert', queued: 'c-l2', connecting: 'c-l2', offline: 'c-l2' };
+const STL = { working: 'Working', approval: 'Waiting for your approval', input: 'Waiting for your answer', plan: 'Plan ready for review', done: 'Finished', failed: 'Failed', queued: 'Queued', connecting: 'Connecting', offline: 'Offline' };
+const ST = s => `<svg class="st ${STC[s]}" role="img" aria-label="${STL[s]}"><use href="#st-${s}"/></svg>`;
+
+function row(r) {
+  const slot = r.st ? ST(r.st) : r.icon ? I(r.icon, 'i14 c-l2') : '';
+  return `<div class="row${r.sel ? ' sel' : ''}${r.hov ? ' hov' : ''}"><span class="slot">${slot}</span><span class="t">${r.t}</span>${r.age ? `<span class="age">${r.age}</span>` : ''}</div>`;
+}
+function group(g) {
+  if (g.collapsed) return `<div class="grp"><div class="gh"><span class="ght">${g.title}</span><span class="ghx">${g.st ? `<span class="slot">${ST(g.st)}</span>` : ''}</span></div></div>`;
+  return `<div class="grp"><div class="gh"><span class="ght">${g.title}</span></div>${g.rows.map(row).join('')}${g.more ? `<div class="more">${g.more}</div>` : ''}</div>`;
+}
+function modGroup(m) {
+  const s = m.state || 'unsaved';
+  let ctrls = '';
+  if (s === 'unsaved') ctrls = `<span class="ghx"><span class="udot" role="img" aria-label="Not kept yet"></span></span>`;
+  if (s === 'hover') ctrls = `<span class="ghx"><button class="gb" aria-label="Remove Change">${I('xmark', 'i12')}</button><button class="gb hot" aria-label="Keep Change">${I('check', 'i12')}</button></span>`;
+  if (s === 'keeping') ctrls = `<span class="ghx"><button class="gb kept" aria-label="Kept">${I('check', 'i12')}</button></span>`;
+  const box = `<div class="modbox${s === 'hover' ? ' hover' : ''}${m.ring ? ' ring' : ''}"><div class="gh"><span class="ght">${m.title}</span>${ctrls}</div>${m.rows.map(row).join('')}</div>`;
+  if (m.emerge) return `<div class="ewrap"><div class="eglass" aria-hidden="true"></div><div class="eslot"><div class="grp mod econtent">${box}</div></div></div>`;
+  return `<div class="grp mod">${box}</div>`;
+}
+function viewsGroup(v) {
+  return `<div class="grp"><div class="gh"><span class="ght">Views</span></div>${v.map(x => row({ icon: 'view', t: x.t, sel: x.sel, age: x.applied ? 'Applied' : '' })).join('')}</div>`;
+}
+function sidebar(sb) {
+  return `<aside class="sb${sb.focused ? ' focused' : ''}">
+    <div class="tl"><i class="c"></i><i class="m"></i><i class="z"></i></div>
+    <div class="sb-cap glass"><button class="ib" aria-label="Hide Sidebar">${I('sidebar-left', 'i18')}</button><button class="ib" aria-label="New Thread">${I('compose', 'i18')}</button></div>
+    <div class="search">${I('search', 'i14')}<span>Search</span><span class="kbd">⌘K</span></div>
+    <div class="sbs${sb.scroll ? ' scrolled' : ''}"><nav class="list" style="${sb.scroll ? `margin-top:-${sb.scroll}px` : ''}">${sb.mod ? modGroup(sb.mod) : ''}${sb.groups.map(group).join('')}${sb.views ? viewsGroup(sb.views) : ''}</nav></div>
+    ${sb.extra || ''}
+  </aside>`;
+}
+function pend(n) {
+  return `<div class="pend after-emerge" role="status"><button class="pcount">${n} change${n > 1 ? 's' : ''}${I('chev-down', 'i10')}</button><span class="sp"></span><button class="btn">Discard</button><button class="btn">Save as View…</button><button class="btn prom">${n > 1 ? 'Keep All' : 'Keep'}</button></div>`;
+}
+function composer(o = {}) {
+  return `<div class="cmp glass" style="${o.w ? `width:${o.w}px;` : ''}${o.style || ''}">${o.above || ''}<div class="field${o.typed ? ' typed' : ''}">${o.text || o.placeholder || 'Ask for a change'}</div><div class="ctr"><button class="icb" aria-label="Attach">${I('clip')}</button><button class="cbtn" aria-label="Model">Opus 5.5${UD}</button><button class="cbtn" aria-label="Effort">High${UD}</button><button class="cbtn" aria-label="Mode">Agent${UD}</button><span class="sp"></span><button class="icb" aria-label="Dictate">${I('mic')}</button><button class="send${o.typed ? ' go' : ''}" aria-label="Send">${I('arrow-up', 'i14')}</button></div></div>`;
+}
+function menubar(o = {}) {
+  return `<div class="mbar" aria-hidden="true"><span class="apple"></span><b>Dynamic</b>${['File', 'Edit', 'View', 'Thread', 'Window', 'Help'].map(x => `<span>${x}</span>`).join('')}<span class="r">${I('battery', 'i16')}${I('wifi', 'i16')}${I('search', 'i16')}${I('cc', 'i16')}<span>${o.clock || 'Fri Dec 11  9:41 AM'}</span></span></div>`;
+}
+const TABS = ['Browser', 'Terminal', 'Files', 'Diff', 'Pull Request'];
+function inspector(o) {
+  return `<aside class="insp" style="width:${o.w}px"><div class="insp-tb"><div class="seg" role="tablist">${TABS.map(t => `<span${t === o.tab ? ' class="on"' : ''}>${t}</span>`).join('')}</div><button class="ib tbi on" aria-label="Hide Inspector">${I('sidebar-right', 'i18')}</button></div>${o.body}</aside>`;
+}
+function chatToolbar(c) {
+  return `<header class="tb">${c.title ? `<div class="ttl"><span class="t1">${c.title}${c.status ? `<span class="stw">${c.status}</span>` : ''}</span><span class="t2">${c.sub}</span></div>` : ''}<div class="tb-trail">${c.trail || ''}</div></header>`;
+}
+function win(o) {
+  const sbw = o.sbw ?? 280, iw = o.insp ? o.insp.w : 0, w = o.w || 1440, h = o.h || 900, x = o.x || 0, y = o.y || 0;
+  const c = o.chat;
+  const main = o.main ?? `<main class="chat" style="left:${sbw}px;right:${iw}px">${chatToolbar(c)}${c.pend ? pend(c.pend) : ''}<div class="tx" style="top:${c.txTop ?? (c.pend ? 88 : 52)}px"><div class="col"${c.colw ? ` style="width:${c.colw}px"` : ''}>${c.tx}</div></div>${c.cmp === false ? '' : composer(c.cmp || {})}${c.extra || ''}</main>`;
+  return `<div class="win ${o.theme || 'light'} ${o.mods || ''}" style="width:${w}px;height:${h}px;left:${x}px;top:${y}px;--wx:${x}px;--wy:${y}px;--sbw:${sbw}px">${o.sb ? sidebar(o.sb) : ''}${main}${o.insp ? inspector(o.insp) : ''}${o.extra || ''}</div>`;
+}
+const D = (cls, n, s, code) => `<div class="dl ${cls}"><span class="n">${n}</span><span class="s">${s}</span><span>${code}</span></div>`;
+const K = t => `<span class="kw">${t}</span>`, F = t => `<span class="fn">${t}</span>`, S = t => `<span class="str">${t}</span>`;
+
+/* ============================== content ============================== */
+const MOD_PRS = { title: 'Open pull requests', rows: [
+  { icon: 'pr', t: 'Fix tenant config loader', age: '#482' },
+  { icon: 'pr', t: 'AWG owner search', age: '#1193' },
+  { icon: 'pr', t: 'Add fiscal period filter', age: '#209' } ] };
+const GROUPS_F1 = [
+  { title: 'promotion-ui', rows: [
+    { st: 'working', t: 'AWG owner search', age: '4m' },
+    { t: 'Duplicate promo overlap warnings', age: '2h' },
+    { t: 'Store network owner column width', age: 'Tue' } ] },
+  { title: 'data-troubleshooter', rows: [
+    { t: 'Fix tenant config loader', age: '1m', sel: true },
+    { st: 'approval', t: 'Redshift slow query on store_sales_daily rollup', age: '9m' },
+    { t: 'Backfill AWG store owners', age: 'Mon' } ] },
+  { title: 'financials-search', collapsed: true, st: 'plan' } ];
+const VIEWS = [{ t: 'Review', applied: true }, { t: 'Release Day' }, { t: 'Pairing' }];
+
+const TX_F1 = `
+  <div class="turn">
+    <p class="read">Found it. <code class="ic">resolveConfigPath()</code> ran once at import, before any request had a tenant, so every tenant fell back to ARG’s file.</p>
+    <p class="read">Now <code class="ic">loadTenantConfig()</code> requires a tenant and resolves the path on each call. An unknown tenant throws <code class="ic">UnknownTenantError</code> instead of loading ARG’s config. <code class="ic">bun test src/config</code> passes, 14 tests.</p>
+    <div class="evs"><div class="ev">${I('commit', 'i14')}Committed and pushed <span class="mono">3f9c2e1</span></div><div class="ev">${I('pr', 'i14')}Opened pull request #482</div></div>
+  </div>
+  <div class="turn"><div class="ub read">Keep my open pull requests at the top of the sidebar</div></div>
+  <div class="turn">
+    <div class="work">
+      <div class="wh">${I('chev-down', 'i12')}Worked for 38s</div>
+      <div class="wr">${I('doc-plus', 'i14')}Created <span class="obj">~/.dynamic/mods/open-pull-requests.tsx</span><span class="meta">+54</span></div>
+      <div class="wr">${I('terminal', 'i14')}Ran <span class="obj">gh pr list --author @me --state open</span><span class="meta">3 open</span></div>
+    </div>
+    <p class="read">Added Open pull requests to the top of the sidebar. It lists the pull requests you opened in all three projects, newest first, and updates when one changes. Nothing else in the sidebar moved.</p>
+    <div class="rcpt">${I('sidebar-left', 'i14')}Added Open pull requests to the sidebar<button class="tbtn">Undo</button></div>
+  </div>`;
+
+const DIFF_F1 = `
+  <div class="dsum">2 files changed<span class="meta"><span class="add">+13</span><span class="del">−8</span></span></div>
+  <div class="fh">${I('chev-down', 'i12 c-l2')}<span class="path"><span class="dir">src/config/</span>tenantConfig.ts</span><span class="meta"><span class="add">+9</span><span class="del">−7</span></span></div>
+  <div class="hunk">@@ -14,12 +14,14 @@</div>
+  ${D('', 14, ' ', `${K('import')} { parseTenantConfig } ${K('from')} ${S('"./parse"')};`)}
+  ${D('', 15, ' ', '')}
+  ${D('d', '', '−', `${K('const')} configPath = ${F('resolveConfigPath')}(env.TENANT_ID);`)}
+  ${D('d', '', '−', '')}
+  ${D('d', '', '−', `${K('export async function')} ${F('loadTenantConfig')}() {`)}
+  ${D('d', '', '−', `  ${K('const')} raw = ${K('await')} s3.${F('get')}(CONFIG_BUCKET, <span class="w">configPath</span>);`)}
+  ${D('d', '', '−', `  ${K('return')} ${F('parseTenantConfig')}(raw);`)}
+  ${D('a', 16, '+', `${K('export async function')} ${F('loadTenantConfig')}(<span class="w">tenantId: ${F('TenantId')}</span>) {`)}
+  ${D('a', 17, '+', `  ${K('const')} path = ${F('resolveConfigPath')}(tenantId);`)}
+  ${D('a', 18, '+', `  ${K('const')} raw = ${K('await')} s3.${F('get')}(CONFIG_BUCKET, <span class="w">path</span>);`)}
+  ${D('a', 19, '+', `  ${K('return')} ${F('parseTenantConfig')}(raw<span class="w">, tenantId</span>);`)}
+  ${D('', 20, ' ', '}')}
+  ${D('', 21, ' ', '')}
+  ${D('d', '', '−', `${K('function')} ${F('resolveConfigPath')}(id<span class="w">?</span>: ${F('TenantId')}) {`)}
+  ${D('d', '', '−', `  ${K('return')} ${S('`${id<span class="w"> ?? "arg"</span>}/tenant.json`')};`)}
+  ${D('a', 22, '+', `${K('function')} ${F('resolveConfigPath')}(id: ${F('TenantId')}) {`)}
+  ${D('a', 23, '+', `  ${K('if')} (!TENANTS.${F('includes')}(id)) {`)}
+  ${D('a', 24, '+', `    ${K('throw new')} ${F('UnknownTenantError')}(id);`)}
+  ${D('a', 25, '+', `  }`)}
+  ${D('a', 26, '+', `  ${K('return')} ${S('`${id}/tenant.json`')};`)}
+  ${D('', 27, ' ', '}')}
+  <div class="fh" style="margin-top:8px">${I('chev-right', 'i12 c-l2')}<span class="path"><span class="dir">src/config/</span>tenantConfig.test.ts</span><span class="meta"><span class="add">+4</span><span class="del">−1</span></span></div>`;
+
+function heroWin(o = {}) {
+  return win({
+    theme: o.theme, mods: o.mods, x: o.x, y: o.y, h: o.h,
+    sb: { focused: false, mod: Object.assign({}, MOD_PRS, { state: o.modState || 'unsaved', emerge: o.emerge }), groups: GROUPS_F1, views: VIEWS },
+    chat: { title: 'Fix tenant config loader', sub: `data-troubleshooter${I('branch', 'i12')}fix/tenant-config-loader`,
+      trail: `<button class="prchip" aria-label="Pull request 482">${I('pr')}#482</button>`, pend: o.pend === false ? 0 : 1, txTop: o.txTop, tx: TX_F1, extra: o.chatExtra },
+    insp: { w: 472, tab: 'Diff', body: DIFF_F1 },
+    extra: o.extra
+  });
+}
+/* F1 and F2 sit on a real Mac screen: a zoomed window under the menu bar, the only place inside the frame where the name appears */
+const DESK = { y: 24, h: 876 };
+const TIP = (dy = 0) => `<div class="tip" style="left:150px;top:${134 + dy}px">Keep Change<span class="k">Return</span></div>`;
+const CURSOR = (dy = 0) => `<svg class="cursor" style="left:252px;top:${110 + dy}px" viewBox="0 0 17 24" aria-hidden="true"><path d="M1.5 1.5v17.2l4.3-4.1 2.9 6.6 3-1.3-2.9-6.5h6z" fill="#000" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+const HOVER_EXTRA = (dy = 0) => TIP(dy) + CURSOR(dy);
+
+/* ---------- time control: pause every animation in a subtree at t ms ---------- */
+function freeze(el, t) {
+  el.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = Math.max(0, t); });
+}
+
+/* ============================== frames ============================== */
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+
+/* F1: the hero. A change the agent just made, at rest: the new section with its unsaved dot, the pending bar, the receipt.
+   ?state=hover|keeping|native shows the later moments; ?t=ms pauses the emerge; ?play runs it live. */
+const tParam = params.get('t');
+const heroState = params.get('state');
+(function f1() {
+  const emerge = tParam !== null || params.has('play');
+  const o = Object.assign({}, DESK, { emerge, modState: heroState || 'unsaved', pend: heroState === 'native' ? false : undefined,
+    txTop: params.has('txtop') ? +params.get('txtop') : undefined,
+    extra: (params.has('tip') ? TIP() : '') + (params.has('cursor') ? CURSOR() : '') });
+  $('f1').innerHTML = menubar() + heroWin(o);
+  if (emerge) $('f1').querySelector('.win').classList.add('emerging');
+})();
+
+/* F2: the same window, dark */
+$('f2').innerHTML = menubar() + heroWin(Object.assign({ theme: 'dark' }, DESK));
+
+/* F3: the emerge, frame by frame (each still is the live CSS paused at t), then deciding, then the accessible variants */
+(function f3() {
+  const shift = (inner, x, y) => inner.replace(/style="width:1440px;height:900px;left:0px;top:0px;/, `style="width:1440px;height:900px;left:${-x}px;top:${-y}px;`);
+  const crop = (inner, w, h, x, y) => `<div class="crop" style="width:${w}px;height:${h}px">${shift(inner, x, y)}</div>`;
+  const fig = (inner, cap, t) => `<figure${t !== undefined ? ` data-t="${t}"` : ''}>${inner}<figcaption class="cap">${cap}</figcaption></figure>`;
+  const SB = (o, h = 150) => crop(heroWin(o), 260, h, 10, 84);
+  const strip1 = [[0, 'Before'], [30, '30 ms: a capsule of glass lands on the seam'], [90, '90 ms: it swells as the rows part'], [200, '200 ms: the content condenses inside'], [900, 'Settled: one dot until you decide']]
+    .map(([t, label]) => fig(SB({ emerge: true }, 236), label, t)).join('');
+  const strip2 = [
+    fig(SB({ modState: 'hover', extra: HOVER_EXTRA() }), 'Hover or focus: the dot becomes Remove and Keep, as an edited window’s close button does. The ring shows what the agent added.'),
+    fig(SB({ modState: 'keeping' }), 'Keep: the check holds the accent for 600 ms.'),
+    fig(SB({ modState: 'native', pend: false }), 'Kept: it is simply part of the sidebar. Nothing marks it.'),
+    fig(crop(heroWin({ chatExtra: `<div class="menu" style="position:absolute;left:14px;top:84px;width:260px;z-index:9"><div class="mh">Not kept yet</div><div class="mi hl">Open pull requests<span class="k">Sidebar</span></div><div class="sepm"></div><div class="mi">Show in Conversation</div></div>` }).replace('<div class="modbox">', '<div class="modbox ring">'), 540, 132, 6, 48),
+      'The count opens the list. Hovering an entry rings the item, wherever it is.')].join('');
+  const strip3 = [
+    fig(SB({ emerge: true, theme: 'dark' }), 'Dark, 150 ms', 150),
+    fig(SB({ emerge: true, theme: 'dark' }), 'Dark, 260 ms', 260),
+    fig(SB({ emerge: true, mods: 'rm' }), 'Reduce Motion, 75 ms: a crossfade, no glass', 75),
+    fig(SB({ emerge: true, mods: 'rt' }), 'Reduce Transparency, 150 ms: opaque, no lensing', 150),
+    fig(SB({ modState: 'hover', mods: 'ic' }), 'Increase Contrast, hover')].join('');
+  $('f3').innerHTML = `<div class="win light"><div class="tl"><i class="c"></i><i class="m"></i><i class="z"></i></div>
+    <header class="tb" style="padding-left:96px"><div class="ttl"><span class="t1">The Emerge</span><span class="t2">Each still is the live CSS paused at that moment. Full sequence: design-1-emerge.mp4</span></div></header>
+    <div class="sheet">
+      <h2>Arrival, 600 ms</h2><p class="cap sub">The rows part and a capsule of glass swells into the gap, its leading edge lensing the header it pushes. The content condenses inside by opacity alone, then the glass dissolves into the sidebar. Any click, key or scroll jumps to the end.</p>
+      <div class="strip" id="f3s1">${strip1}</div>
+      <h2 style="margin-top:16px">Deciding</h2><p class="cap sub">Status leads every row; decisions trail. An unsaved change carries one mark in the trailing slot, where a row’s actions appear.</p>
+      <div class="strip" id="f3s2" style="align-items:flex-start">${strip2}</div>
+      <h2 style="margin-top:16px">Dark and accessibility</h2><p class="cap sub">Same timing everywhere. Reduce Motion keeps only the crossfade; Reduce Transparency keeps the shape without the glass.</p>
+      <div class="strip" id="f3s3">${strip3}</div>
+    </div></div>`;
+})();
+
+/* F4: Views. Review is selected, Triage is applied. */
+(function f4() {
+  const shotWin = win({
+    sb: { focused: false, groups: [
+      { title: 'promotion-ui', collapsed: true, st: 'working' },
+      { title: 'data-troubleshooter', rows: [
+        { t: 'Fix tenant config loader', age: '1m', sel: true },
+        { st: 'approval', t: 'Redshift slow query on store_sales_daily rollup', age: '9m' },
+        { st: 'failed', t: 'Format edits on ZD6111 export', age: '38m' },
+        { t: 'Backfill AWG store owners', age: 'Mon' } ] },
+      { title: 'financials-search', collapsed: true, st: 'plan' } ], views: [{ t: 'Review', applied: true }, { t: 'Release Day' }, { t: 'Pairing' }] },
+    chat: { title: 'Fix tenant config loader', sub: `data-troubleshooter${I('branch', 'i12')}fix/tenant-config-loader`, trail: `<button class="prchip">${I('pr')}#482</button>`,
+      tx: `<div class="turn"><div class="ub read">AWG keeps falling back to the default tenant config. Find out why, fix it, and run the loader tests.</div></div>
+        <div class="turn"><div class="work"><div class="wh">${I('chev-down', 'i12')}Worked for 1m 12s</div>
+          <div class="wr">${I('doc', 'i14')}Read <span class="obj">src/config/tenantConfig.ts</span></div>
+          <div class="wr">${I('pencil', 'i14')}Edited <span class="obj">src/config/tenantConfig.ts</span><span class="meta">+9 −7</span></div>
+          <div class="wr">${I('terminal', 'i14')}Ran <span class="obj">bun test src/config</span><span class="meta">14 passed</span></div></div>
+          <p class="read">Found it. <code class="ic">resolveConfigPath()</code> ran once at import, before any request had a tenant, so every tenant fell back to ARG’s file.</p>
+          <p class="read">Now <code class="ic">loadTenantConfig()</code> requires a tenant and resolves the path on each call. An unknown tenant throws <code class="ic">UnknownTenantError</code> instead of loading ARG’s config.</p></div>` },
+    insp: { w: 472, tab: 'Diff', body: DIFF_F1 }
+  });
+  const main = `<main class="chat" style="left:280px;right:0">
+    <header class="tb"><div class="tb-trail"><button class="ib tbi" aria-label="More">${I('ellipsis-circle', 'i18')}</button></div></header>
+    <section class="vd">
+      <h1>Review</h1>
+      <div class="meta">3 changes, saved Dec 9</div>
+      <div class="act"><button class="btn big prom">Apply View</button></div>
+      <div class="cols">
+        <div><div class="shot">${shotWin}<div class="hl" style="left:4px;top:66px;width:148px;height:202px"></div></div>
+          <p style="margin-top:8px;font:400 11px/14px var(--font-ui);color:var(--label-2)">Captured when the View was saved. Hovering a change rings where it lands.</p></div>
+        <div class="side">
+          <h3>Changes</h3>
+          <div class="grpd">
+            <div class="gr hov"><div class="k">Other projects stay collapsed<div class="d">Sidebar</div></div><button class="gb" aria-label="Remove from View">${I('xmark', 'i12')}</button></div>
+            <div class="gr"><div class="k">Diff opens when a turn finishes<div class="d">Right panel</div></div></div>
+            <div class="gr"><div class="k">Test results on command rows<div class="d">Conversation</div></div></div>
+          </div>
+          <h3>Details</h3>
+          <div class="grpd">
+            <div class="gr"><div class="k">Applies to</div><div class="v pu">All projects${UD}</div></div>
+            <div class="gr"><div class="k">Made in</div><div class="v">Redshift slow query ${I('chev-right', 'i12')}</div></div>
+          </div>
+        </div>
+      </div>
+    </section></main>`;
+  $('f4').innerHTML = win({
+    sb: { focused: true, mod: Object.assign({}, MOD_PRS, { state: 'native' }), groups: [
+      { title: 'promotion-ui', rows: [{ st: 'working', t: 'AWG owner search', age: '6m' }, { t: 'Duplicate promo overlap warnings', age: '2h' }] },
+      { title: 'data-troubleshooter', rows: [{ t: 'Fix tenant config loader', age: '3m' }, { st: 'approval', t: 'Redshift slow query on store_sales_daily rollup', age: '11m' }] },
+      { title: 'financials-search', collapsed: true, st: 'plan' } ],
+      views: [{ t: 'Triage', applied: true }, { t: 'Review', sel: true }, { t: 'Release Day' }, { t: 'Pairing' }] },
+    main
+  });
+})();
+
+/* F5: brand and tokens */
+(function f5() {
+  const sw = (bg, lbl, val) => `<div class="sw"><i style="background:${bg}"></i><span class="lbl">${lbl}</span><span class="val">${val}</span></div>`;
+  const stateSb = (mod, extra = '') => `<div class="mstate">${sidebar({ focused: false, mod, groups: [], extra }).replace('<div class="tl">', '<div class="tl" style="display:none">').replace(/<div class="sb-cap[\s\S]*?<\/div>/, '').replace(/<div class="search">[\s\S]*?<\/div>/, '')}</div>`;
+  const mod1 = { title: 'Open pull requests', rows: [{ icon: 'pr', t: 'Fix tenant config loader', age: '#482' }, { icon: 'pr', t: 'AWG owner search', age: '#1193' }] };
+  $('f5').innerHTML = `<div class="win light"><div class="tl"><i class="c"></i><i class="m"></i><i class="z"></i></div>
+  <header class="tb" style="padding-left:96px"><div class="ttl"><span class="t1">Brand and Tokens</span><span class="t2">Dynamic, Native interpretation</span></div></header>
+  <div class="sheet" style="display:flex;gap:48px">
+    <div class="brand">
+      <h2>App icon</h2><p class="cap sub">The product’s own object: a Mac window, and one new pane of glass landing in it, too new to fit the frame yet.</p>
+      <div class="icons">
+        <figure><svg width="144" height="144" viewBox="0 0 1024 1024"><use href="#appicon-light"/></svg><figcaption class="cap">Default</figcaption></figure>
+        <figure><svg width="144" height="144" viewBox="0 0 1024 1024"><use href="#appicon-dark"/></svg><figcaption class="cap">Dark</figcaption></figure>
+      </div>
+      <div class="sizes">
+        <svg width="64" height="64" viewBox="0 0 1024 1024"><use href="#appicon-light"/></svg>
+        <svg width="32" height="32" viewBox="0 0 1024 1024"><use href="#appicon-light-s"/></svg>
+        <svg width="16" height="16" viewBox="0 0 1024 1024"><use href="#appicon-light-s"/></svg>
+        <svg width="64" height="64" viewBox="0 0 1024 1024"><use href="#appicon-dark"/></svg>
+        <svg width="32" height="32" viewBox="0 0 1024 1024"><use href="#appicon-dark-s"/></svg>
+        <svg width="16" height="16" viewBox="0 0 1024 1024"><use href="#appicon-dark-s"/></svg>
+      </div>
+      <p class="cap" style="margin-top:16px">At 32 and 16 px the lines drop out, as Apple’s small icon variants do. The name lives in the menu bar (F1, F2, F9), About and the Dock. Never inside the window.</p>
+      <div class="ramp">
+        <h2>Type</h2><p class="cap sub">SF Pro through system-ui, Apple’s macOS ramp, weights 400 and 600.</p>
+        <div class="rr"><span class="cap">Large Title 26/32</span><span style="font:400 26px/32px var(--font-ui)">What should change?</span></div>
+        <div class="rr"><span class="cap">Title 1 22/26</span><span style="font:600 22px/26px var(--font-ui)">Review</span></div>
+        <div class="rr"><span class="cap">Title 3 15/20</span><span style="font:600 15px/20px var(--font-ui)">Changes</span></div>
+        <div class="rr"><span class="cap">Read 13/20</span><span style="font:400 13px/20px var(--font-ui)">It now resolves the path on each call.</span></div>
+        <div class="rr"><span class="cap">Body 13/16</span><span style="font:400 13px/16px var(--font-ui)">Fix tenant config loader</span></div>
+        <div class="rr"><span class="cap">Small 12/15</span><span style="font:400 12px/15px var(--font-ui)">Ran bun test src/config</span></div>
+        <div class="rr"><span class="cap">Caption 11/14</span><span style="font:400 11px/14px var(--font-ui);color:var(--label-2)">3 changes, saved Dec 9</span></div>
+        <div class="rr"><span class="cap">Code 12/18</span><span style="font:400 12px/18px var(--font-mono)">resolveConfigPath(id)</span></div>
+      </div>
+    </div>
+    <div class="tok">
+      <div>
+        <h2>Color</h2><p class="cap sub">Apple’s measured neutrals at chroma 0. One accent, the user’s own. The sidebar takes its tint from the wallpaper, as every Mac sidebar does.</p>
+        <div class="pal">
+          <div class="palp light"><div class="hd">Light</div>
+            ${sw('#FFFFFF', 'Canvas', '#FFFFFF')}${sw('rgba(0,0,0,.85)', 'Label 1', 'black 85%')}
+            ${sw('#F4F4F6', 'Sidebar', 'vibrancy')}${sw('rgba(0,0,0,.58)', 'Label 2', 'black 58%')}
+            ${sw('#007AFF', 'Accent', 'AccentColor')}${sw('rgba(0,0,0,.047)', 'Fill 3', 'black 4.7%')}
+            ${sw('#0064E1', 'Accent fill', '#0064E1')}${sw('rgba(0,0,0,.10)', 'Separator', 'black 10%')}
+            ${sw('#D70015', 'Alert', '#D70015')}${sw('#DCDCDC', 'Selection, unfocused', '#DCDCDC')}
+          </div>
+          <div class="palp dark"><div class="hd">Dark</div>
+            ${sw('#1E1E1E', 'Canvas', '#1E1E1E')}${sw('rgba(255,255,255,.85)', 'Label 1', 'white 85%')}
+            ${sw('#262628', 'Sidebar', 'vibrancy')}${sw('rgba(255,255,255,.55)', 'Label 2', 'white 55%')}
+            ${sw('#007AFF', 'Accent', 'AccentColor')}${sw('rgba(255,255,255,.06)', 'Fill 3', 'white 6%')}
+            ${sw('#0059D1', 'Accent fill', '#0059D1')}${sw('rgba(255,255,255,.12)', 'Separator', 'white 12%')}
+            ${sw('#FF6165', 'Alert', '#FF6165')}${sw('#464646', 'Selection, unfocused', '#464646')}
+          </div>
+        </div>
+      </div>
+      <div class="trio">
+        <div><h2>Radius</h2><p class="cap sub">Concentric: inner = outer minus inset.</p>
+          <div class="radii">
+            <figure><div class="shape" style="width:28px;height:28px;border-radius:4px"></div><span class="cap">4</span></figure>
+            <figure><div class="shape" style="width:36px;height:28px;border-radius:6px"></div><span class="cap">6</span></figure>
+            <figure><div class="shape" style="width:44px;height:36px;border-radius:8px"></div><span class="cap">8</span></figure>
+            <figure><div class="shape grpd" style="width:56px;height:44px;background:var(--fill-1)"></div><span class="cap">12</span></figure>
+            <figure><div class="shape palette" style="position:static;width:64px;height:52px;padding:0;background:var(--fill-1);box-shadow:none;backdrop-filter:none"></div><span class="cap">16</span></figure>
+          </div></div>
+        <div><h2>Spacing</h2><p class="cap sub">Between groups, at least twice within.</p>
+          <div class="spacing">${[2, 4, 6, 8, 12, 16, 24, 32, 48].map(n => `<figure><div class="bar" style="height:${n}px"></div><span class="cap">${n}</span></figure>`).join('')}</div></div>
+        <div><h2>Menus</h2><p class="cap sub">Thick glass, no icons on items.</p>
+          <div class="menu" style="width:212px"><div class="mi hl">Keep Change<span class="k">↩</span></div><div class="mi">Remove Change<span class="k">⌫</span></div><div class="sepm"></div><div class="mi">Show in Conversation</div></div></div>
+      </div>
+      <div>
+        <h2>Status</h2><p class="cap sub">One shape per state. The second row is the same glyphs in grayscale: needs-you is a disc, a ring or a square, never only a color.</p>
+        ${['', ' gray'].map(g => `<div class="statusgrid${g}" style="margin-top:${g ? 6 : 0}px">
+          ${['working', 'approval', 'input', 'plan', 'done', 'failed', 'queued', 'connecting', 'offline'].map(s => `<span class="sgi">${ST(s).replace('working-arc', '')}${STL[s]}</span>`).join('')}
+          <span class="sgi cap">Seen and finished: no mark</span></div>`).join('')}
+      </div>
+      <div>
+        <h2>Changes made in chat</h2><p class="cap sub">The unsaved mark is the dot a Mac draws in an edited window’s close button. Hover turns it into Remove and Keep.</p>
+        <div class="strip" style="gap:12px">
+          <figure>${stateSb(Object.assign({}, mod1, { state: 'unsaved' }))}<figcaption class="cap">Unsaved</figcaption></figure>
+          <figure>${stateSb(Object.assign({}, mod1, { state: 'hover' }))}<figcaption class="cap">Hovered or focused</figcaption></figure>
+          <figure>${stateSb(Object.assign({}, mod1, { state: 'keeping' }))}<figcaption class="cap">Kept, the 600 ms moment</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </div></div>`;
+})();
+
+/* F6: needs you. The approval in context, with the command palette open over the window. */
+(function f6() {
+  const approval = `<div class="req">
+      <div class="rh">${ST('approval')}Run this command?</div>
+      <div class="rd">Read-only connection to the prod Redshift cluster.</div>
+      <div class="cb" style="margin-left:18px">psql "$REDSHIFT_RO_URL" -c "EXPLAIN SELECT store_id, sale_date, sum(net_sales) FROM store_sales s JOIN stores t USING (store_id) WHERE sale_date >= '2026-12-01' GROUP BY 1, 2"</div>
+      <div class="ra"><button class="btn" aria-label="More approval options" style="padding:0 6px">${I('ellipsis', 'i16')}</button><button class="btn">Decline</button><button class="btn prom">Approve</button></div>
+    </div>`;
+  const tx = `
+    <div class="turn"><div class="ub read">The store_sales_daily rollup takes over 4 minutes since Tuesday. Find out why.</div></div>
+    <div class="turn">
+      <div class="work"><div class="wh">${I('chev-right', 'i12')}Read 2 files, ran 2 queries</div></div>
+      <p class="read">The rollup went from 38 seconds to 4 minutes 12 seconds on Tuesday, the day the AWG backfill added 1.9 billion rows to <code class="ic">store_sales</code>. Its join on <code class="ic">store_id</code> now redistributes both tables across every node.</p>
+      <p class="read">An <code class="ic">EXPLAIN</code> on the read-only cluster will confirm it before I change the distribution key.</p>
+    </div>`;
+  const palette = `<div class="palette" style="left:400px;top:92px">
+      <div class="pf">${I('search', 'i18 c-l2')}<span class="q">pull</span><span class="caret"></span></div>
+      <div class="ps"></div>
+      <div class="ph">Commands</div>
+      <div class="pr hl">${I('pr', 'i16')}<span class="t">Show Pull Requests</span><span class="k">⇧⌘P</span></div>
+      <div class="pr">${I('pr', 'i16 c-l2')}<span class="t">Open Pull Request #482</span><span class="d">Fix tenant config loader</span></div>
+      <div class="ph" style="margin-top:4px">Pull requests</div>
+      <div class="pr">${I('pr', 'i16 c-l2')}<span class="t">AWG owner search</span><span class="d">promotion-ui</span><span class="k">#1193</span></div>
+      <div class="pr">${I('pr', 'i16 c-l2')}<span class="t">Add fiscal period filter</span><span class="d">financials-search</span><span class="k">#209</span></div>
+      <div class="ph" style="margin-top:4px">Threads</div>
+      <div class="pr"><span class="slot">${ST('working')}</span><span class="t">Pull AWG owners into store network</span><span class="d">promotion-ui</span><span class="k">4m</span></div>
+      <div class="pr"><span class="slot"></span><span class="t">Sync main back into dev</span><span class="d">financials-search</span><span class="k">51m</span></div>
+    </div>`;
+  $('f6').innerHTML = win({
+    sb: { focused: false, mod: Object.assign({}, MOD_PRS, { state: 'native' }), groups: [
+      { title: 'promotion-ui', rows: [{ st: 'working', t: 'Pull AWG owners into store network', age: '4m' }, { t: 'Duplicate promo overlap warnings', age: '2h' }] },
+      { title: 'data-troubleshooter', rows: [
+        { t: 'Fix tenant config loader', age: '12m' },
+        { st: 'approval', t: 'Redshift slow query on store_sales_daily rollup', age: 'now', sel: true },
+        { st: 'failed', t: 'Format edits on ZD6111 export', age: '49m' } ] },
+      { title: 'financials-search', rows: [{ st: 'plan', t: 'Paginate GL account search', age: '27m' }, { t: 'Sync main back into dev', age: '51m' }] } ],
+      views: [{ t: 'Review', applied: true }, { t: 'Release Day' }] },
+    chat: { title: 'Redshift slow query on store_sales_daily rollup', status: 'Waiting for your approval', sub: `data-troubleshooter${I('branch', 'i12')}perf/store-sales-rollup`,
+      tx, cmp: { above: approval, placeholder: 'Send feedback to decline this request' } },
+    insp: null, extra: palette
+  });
+})();
+
+/* F7: the other needs-you surfaces, menus and quiet states */
+(function f7() {
+  const q = `<div class="req">
+      <div class="rh">${ST('input')}Which tenant should a request without one use?</div>
+      <div class="rd">The ARG fallback hid this bug for three months.</div>
+      <div class="opts">
+        <div class="opt on"><span class="rb"></span>Reject the request<span class="od">Recommended. Fails loudly.</span></div>
+        <div class="opt"><span class="rb"></span>Use the signed-in user’s tenant</div>
+        <div class="opt"><span class="rb"></span>Keep ARG as the fallback</div>
+      </div>
+      <div class="ra"><span class="lead">1 of 2</span><button class="btn">Skip</button><button class="btn prom">Next</button></div>
+    </div>`;
+  const plan = `<div class="req">
+      <div class="rh">${ST('plan')}Plan ready for review</div>
+      <div class="rd">Paginate GL account search: 4 steps, 3 files. The plan is in the conversation above.</div>
+      <div class="ra"><button class="btn">Revise Plan…</button><button class="btn prom">Implement Plan</button></div>
+    </div>`;
+  const cmpFixed = (above, ph) => composer({ above, placeholder: ph, style: 'position:relative;left:auto;bottom:auto;transform:none;width:622px' });
+  const ctx = `<div class="menu" style="width:224px">
+      <div class="mi">Rename…</div><div class="mi hl">Pin</div><div class="mi">Snooze<span class="k">${I('chev-right', 'i12')}</span></div><div class="mi">Archive<span class="k">⌘⌫</span></div>
+      <div class="sepm"></div><div class="mi">Copy Branch Name</div><div class="mi">Copy Path</div><div class="mi">Copy Thread ID</div>
+      <div class="sepm"></div><div class="mi">Delete Thread…</div></div>`;
+  const titlePop = `<div class="pop" style="width:300px">
+      <div style="font:600 13px/16px var(--font-ui)">Fix tenant config loader</div>
+      <div class="cap" style="margin-top:2px">data-troubleshooter</div>
+      <div class="grpd" style="margin-top:12px;background:var(--fill-3)">
+        <div class="gr"><div class="k">Branch</div><div class="v pu">fix/tenant-config-loader${UD}</div></div>
+        <div class="gr"><div class="k">Workspace</div><div class="v pu">Worktree${UD}</div></div>
+        <div class="gr"><div class="k">Runs on</div><div class="v pu">This Mac${UD}</div></div>
+      </div></div>`;
+  const emptyWin = win({ w: 950,
+    sb: { focused: false, groups: GROUPS_F1.slice(0, 2).map(g => Object.assign({}, g, { rows: g.rows.map(r => Object.assign({}, r, { sel: false })) })), views: VIEWS },
+    chat: { title: 'New Thread', sub: 'data-troubleshooter', tx: '', cmp: false,
+      extra: `<div style="position:absolute;left:36px;right:36px;top:${52 + 64}px"><div style="font:400 26px/32px var(--font-ui);color:var(--label-1)">What should change in data-troubleshooter?</div>
+        <div style="margin-top:16px">${composer({ style: 'position:relative;left:auto;width:auto;bottom:auto;transform:none' })}</div>
+        <div style="display:flex;gap:4px;margin-top:8px;margin-left:6px"><button class="cbtn" style="color:var(--label-2)">Local${UD}</button><button class="cbtn" style="color:var(--label-2)">${I('branch', 'i12')}main${UD}</button></div></div>` },
+    insp: null
+  });
+  const loadWin = win({ w: 950,
+    sb: { focused: false, groups: GROUPS_F1.slice(0, 2), views: VIEWS },
+    chat: { title: 'Format edits on ZD6111 export', sub: `data-troubleshooter${I('branch', 'i12')}fix/format-edits-zd6111`, tx: `
+      <div class="turn"><div style="margin-left:auto;width:62%;height:56px;border-radius:12px;background:var(--fill-3)"></div></div>
+      <div class="turn"><div style="width:30%;height:12px;border-radius:4px;background:var(--fill-3)"></div>
+        <div style="width:96%;height:12px;border-radius:4px;background:var(--fill-3);margin-top:12px"></div>
+        <div style="width:88%;height:12px;border-radius:4px;background:var(--fill-3);margin-top:8px"></div>
+        <div style="width:54%;height:12px;border-radius:4px;background:var(--fill-3);margin-top:8px"></div></div>` },
+    insp: null
+  });
+  const crop = (inner, w, h, x, y) => `<div class="crop" style="width:${w}px;height:${h}px">${inner.replace(/style="width:(\d+)px;height:(\d+)px;left:0px;top:0px;/, (m, a, b) => `style="width:${a}px;height:${b}px;left:${-x}px;top:${-y}px;`)}</div>`;
+  $('f7').innerHTML = `<div class="win light"><div class="tl"><i class="c"></i><i class="m"></i><i class="z"></i></div>
+  <header class="tb" style="padding-left:96px"><div class="ttl"><span class="t1">Needs You, Menus and Quiet States</span><span class="t2">Every needs-you glyph leads to a surface attached to the composer, where the reply goes</span></div></header>
+  <div class="sheet">
+    <div class="strip" style="gap:32px;align-items:flex-start">
+      <figure>${cmpFixed(q, 'Type your own answer, or leave this blank to use the selected option')}<figcaption class="cap">Awaiting Input (ring): the agent’s question, one at a time</figcaption></figure>
+      <figure>${cmpFixed(plan, 'Ask for a change to the plan')}<figcaption class="cap">Plan Ready (square): approve or revise, plan text stays in the conversation</figcaption>
+        <div style="display:flex;gap:24px;margin-top:20px;align-items:flex-start">
+          <figure>${ctx}<figcaption class="cap" style="margin-top:6px">Thread context menu</figcaption></figure>
+          <figure>${titlePop}<figcaption class="cap" style="margin-top:6px">Click the title: branch, workspace, machine</figcaption></figure>
+        </div></figure>
+    </div>
+    <div class="strip" style="margin-top:20px;gap:24px">
+      <figure>${crop(emptyWin, 670, 300, 280, 0)}<figcaption class="cap">Empty thread: one line naming the project, a ready composer, and where it will run</figcaption></figure>
+      <figure>${crop(loadWin, 670, 300, 280, 0)}<figcaption class="cap">Loading: static tonal placeholders, no shimmer</figcaption></figure>
+    </div>
+  </div></div>`;
+})();
+
+/* F8: accessibility. 1:1 crops of the hero. */
+(function f8() {
+  const crop = (inner, cap) => `<figure><div class="crop" style="width:672px;height:366px">${inner}</div><figcaption class="cap">${cap}</figcaption></figure>`;
+  $('f8').innerHTML = `<div class="win light"><div class="tl"><i class="c"></i><i class="m"></i><i class="z"></i></div>
+  <header class="tb" style="padding-left:96px"><div class="ttl"><span class="t1">Accessibility and Window States</span><span class="t2">The hero, top-left region at 1:1</span></div></header>
+  <div class="sheet" style="padding-top:12px"><div style="display:grid;grid-template-columns:672px 672px;gap:16px 32px">
+    ${crop(heroWin({ mods: 'ic' }), 'Increase Contrast, light: label-2 at 72%, separators at 30%, glass opaque with a border')}
+    ${crop(heroWin({ theme: 'dark', mods: 'ic' }), 'Increase Contrast, dark')}
+    ${crop(heroWin({ mods: 'rt' }), 'Reduce Transparency: the sidebar and glass are opaque')}
+    ${crop(heroWin({ mods: 'inactive' }), 'Inactive window: gray traffic lights, flat sidebar, opaque glass, title in label 2')}
+  </div></div></div>`;
+})();
+
+/* F9: a real desktop. A 900 px window with 40+ threads and a failed thread, Settings open behind it. */
+(function f9() {
+  const names = [
+    ['promotion-ui', [['working', 'Pull AWG owners into store network', '4m'], [null, 'Duplicate promo overlap warnings', '2h'], [null, 'Store network owner column width', 'Tue'], [null, 'Promo calendar shows wrong week start for AWG stores in Central time', 'Tue'], [null, 'Remove legacy ARG promo import', 'Mon'], [null, 'Bulk edit promo end dates', 'Dec 5'], [null, 'Vendor funding column rounding', 'Dec 4'], ['queued', 'Upgrade vite to 7.2', 'Dec 4'], [null, 'Fix flaky promo grid test', 'Dec 3'], [null, 'Owner filter on store list', 'Dec 2'], [null, 'Copy promo to next quarter', 'Dec 1'], [null, 'Export promo audit log', 'Nov 28'], [null, 'Dark mode for promo grid', 'Nov 27'], [null, 'Store group picker keyboard support', 'Nov 26']]],
+    ['data-troubleshooter', [[null, 'Fix tenant config loader', '14m'], ['approval', 'Redshift slow query on store_sales_daily rollup', '9m'], ['failed', 'Format edits on ZD6111 export', '2m', true], [null, 'Backfill AWG store owners', 'Mon'], [null, 'Explain matview refresh lag', 'Mon'], [null, 'Read-only role for support', 'Dec 5'], [null, 'Sentry noise from health checks', 'Dec 4'], [null, 'Tenant switcher on the query page', 'Dec 3'], [null, 'S3 config bucket lifecycle rules', 'Dec 2'], [null, 'Slow query log export', 'Dec 1'], [null, 'Retry for flaky Redshift connections', 'Nov 30'], [null, 'Add JBG tenant', 'Nov 28'], ['offline', 'Snapshot diff on staging box', 'Nov 27'], [null, 'Query history pagination', 'Nov 26']]],
+    ['financials-search', [['plan', 'Paginate GL account search', '16m'], [null, 'Sync main back into dev', '51m'], [null, 'Bump pg driver to 8.13', 'Tue'], [null, 'Add fiscal period filter', 'Tue'], [null, 'Highlight matched terms', 'Mon'], [null, 'Saved searches per user', 'Dec 5'], [null, 'Vendor search by tax ID', 'Dec 4'], [null, 'GL account typeahead', 'Dec 3'], [null, 'Fix search on accented names', 'Dec 2'], [null, 'Index journal entries nightly', 'Dec 1'], [null, 'Search result CSV export', 'Nov 29'], ['connecting', 'Load test search API', 'Nov 28']]]];
+  const groups = names.map(([title, rows]) => ({ title, rows: rows.map(([st, t, age, sel]) => ({ st, t, age, sel })), more: rows.length > 12 ? '' : '' }));
+  const failTx = `
+    <div class="turn"><div class="ub read">Zendesk 6111: the export shows 1234.5 instead of 1,234.50. Fix the number format in the CSV export and run the export tests.</div></div>
+    <div class="turn">
+      <div class="work"><div class="wh">${I('chev-down', 'i12')}Worked for 2m 4s</div>
+        <div class="wr">${I('pencil', 'i14')}Edited <span class="obj">src/export/formatCell.ts</span><span class="meta">+6 −2</span></div>
+        <div class="wr">${I('terminal', 'i14')}Ran <span class="obj">bun test src/export</span><span class="meta">2 failed</span></div></div>
+      <div class="errline">${I('alert-circle', 'i16')}<div class="em"><b>2 of 31 export tests failed.</b> <code class="ic">formatCell</code> now formats with <code class="ic">en-US</code>, but the JBG fixture expects <code class="ic">de-DE</code> (1.234,50). Retry with a per-tenant locale, or open the output.</div></div>
+      <div style="display:flex;gap:8px;padding-left:24px"><button class="btn">Show Output</button><button class="btn">Retry</button></div>
+    </div>`;
+  const front = win({ w: 900, h: 840, x: 516, y: 38, mods: 'floating',
+    sb: { focused: true, groups, scroll: 330 },
+    chat: { title: 'Format edits on ZD6111 export', status: 'Failed', sub: `data-troubleshooter${I('branch', 'i12')}fix/format-edits-zd6111`, trail: `<button class="prominent">Commit &amp; Push</button>`, tx: failTx },
+    insp: null
+  }).replace('<div class="list"', '<div class="list"');
+  const settings = `<div class="win light inactive floating" style="width:520px;height:436px;left:24px;top:84px;--wx:24px;--wy:84px">
+    <div class="tl"><i></i><i></i><i></i></div>
+    <header class="tb" style="justify-content:center;padding:0"><div class="ttl" style="align-items:center"><span class="t1">General</span></div></header>
+    <div style="position:absolute;left:0;right:0;top:52px;bottom:0;background:var(--bg-under);padding:16px 24px">
+      <div class="grpd" style="background:var(--bg-canvas);padding:0">
+        <div class="gr" style="margin:0"><div class="k">Appearance<div class="d">Follows the system unless you choose one</div></div><div class="v pu">System${UD}</div></div>
+        <div class="gr" style="margin:0"><div class="k">Sidebar row size</div><div class="v pu">Medium${UD}</div></div>
+        <div class="gr" style="margin:0"><div class="k">Tool calls in the conversation<div class="d">Successful calls fold into one summary line</div></div><div class="v pu">Hide Successful${UD}</div></div>
+      </div>
+      <div class="grpd" style="background:var(--bg-canvas);padding:0;margin-top:16px">
+        <div class="gr" style="margin:0"><div class="k">Default model</div><div class="v pu">Opus 5.5${UD}</div></div>
+        <div class="gr" style="margin:0"><div class="k">Permission mode<div class="d">Ask before commands and file changes</div></div><div class="v pu">Supervised${UD}</div></div>
+        <div class="gr" style="margin:0"><div class="k">New threads start in</div><div class="v pu">Worktree${UD}</div></div>
+      </div>
+      <div class="grpd" style="background:var(--bg-canvas);padding:0;margin-top:16px">
+        <div class="gr" style="margin:0"><div class="k">Changes made in chat<div class="d">Unkept changes are discarded when you quit</div></div><div class="v pu">Ask Before Quitting${UD}</div></div>
+      </div>
+    </div></div>`;
+  $('f9').innerHTML = menubar() + settings + front;
+})();
+
+/* ---------- freeze stills ---------- */
+document.querySelectorAll('[data-t]').forEach(fig => {
+  const w = fig.querySelector('.win'); w.classList.add('emerging');
+  freeze(w, +fig.dataset.t);
+});
+if (tParam !== null) freeze($('f1'), +tParam);
+
+/* ---------- interruption: pointer, key or wheel jumps every running emerge to its end ---------- */
+['pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, () => {
+  document.querySelectorAll('.emerging').forEach(w => w.getAnimations({ subtree: true }).forEach(a => {
+    if (a.effect && a.effect.getComputedTiming().iterations !== Infinity && a.playState === 'running') a.finish();
+  }));
+}, { capture: true, passive: true }));
+
+/* system preferences map onto the same classes the stills use */
+const mq = q => matchMedia(q).matches;
+if (!params.has('frame')) {
+  document.querySelectorAll('.win').forEach(w => {
+    if (mq('(prefers-contrast: more)')) w.classList.add('ic');
+    if (mq('(prefers-reduced-transparency: reduce)')) w.classList.add('rt');
+    if (mq('(prefers-reduced-motion: reduce)')) w.classList.add('rm');
+  });
+}
+
+/* ?frame=f1 renders one frame alone at 1440x900 */
+const m = (params.get('frame') || '').match(/^f\d$/);
+if (m) { document.body.classList.add('solo'); $(m[0]).classList.add('on'); }
+</script>
+</body>
+</html>
