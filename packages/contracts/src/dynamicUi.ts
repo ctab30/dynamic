@@ -342,6 +342,8 @@ export type DynamicCompileSummary = typeof DynamicCompileSummary.Type;
 /** Compiled output, fetched by `hash`. Files are CJS-wrapped blob modules keyed by source path. */
 export const DynamicModBundle = Schema.Struct({
   hash: DynamicBundleHash,
+  /** The manifest's entry file; the client evaluates it first. */
+  entry: DynamicModFilePath,
   files: Schema.Record(DynamicModFilePath, Schema.String),
   css: Schema.NullOr(Schema.String),
   /** Export names of the entry file. */
@@ -511,12 +513,16 @@ export type DynamicProbeResult = typeof DynamicProbeResult.Type;
 
 // ── Agent apply result ───────────────────────────────────────────────────────────
 
+export const DynamicModState = Schema.Literals(["pending-add", "pending-update", "kept"]);
+export type DynamicModState = typeof DynamicModState.Type;
+
 const DynamicModApplied = Schema.Struct({
   ok: Schema.Literal(true),
   id: DynamicModId,
   revision: DynamicModRevision,
   unchanged: Schema.optionalKey(Schema.Literal(true)),
-  state: Schema.Literals(["pending-add", "pending-update"]),
+  /** `kept` only when an unchanged apply hit the revision the active view already pins. */
+  state: DynamicModState,
   compile: DynamicCompileSummary,
   mount: DynamicMountReport,
   /** One line telling the agent what to do next. */
@@ -654,9 +660,6 @@ export function resolveDynamicCapabilityDecision(
 }
 
 // ── Index (the only thing pushed) ────────────────────────────────────────────────
-
-export const DynamicModState = Schema.Literals(["pending-add", "pending-update", "kept"]);
-export type DynamicModState = typeof DynamicModState.Type;
 
 export const DynamicModStatus = Schema.Literals(["ok", "errored", "quarantined"]);
 export type DynamicModStatus = typeof DynamicModStatus.Type;
@@ -839,6 +842,7 @@ export type DynamicUiCommandResult = typeof DynamicUiCommandResult.Type;
 
 export const DynamicUiGetBundleInput = Schema.Struct({ hash: DynamicBundleHash });
 export const DynamicUiGetBundleResult = Schema.Struct({
+  entry: DynamicModFilePath,
   files: Schema.Record(DynamicModFilePath, Schema.String),
   css: Schema.NullOr(Schema.String),
 });
