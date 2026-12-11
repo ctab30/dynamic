@@ -529,7 +529,8 @@ export function sidebarCardHeightRem(input: {
       20 +
       (input.middleFolds ? 0 : 24) +
       (input.bottomFolds ? 0 : input.titleLine === "bottom" ? 22 : 18) +
-      (input.reservesWrappedTitle ? 20 : 0)) /
+      // A wrapped title is two 16px body lines (13/16, doctrine §3.5) in place of the 20px line.
+      (input.reservesWrappedTitle ? 12 : 0)) /
     16
   );
 }
@@ -1595,7 +1596,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         LINE_BADGE_ROOM_CLASS_NAME,
         titleLine === "bottom" &&
           !inFolderVariant &&
-          (titleWraps ? (titleGrows ? "min-h-5 items-start" : "h-10 items-start") : "h-5"),
+          (titleWraps ? (titleGrows ? "min-h-5 items-start" : "h-8 items-start") : "h-5"),
       )}
     >
       {renderLine("bottom", tokensFor("bottom"))}
@@ -1945,7 +1946,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           <div
             className={cn(
               "flex min-w-0 gap-1.5",
-              titleWraps && titleLine === "top" ? "h-10 items-start" : "h-5 items-center",
+              titleWraps && titleLine === "top" ? "h-8 items-start" : "h-5 items-center",
             )}
           >
             {/* Clipped, so a crowded line cannot push the status slot and its hover controls out of
@@ -2072,7 +2073,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 titleWraps && titleLine === "middle"
                   ? titleGrows
                     ? "min-h-5 items-start"
-                    : "h-10 items-start"
+                    : "h-8 items-start"
                   : "h-5 items-center",
               )}
             >

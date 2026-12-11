@@ -50,7 +50,7 @@ import { thoughtPreviewMarkdown } from "./TimelineWorkEntryRow.logic";
 import { wordsHast } from "~/markdown/wordsHast";
 import { TimelineRowCtx } from "./timelineRowContext";
 import { collectThreadFindRanges } from "./threadFindHighlights";
-import { __setClientSettingsForTests } from "../../hooks/useSettings";
+import { __setClientSettingsForTests, getClientSettings } from "../../hooks/useSettings";
 import { rememberTimelinePosition } from "./timelineScrollAnchoring";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 
@@ -242,6 +242,10 @@ function v2Item(type: string, fields: Record<string, unknown>) {
 }
 
 async function renderElement(element: ReactElement, options: { router?: false } = {}) {
+  // These tests exercise every tool row, so successful calls show instead of the default fold.
+  const previousSettings = getClientSettings();
+  __setClientSettingsForTests({ ...previousSettings, toolCallVisibility: "showAll" });
+  onTestFinished(() => __setClientSettingsForTests(previousSettings));
   const container = document.createElement("div");
   container.style.cssText = "height: 1200px; width: 900px; display: flex; flex-direction: column;";
   const screen = await render(element, { container, ...options });

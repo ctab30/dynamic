@@ -835,14 +835,14 @@ describe("sidebar thread card layout", () => {
       // Under Fit, only the long title takes a second line; the hint stays at one line.
       name: "title wrapping onto two lines",
       layout: { middle: ["title:wrap"] },
-      heights: [74, 94, 74, 74, 74],
+      heights: [74, 86, 74, 74, 74],
       reserved: [74, 74, 74, 74, 74],
     },
     {
       // Same height reserves the second line on every card.
       name: "title wrapping, same height",
       layout: { middle: ["title:wrap"], keep: ["middle", "bottom"] },
-      heights: [94, 94, 94, 94, 94],
+      heights: [86, 86, 86, 86, 86],
     },
     {
       // On the top line hover controls narrow the title, so it reserves both lines to not jump.
@@ -853,7 +853,7 @@ describe("sidebar thread card layout", () => {
         bottom: ["environment:wide", "spacer", "pullRequest", "agents"],
         hidden: ["projectName"],
       },
-      heights: [70, 70, 70, 70, 70],
+      heights: [62, 62, 62, 62, 62],
     },
     {
       // With the time hidden, a status still shows, at the end of the top line.
