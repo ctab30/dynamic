@@ -75,8 +75,10 @@ function makeDesktopContentSecurityPolicy(input: DesktopProtocolRegistrationInpu
   const clerkOrigin = input.clerkFrontendApiHostname
     ? `https://${input.clerkFrontendApiHostname}`
     : undefined;
+  // Dynamic mods load as blob: ES modules compiled by the local server; no 'unsafe-eval' needed.
   const scriptSources = [
     "'self'",
+    "blob:",
     "'unsafe-inline'",
     "'wasm-unsafe-eval'",
     ...(clerkOrigin ? [clerkOrigin] : []),
