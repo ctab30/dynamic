@@ -176,7 +176,7 @@ export function SidebarUpdateCapsule({
                 ? "@min-[5rem]/sidebar-update:hidden"
                 : "@min-[12rem]/sidebar-update:hidden"),
             restartSeconds !== null &&
-              "rounded-full text-xs font-medium tabular-nums ring-1 ring-current/22 ring-inset",
+              "rounded-full text-small font-semibold tabular-nums ring-1 ring-current/22 ring-inset",
           )}
         >
           {restartSeconds !== null ? m(msg`${{ seconds: restartSeconds }}s`) : icon}

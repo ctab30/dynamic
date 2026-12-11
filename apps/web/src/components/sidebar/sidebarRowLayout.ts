@@ -1,6 +1,48 @@
-import type { SidebarRowToken } from "@t3tools/client-runtime/thread-row-layout";
+import {
+  isDefaultSidebarRowLayout as isDefaultLayoutFor,
+  resolveSidebarRowLayout as resolveLayoutWith,
+  storedSidebarRowLayout as storedLayoutFor,
+  type SidebarRowLayout,
+  type SidebarRowToken,
+  type StoredSidebarRowLayout,
+} from "@t3tools/client-runtime/thread-row-layout";
 
 export * from "@t3tools/client-runtime/thread-row-layout";
+
+/**
+ * The desktop sidebar's default row (Native design): the title and its age on the first line,
+ * after the leading status slot; the project and the thread's live traits quietly under it.
+ * Environment shows only for another machine's threads, so it costs nothing on this one. Every
+ * item can still be placed in Appearance; a stored layout keeps the lines it names.
+ */
+export const WEB_DEFAULT_STORED_LAYOUT = {
+  top: ["title", "time"],
+  middle: [],
+  bottom: [
+    "projectName",
+    "spacer",
+    "environment:wide",
+    "terminals",
+    "subagents",
+    "pullRequest",
+    "issues",
+  ],
+  hidden: ["projectIcon", "branch:wide", "agents"],
+} as const satisfies Parameters<typeof resolveLayoutWith>[1];
+
+export function resolveSidebarRowLayout(stored: StoredSidebarRowLayout): SidebarRowLayout {
+  return resolveLayoutWith(stored, WEB_DEFAULT_STORED_LAYOUT);
+}
+
+export function isDefaultSidebarRowLayout(layout: SidebarRowLayout): boolean {
+  return isDefaultLayoutFor(layout, WEB_DEFAULT_STORED_LAYOUT);
+}
+
+export function storedSidebarRowLayout(layout: SidebarRowLayout): StoredSidebarRowLayout {
+  return storedLayoutFor(layout, WEB_DEFAULT_STORED_LAYOUT);
+}
+
+export const DEFAULT_SIDEBAR_ROW_LAYOUT = resolveSidebarRowLayout({});
 
 const SHARED_TEXT_CLASS_NAME = "min-w-0 max-w-max basis-0 grow-[100]";
 

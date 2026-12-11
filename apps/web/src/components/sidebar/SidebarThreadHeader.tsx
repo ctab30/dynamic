@@ -61,8 +61,9 @@ export function SidebarThreadHeader({
 
   return (
     <div className="isolate flex items-center gap-1">
-      <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
-        <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
+      {/* A borderless tonal field, as in a Mac source list (doctrine §11). */}
+      <div className="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md bg-sidebar-control-surface px-2 text-body text-sidebar-muted-foreground focus-within:text-sidebar-foreground focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset">
+        <SearchIcon className="size-3.5 shrink-0 text-sidebar-muted-foreground" />
         <SidebarInput
           ref={searchInputRef}
           nativeInput

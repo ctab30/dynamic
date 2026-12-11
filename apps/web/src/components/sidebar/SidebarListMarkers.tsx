@@ -1,4 +1,4 @@
-import { CollapsibleSectionHeader } from "../ui/collapsible-section-header";
+import { ChevronDownIcon } from "lucide-react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { type ReactNode, useLayoutEffect } from "react";
@@ -64,8 +64,8 @@ export function SidebarSectionPlaceholder(props: {
       {props.showHint ? (
         <div
           className={cn(
-            "absolute inset-x-0 top-0 flex h-9 items-center justify-center rounded-md border border-dashed border-sidebar-foreground/25 text-xs text-sidebar-foreground/80",
-            props.isDropTarget && "border-primary/40 bg-primary/5 text-primary",
+            "absolute inset-x-0 top-0 flex h-8 items-center justify-center rounded-lg border border-dashed border-sep text-xs text-sidebar-muted-foreground",
+            props.isDropTarget && "border-system-accent/50 bg-fill-3 text-accent-text",
           )}
         >
           {props.label}
@@ -91,18 +91,15 @@ export function SidebarDragBoundary(props: {
         <div className="sidebar-drag-boundary-label absolute inset-x-2 top-1 flex h-4 items-center gap-2">
           <span
             className={cn(
-              "shrink-0 text-xs font-medium",
-              props.isDropTarget ? "text-primary" : "text-sidebar-foreground/80",
+              "shrink-0 text-caption font-semibold",
+              props.isDropTarget ? "text-accent-text" : "text-sidebar-muted-foreground",
             )}
           >
             {props.label}
           </span>
           <span
             aria-hidden
-            className={cn(
-              "h-px flex-1",
-              props.isDropTarget ? "bg-primary/50" : "bg-sidebar-foreground/25",
-            )}
+            className={cn("h-px flex-1", props.isDropTarget ? "bg-system-accent/50" : "bg-sep")}
           />
         </div>
       ) : null}
@@ -130,18 +127,37 @@ export function SidebarSectionHeader(props: {
     <SortableSidebarMarker
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
-      className={cn("relative mx-0.5 h-8", props.className)}
+      className={cn("relative mt-4 h-7", props.className)}
     >
-      <CollapsibleSectionHeader
+      {/* A source-list section header (doctrine §9): caption 600 in sentence case. Its count and
+          chevron show on hover or focus, like Finder's. */}
+      <button
+        type="button"
         data-sidebar-row={`shelf:${shelf}`}
-        onClick={props.toggle.onToggle}
-        expanded={props.toggle.expanded}
-        tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
         data-testid={`sidebar-${shelf}-shelf-toggle`}
-        accessory={<span className="font-normal tabular-nums">{props.count}</span>}
+        aria-expanded={props.toggle.expanded}
+        onClick={props.toggle.onToggle}
+        className={cn(
+          "group/section-header flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md px-2 text-left text-caption font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          props.isDropTarget
+            ? "text-accent-text"
+            : props.dragging
+              ? "text-sidebar-foreground"
+              : "text-sidebar-muted-foreground",
+        )}
       >
-        {props.label}
-      </CollapsibleSectionHeader>
+        <span className="min-w-0 flex-1 truncate">{props.label}</span>
+        <span className="font-normal tabular-nums opacity-0 transition-opacity group-hover/section-header:opacity-100 group-focus-visible/section-header:opacity-100 pointer-coarse:opacity-100">
+          {props.count}
+        </span>
+        <ChevronDownIcon
+          aria-hidden
+          className={cn(
+            "size-3 shrink-0 opacity-0 transition-opacity group-hover/section-header:opacity-100 group-focus-visible/section-header:opacity-100 pointer-coarse:opacity-100",
+            !props.toggle.expanded && "-rotate-90",
+          )}
+        />
+      </button>
     </SortableSidebarMarker>
   );
 }

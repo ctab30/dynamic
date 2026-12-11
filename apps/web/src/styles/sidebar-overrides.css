@@ -1,48 +1,57 @@
-/* Keep both sidebar implementations (default and legacy) on the same quiet
-   zinc hierarchy: zinc-50 navigation, zinc-25 hover, and white selected/raised
-   surfaces. */
+/* The Native sidebar (doctrine §9, §11): an edge-to-edge source list on the sidebar material, with
+   Apple's label and fill alphas so text and rows sit right on it in light and dark alike. No right
+   border: tone separates it from the content. Both sidebar implementations (default and legacy)
+   read these, as do portaled mobile sheets. */
 [data-app-sidebar] {
-  --background: var(--color-zinc-25);
-  --foreground: var(--color-zinc-900);
-  --card: var(--color-white);
-  --card-foreground: var(--color-zinc-900);
-  --accent: var(--color-zinc-100);
-  --accent-foreground: var(--color-zinc-900);
-  --muted: var(--color-zinc-50);
-  --muted-foreground: var(--color-zinc-500);
-  --border: var(--color-zinc-200);
-  --input: var(--color-zinc-300);
-  --sidebar: var(--color-zinc-50);
-  --sidebar-foreground: var(--color-zinc-900);
-  --sidebar-muted-foreground: var(--color-zinc-500);
-  --sidebar-control-surface: var(--color-zinc-100);
-  --sidebar-row-hover: var(--color-zinc-25);
-  --sidebar-row-active: var(--color-white);
-  --sidebar-row-selected: var(--color-white);
-  --sidebar-border: var(--color-zinc-200);
+  --background: var(--bg-sidebar);
+  --foreground: var(--label-1);
+  --card: var(--bg-sidebar);
+  --card-foreground: var(--label-1);
+  --accent: var(--fill-2);
+  --accent-foreground: var(--label-1);
+  --muted: var(--fill-3);
+  --muted-foreground: var(--label-2);
+  --border: var(--sep);
+  --input: var(--sep);
+  --sidebar: var(--bg-sidebar);
+  --sidebar-foreground: var(--label-1);
+  --sidebar-muted-foreground: var(--label-2);
+  --sidebar-control-surface: var(--fill-2);
+  --sidebar-row-hover: var(--fill-4);
+  --sidebar-row-active: var(--fill-2);
+  --sidebar-row-selected: var(--bg-selected-unemph);
+  --sidebar-border: transparent;
   --sidebar-stage-fade: var(--sidebar);
+  --secondary-label: var(--label-2);
+}
 
-  @variant dark {
-    --background: #000;
-    --foreground: #f1f3f7;
-    --card: #000;
-    --card-foreground: var(--foreground);
-    --accent: #191a1d;
-    --accent-foreground: #f7f9ff;
-    --muted: #0a0a0a;
-    --muted-foreground: #a3a3a3;
-    --border: rgb(255 255 255 / 8%);
-    --input: rgb(255 255 255 / 18%);
-    --sidebar: var(--card);
-    --sidebar-foreground: var(--foreground);
-    --sidebar-muted-foreground: var(--muted-foreground);
-    --sidebar-control-surface: var(--muted);
-    --sidebar-row-hover: color-mix(in srgb, var(--contrast-foreground) 8%, transparent);
-    --sidebar-row-active: color-mix(in srgb, var(--contrast-foreground) 11%, transparent);
-    --sidebar-row-selected: color-mix(in srgb, var(--contrast-foreground) 7%, transparent);
-    --sidebar-border: var(--border);
-    --sidebar-stage-fade: var(--card);
-    /* Row metadata sits a step below read titles (75% white). */
-    --secondary-label: #8f8f8f;
+/* Finder-style selection: while the list holds focus, the selected rows take the accent fill and
+   their contents turn white; otherwise, or in an inactive window, they keep the quiet gray. */
+html:not([data-window-active="false"])
+  [data-app-sidebar]:has([data-sidebar-row]:focus-within)
+  [data-sidebar-selected] {
+  background-color: var(--accent-fill);
+  color: var(--on-accent);
+
+  & :where(*:not([data-jump-hint], [data-jump-hint] *)) {
+    color: inherit;
+  }
+}
+
+/* Footer utilities: Settings stays at rest; the rest fade in, in slots that stay reserved, while
+   the footer is hovered or holds focus. Touch screens have no hover, so they always show. */
+[data-sidebar-utilities] [data-sidebar-reveal] {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+[data-sidebar-utilities]:is(:hover, :focus-within) [data-sidebar-reveal] {
+  opacity: 1;
+  transition-duration: 100ms;
+}
+
+@media (pointer: coarse) {
+  [data-sidebar-utilities] [data-sidebar-reveal] {
+    opacity: 1;
   }
 }

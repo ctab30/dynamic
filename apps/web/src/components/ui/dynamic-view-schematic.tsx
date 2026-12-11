@@ -51,14 +51,14 @@ export function DynamicViewSchematic({
       aria-hidden
       viewBox="0 0 64 40"
       data-slot="dynamic-view-schematic"
-      className={cn("h-10 w-16 shrink-0 rounded-md bg-muted/60", className)}
+      className={cn("h-10 w-16 shrink-0 rounded-md bg-fill-3", className)}
       {...props}
     >
       {BASE_REGIONS.filter((region) => !regions.has(region)).map((region) => (
-        <rect key={region} rx="1.5" className="fill-foreground/8" {...REGION_RECTS[region]} />
+        <rect key={region} rx="1.5" className="fill-label-4" {...REGION_RECTS[region]} />
       ))}
       {[...regions].map((region) => (
-        <rect key={region} rx="1.5" className="fill-foreground/45" {...REGION_RECTS[region]} />
+        <rect key={region} rx="1.5" className="fill-label-2" {...REGION_RECTS[region]} />
       ))}
     </svg>
   );
