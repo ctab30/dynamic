@@ -113,6 +113,9 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.threadHandoffAdopt]: AuthOrchestrationOperateScope,
   // Send stores and sends a report from a thread's turn: the bar of running that thread.
   [WS_METHODS.agentFeedbackAnswerRequest]: AuthOrchestrationOperateScope,
+  // Mods run with full access in every local client, so changing the live set is a setting.
+  [WS_METHODS.dynamicUiCommand]: AuthSettingsWriteScope,
+  [WS_METHODS.dynamicUiStorageSet]: AuthSettingsWriteScope,
 } as const;
 export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;
 

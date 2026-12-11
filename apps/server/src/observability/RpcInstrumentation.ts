@@ -286,6 +286,13 @@ const RPC_AGGREGATES = {
   [WS_METHODS.subscribeServerConfig]: "server",
   [WS_METHODS.subscribeServerLifecycle]: "server",
   [WS_METHODS.subscribeAuthAccess]: "auth",
+  [WS_METHODS.subscribeDynamicUi]: "dynamicUi",
+  [WS_METHODS.dynamicUiCommand]: "dynamicUi",
+  [WS_METHODS.dynamicUiGetBundle]: "dynamicUi",
+  [WS_METHODS.dynamicUiGetSource]: "dynamicUi",
+  [WS_METHODS.dynamicUiReport]: "dynamicUi",
+  [WS_METHODS.dynamicUiStorageGet]: "dynamicUi",
+  [WS_METHODS.dynamicUiStorageSet]: "dynamicUi",
 } as const satisfies Readonly<Record<WsRpcMethod, string>>;
 
 const RPC_SPAN_PREFIX = "ws.rpc";

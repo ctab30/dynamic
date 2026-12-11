@@ -427,6 +427,21 @@ import {
   ServerUpsertKeybindingResult,
 } from "./server.ts";
 import {
+  DynamicUiCommand,
+  DynamicUiCommandResult,
+  DynamicUiError,
+  DynamicUiGetBundleInput,
+  DynamicUiGetBundleResult,
+  DynamicUiGetSourceInput,
+  DynamicUiGetSourceResult,
+  DynamicUiReportInput,
+  DynamicUiStorageGetInput,
+  DynamicUiStorageGetResult,
+  DynamicUiStorageSetInput,
+  DynamicUiStreamEvent,
+  DynamicUiSubscribeInput,
+} from "./dynamicUi.ts";
+import {
   HostResourcesSnapshot,
   ResourceTelemetryHistory,
   ResourceTelemetryHistoryInput,
@@ -787,6 +802,15 @@ export const WS_METHODS = {
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
   subscribeResourceTelemetry: "subscribeResourceTelemetry",
+
+  // Dynamic live mod engine
+  subscribeDynamicUi: "subscribeDynamicUi",
+  dynamicUiCommand: "dynamicUi.command",
+  dynamicUiGetBundle: "dynamicUi.getBundle",
+  dynamicUiGetSource: "dynamicUi.getSource",
+  dynamicUiReport: "dynamicUi.report",
+  dynamicUiStorageGet: "dynamicUi.storageGet",
+  dynamicUiStorageSet: "dynamicUi.storageSet",
 } as const;
 
 const WsServerUpsertKeybindingRpc = Rpc.make(WS_METHODS.serverUpsertKeybinding, {
@@ -2690,6 +2714,52 @@ const WsSubscribeResourceTelemetryRpc = Rpc.make(WS_METHODS.subscribeResourceTel
   stream: true,
 });
 
+const DynamicUiRpcError = Schema.Union([DynamicUiError, EnvironmentAuthorizationError]);
+
+/** Local environment only: the client subscribes for `localEnvironmentIdAtom`, never a remote one. */
+const WsSubscribeDynamicUiRpc = Rpc.make(WS_METHODS.subscribeDynamicUi, {
+  payload: DynamicUiSubscribeInput,
+  success: DynamicUiStreamEvent,
+  error: DynamicUiRpcError,
+  stream: true,
+});
+
+const WsDynamicUiCommandRpc = Rpc.make(WS_METHODS.dynamicUiCommand, {
+  payload: DynamicUiCommand,
+  success: DynamicUiCommandResult,
+  error: DynamicUiRpcError,
+});
+
+const WsDynamicUiGetBundleRpc = Rpc.make(WS_METHODS.dynamicUiGetBundle, {
+  payload: DynamicUiGetBundleInput,
+  success: DynamicUiGetBundleResult,
+  error: DynamicUiRpcError,
+});
+
+const WsDynamicUiGetSourceRpc = Rpc.make(WS_METHODS.dynamicUiGetSource, {
+  payload: DynamicUiGetSourceInput,
+  success: DynamicUiGetSourceResult,
+  error: DynamicUiRpcError,
+});
+
+const WsDynamicUiReportRpc = Rpc.make(WS_METHODS.dynamicUiReport, {
+  payload: DynamicUiReportInput,
+  success: Schema.Struct({}),
+  error: DynamicUiRpcError,
+});
+
+const WsDynamicUiStorageGetRpc = Rpc.make(WS_METHODS.dynamicUiStorageGet, {
+  payload: DynamicUiStorageGetInput,
+  success: DynamicUiStorageGetResult,
+  error: DynamicUiRpcError,
+});
+
+const WsDynamicUiStorageSetRpc = Rpc.make(WS_METHODS.dynamicUiStorageSet, {
+  payload: DynamicUiStorageSetInput,
+  success: Schema.Struct({}),
+  error: DynamicUiRpcError,
+});
+
 export class RpcScopeAuthorization extends RpcMiddleware.Service<RpcScopeAuthorization>()(
   "t3/contracts/RpcScopeAuthorization",
   { error: EnvironmentAuthorizationError },
@@ -2970,4 +3040,11 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2SubscribeThreadRpc,
   WsOrchestrationV2SubscribeCommandOutputRpc,
   WsOrchestrationV2SubscribePromptSuggestionRpc,
+  WsSubscribeDynamicUiRpc,
+  WsDynamicUiCommandRpc,
+  WsDynamicUiGetBundleRpc,
+  WsDynamicUiGetSourceRpc,
+  WsDynamicUiReportRpc,
+  WsDynamicUiStorageGetRpc,
+  WsDynamicUiStorageSetRpc,
 ).middleware(RpcScopeAuthorization);
