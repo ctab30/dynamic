@@ -1828,7 +1828,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                         render={
                           <Button
                             aria-label={gt`Add panel surface`}
-                            // panels-popups.css reveals it with the tab bar's hover or focus.
+                            // Visible at rest, so Browser, Terminal and Files are found by sight.
                             data-panel-add-surface=""
                             className="shrink-0"
                             size="icon-xs"
@@ -1854,7 +1854,6 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                     onKeyDownCapture={handleAddSurfaceMenuKeyDown}
                   >
                     {addSurfaceActions.map((action) => {
-                      const Icon = action.icon;
                       if (action.label === "Browser" && action.available) {
                         return (
                           <MenuSub key={action.label}>
@@ -1873,7 +1872,6 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                                 action.onClick();
                               }}
                             >
-                              <Icon />
                               {messages(action.label)}
                               <MenuShortcut>{action.shortcut}</MenuShortcut>
                             </MenuSubTrigger>
@@ -1899,7 +1897,6 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                           {...("onPreload" in action ? { onPreload: action.onPreload } : {})}
                           onClick={action.onClick}
                         >
-                          <Icon />
                           {messages(action.label)}
                         </SurfaceMenuItem>
                       );

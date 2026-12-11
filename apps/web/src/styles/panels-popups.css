@@ -52,16 +52,3 @@ html[data-window-active="false"] :is(.dialog-glass, .dropdown-glass) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-
-/* The panel's add-surface button appears with the tab bar's hover or keyboard focus, and stays
-   while its menu is open; its slot stays reserved so the tabs never shift. Touch always shows it. */
-@media (hover: hover) and (pointer: fine) {
-  [data-right-panel-tabbar] [data-panel-add-surface] {
-    transition: opacity var(--dur-quick, 150ms) var(--ease-fade, ease);
-  }
-
-  [data-right-panel-tabbar]:not(:hover, :focus-within)
-    [data-panel-add-surface]:not([data-popup-open]) {
-    opacity: 0;
-  }
-}

@@ -158,6 +158,8 @@ export interface GitActionsBranchFollower {
 
 interface GitActionsViewProps {
   compact?: boolean;
+  /** The chat toolbar's Commit & Push: one prominent split button, shown only when there is work. */
+  toolbar?: boolean;
   showActions?: boolean;
   showChanges?: boolean;
   onOpenChanges?: () => void;
@@ -1008,11 +1010,13 @@ function CheckoutGitActionsControl({
   quietUntilWork = false,
   changesBaseRef = null,
   compact = false,
+  toolbar = false,
   showActions = true,
-  showChanges = true,
+  showChanges: showChangesProp = true,
   onOpenChanges,
   workspaceMutationId = null,
 }: GitActionsControlProps) {
+  const showChanges = showChangesProp && !toolbar;
   const gt = useGT();
   const messages = useMessages();
   const progressLabelId = useId();
@@ -1611,9 +1615,60 @@ function CheckoutGitActionsControl({
 
   if (!gitCwd) return null;
 
+  const toolbarGroup =
+    !isRepo || quietEmptyDraft ? null : gitActionProgress ? (
+      <span
+        role="status"
+        className="flex h-7 max-w-56 min-w-0 items-center gap-1.5 text-small text-label-2"
+      >
+        <GitActionProgressButtonContent id={progressLabelId} progress={gitActionProgress} />
+      </span>
+    ) : visibleInlineSuccess ? (
+      <span
+        role="status"
+        className="flex h-7 max-w-56 min-w-0 items-center text-small text-label-2"
+      >
+        <GitActionSuccessButtonContent success={visibleInlineSuccess} />
+      </span>
+    ) : quickActionDisabledReason ? null : (
+      <div
+        role="group"
+        aria-label={target ? gt`Git actions for ${{ name: target.name }}` : gt`Git actions`}
+        ref={panelAnchorRef}
+        className="flex shrink-0 items-center gap-0.5 [-webkit-app-region:no-drag]"
+      >
+        {/* Gray, not accent: the accent stays with the region's main action (R2). */}
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={!canWriteSourceControl || isGitActionRunning || quickAction.disabled}
+          onClick={runQuickAction}
+        >
+          {quickAction.label}
+        </Button>
+        <Menu
+          onOpenChange={(open) => {
+            if (open) requestVcsStatusRefresh(refreshVcsStatus, activeEnvironmentId, gitCwd);
+          }}
+        >
+          <MenuTrigger
+            render={<Button size="icon-sm" variant="ghost" aria-label={gt`Git action options`} />}
+            disabled={isGitActionRunning || !hasGitMenuContent}
+          >
+            <ChevronDownIcon aria-hidden="true" className="size-3.5" />
+          </MenuTrigger>
+          <MenuPopup align="end" className="min-w-56">
+            {gitItems}
+          </MenuPopup>
+        </Menu>
+      </div>
+    );
+
   return (
     <>
-      {!showActions ? null : !isRepo ? (
+      {toolbar ? (
+        toolbarGroup
+      ) : !showActions ? null : !isRepo ? (
         <ThreadDetailsControl
           size="xs"
           variant="ghost"

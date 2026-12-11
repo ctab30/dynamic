@@ -364,6 +364,8 @@ import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
 import { ChatHeader } from "./chat/ChatHeader";
+import { resolveThreadStatusOf } from "./thread-status/resolveThreadStatus";
+import { resolveThreadCurrentPullRequestLink } from "@t3tools/client-runtime/thread-pull-requests";
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
@@ -2337,6 +2339,17 @@ export default function ChatView(props: ChatViewProps) {
   const visiblePullRequestCount = visiblePullRequests.length;
   const pullRequestsSurfaceAvailable =
     isServerThread && supportsThreadPullRequests && visiblePullRequestCount > 0;
+  const headerPullRequestNumber = pullRequestsSurfaceAvailable
+    ? (resolveThreadCurrentPullRequestLink(visiblePullRequests)?.number ?? null)
+    : null;
+  // Finished threads say nothing: absence is the status (doctrine §5).
+  const headerThreadStatus = activeThreadShell ? resolveThreadStatusOf(activeThreadShell) : null;
+  const headerStatusWords =
+    headerThreadStatus === null ||
+    headerThreadStatus.kind === "idle" ||
+    headerThreadStatus.kind === "done"
+      ? null
+      : messages(headerThreadStatus.words);
   const linkedItemsSurfaceAvailable =
     pullRequestsSurfaceAvailable ||
     (isServerThread && (activeThreadShell?.issues?.length ?? 0) > 0);
@@ -4011,6 +4024,13 @@ export default function ChatView(props: ChatViewProps) {
                 ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
                 : {})}
               {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
+              branch={activeThreadBranch}
+              statusWords={headerStatusWords}
+              pullRequestNumber={headerPullRequestNumber}
+              onOpenPullRequests={addPullRequestsSurfaceStable}
+              gitCwd={gitCwd}
+              workspaceMutationId={workspaceRevision.revision}
+              {...(draftId ? { draftId } : {})}
             />
           </header>
         )}

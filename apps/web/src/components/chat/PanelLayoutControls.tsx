@@ -18,6 +18,10 @@ import { Toggle } from "../ui/toggle";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { preloadThreadTerminalDrawer } from "../PersistentThreadTerminals";
 
+/** A toolbar symbol hidden at rest: no width until the group is hovered or holds focus. */
+const REVEAL_SLOT_CLASS =
+  "w-0 overflow-hidden opacity-0 transition-opacity duration-150 ease-(--ease-fade) group-focus-within/panel-capsule:w-auto group-focus-within/panel-capsule:opacity-100 group-focus-within/panel-capsule:duration-100 group-hover/panel-capsule:w-auto group-hover/panel-capsule:opacity-100 group-hover/panel-capsule:duration-100 pointer-coarse:w-auto pointer-coarse:opacity-100";
+
 /** Matches the right inset of `ThreadPanelHeaderControl`. */
 const THREAD_PANEL_HEADER_INSET_PX = 12;
 
@@ -76,7 +80,16 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
   );
   const threadPanelControl = (
     <SharedTooltipTrigger
-      render={<span className="flex shrink-0" data-thread-panel-toggle />}
+      render={
+        <span
+          className={cn(
+            "flex shrink-0",
+            // Alone (beside an open inline panel) it stays visible, or nothing could be hovered.
+            !threadPanelOpen && showRightPanelControl && REVEAL_SLOT_CLASS,
+          )}
+          data-thread-panel-toggle
+        />
+      }
       label={
         threadPanelShortcutLabel
           ? gt`Toggle thread details (${{ shortcut: threadPanelShortcutLabel }})`
@@ -97,21 +110,13 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
       className="flex h-full shrink-0 items-center [-webkit-app-region:no-drag]"
       data-panel-layout-controls
     >
-      {/* Native: one small-glass capsule holds the toolbar symbols. */}
-      <div className="group/panel-capsule surface-glass flex h-8 items-center gap-0.5 rounded-full px-0.5 shadow-glass">
+      {/* Native: borderless toolbar symbols, never an outline around a single one (doctrine §4). */}
+      <div className="group/panel-capsule flex h-8 items-center gap-0.5">
         {showTerminalControl ? (
           <SharedTooltipTrigger
-            // The terminal toggle waits behind a hover or focus of the capsule. It leads, so its
-            // reserved slot reads as the capsule's edge rather than a hole between symbols.
-            render={
-              <span
-                className={cn(
-                  "flex shrink-0",
-                  !terminalOpen &&
-                    "opacity-0 transition-opacity duration-150 ease-(--ease-fade) group-focus-within/panel-capsule:opacity-100 group-focus-within/panel-capsule:duration-100 group-hover/panel-capsule:opacity-100 group-hover/panel-capsule:duration-100",
-                )}
-              />
-            }
+            // The terminal and details toggles wait behind a hover or focus of the group (§6). The
+            // group is anchored at its trailing edge, so their slots open leftward and move nothing.
+            render={<span className={cn("flex shrink-0", !terminalOpen && REVEAL_SLOT_CLASS)} />}
             label={
               terminalAvailable
                 ? terminalShortcutLabel

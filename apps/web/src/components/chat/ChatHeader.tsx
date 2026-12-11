@@ -16,7 +16,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { T, useGT, Var } from "gt-react";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, GitBranchIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -50,6 +50,9 @@ import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { GuestShareIndicator } from "./GuestShareControls";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import ThreadGitActionsControl from "../GitActionsControl";
+import type { DraftId } from "~/composerDraftStore";
+import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 
 interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
@@ -64,6 +67,16 @@ interface ChatHeaderProps {
   onNewThreadInProject: () => void;
   onOpenProjectSettings?: (() => void) | undefined;
   onFindInThread?: ((threadRef: ScopedThreadRef) => void) | undefined;
+  /** The checkout's branch, shown under the title as in Finder's path caption. */
+  branch?: string | null | undefined;
+  /** The thread's status in words (doctrine §5), already resolved; null when nothing to say. */
+  statusWords?: string | null | undefined;
+  pullRequestNumber?: number | null | undefined;
+  onOpenPullRequests?: (() => void) | undefined;
+  /** Where Commit & Push acts; the toolbar shows it only when there is something to commit. */
+  gitCwd?: string | null | undefined;
+  workspaceMutationId?: string | null | undefined;
+  draftId?: DraftId | undefined;
 }
 
 function resolveRenameCommit(input: {
@@ -89,6 +102,13 @@ export const ChatHeader = memo(function ChatHeader({
   onNewThreadInProject,
   onOpenProjectSettings,
   onFindInThread,
+  branch,
+  statusWords,
+  pullRequestNumber,
+  onOpenPullRequests,
+  gitCwd,
+  workspaceMutationId,
+  draftId,
 }: ChatHeaderProps) {
   const gt = useGT();
   const projects = useProjects();
@@ -244,7 +264,7 @@ export const ChatHeader = memo(function ChatHeader({
       if (!api) return;
       void api.contextMenu
         .show(
-          [{ id: "project-settings", label: gt`Project settings`, icon: "settings" }],
+          [{ id: "project-settings", label: gt`Project Settings`, icon: "settings" }],
           { x: event.clientX, y: event.clientY },
           contextMenuSourceOf(event),
         )
@@ -268,160 +288,194 @@ export const ChatHeader = memo(function ChatHeader({
       closeRename();
     }
   };
+  const projectButton = activeProject ? (
+    <SharedTooltipTrigger
+      render={
+        <button
+          type="button"
+          aria-label={gt`New thread in ${{ project: activeProjectName }}`}
+          onClick={onNewThreadInProject}
+          className="inline-flex min-w-0 max-w-full shrink cursor-pointer items-center rounded-sm text-label-2 hover:text-label-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        />
+      }
+      label={
+        <>
+          <T>
+            New thread in <Var>{activeProjectName}</Var>
+          </T>
+        </>
+      }
+    >
+      <MiddleTruncate value={activeProjectName ?? ""} showTitle={false} />
+    </SharedTooltipTrigger>
+  ) : null;
   return (
     <div
       ref={breadcrumbContainerRef}
-      className={cn("flex min-w-0 flex-1 items-center gap-2", rightPanelOpen ? "pr-10" : "pr-24")}
+      className={cn("flex min-w-0 flex-1 items-center gap-3", rightPanelOpen ? "pr-10" : "pr-24")}
       onContextMenu={handleHeaderContextMenu}
     >
-      <WorkspaceBreadcrumb
-        ariaLabel={gt`Thread breadcrumb`}
-        className="flex-1 overflow-clip [overflow-clip-margin:2px]"
-      >
-        {activeProject ? (
-          <>
-            <WorkspaceBreadcrumbItem className="shrink">
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
+        <WorkspaceBreadcrumb
+          ariaLabel={gt`Thread breadcrumb`}
+          className="overflow-clip [overflow-clip-margin:2px]"
+        >
+          {parentThreadLink ? (
+            <>
+              <WorkspaceBreadcrumbItem>
+                <SharedTooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      aria-label={gt`Open parent thread: ${{ title: parentThreadLink.title }}`}
+                      onClick={() => onOpenThread(parentThreadLink.threadId)}
+                      className="inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-sm text-label-2 hover:text-label-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    />
+                  }
+                  label={parentThreadLink.title}
+                >
+                  <WorkspaceBreadcrumbText
+                    aria-hidden
+                    className={collapseParentTitle ? "w-0" : undefined}
+                  >
+                    {parentThreadLink.title}
+                  </WorkspaceBreadcrumbText>
+                  {collapseParentTitle ? (
+                    <span aria-hidden data-parent-breadcrumb-ellipsis>
+                      ...
+                    </span>
+                  ) : null}
+                </SharedTooltipTrigger>
+              </WorkspaceBreadcrumbItem>
+              <WorkspaceBreadcrumbSeparator>
+                <WorkspaceBreadcrumbText>/</WorkspaceBreadcrumbText>
+              </WorkspaceBreadcrumbSeparator>
+            </>
+          ) : null}
+          <WorkspaceBreadcrumbItem current className="min-w-10 flex-1">
+            {renamingTitle !== null ? (
+              <input
+                autoFocus
+                dir="auto"
+                aria-label={gt`Thread title`}
+                className="min-w-0 flex-1 rounded-sm bg-transparent text-body font-semibold text-label-1 outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
+                defaultValue={renamingTitle}
+                onBlur={(event) => {
+                  if (renameCommittedRef.current) return;
+                  if (
+                    event.relatedTarget instanceof HTMLElement &&
+                    event.relatedTarget.closest("button")
+                  ) {
+                    setRenaming(null);
+                    return;
+                  }
+                  commitRename(event.currentTarget.value);
+                }}
+                onFocus={(event) => event.currentTarget.select()}
+                onKeyDown={handleRenameKeyDown}
+              />
+            ) : isServerThread ? (
               <SharedTooltipTrigger
                 render={
                   <button
+                    ref={titleButtonRef}
                     type="button"
-                    aria-label={gt`New thread in ${{ project: activeProjectName }}`}
-                    onClick={onNewThreadInProject}
-                    className="inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-sm text-label-2 hover:text-label-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    aria-label={gt`Thread actions for ${{ title: activeThreadTitle }}`}
+                    aria-haspopup="menu"
+                    onClick={openMenuFromTitle}
+                    onDoubleClick={canOperateThread ? handleTitleDoubleClick : undefined}
+                    className="group/thread-title inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-sm text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   />
                 }
+                label={activeThreadTitle}
+              >
+                <h2 className="min-w-0" dir={textDirection(activeThreadTitle)}>
+                  <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
+                </h2>
+                <ChevronDownIcon
+                  aria-hidden
+                  data-thread-title-chevron
+                  className="size-3.5 shrink-0 text-label-2 opacity-0 transition-opacity duration-150 ease-(--ease-fade) group-hover/thread-title:opacity-100 group-hover/thread-title:duration-100 group-focus-visible/thread-title:opacity-100"
+                />
+              </SharedTooltipTrigger>
+            ) : (
+              <SharedTooltipTrigger
+                render={
+                  <h2
+                    aria-label={activeThreadTitle}
+                    className="min-w-0 flex-1"
+                    dir={textDirection(activeThreadTitle)}
+                  />
+                }
+                label={activeThreadTitle}
+              >
+                <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
+              </SharedTooltipTrigger>
+            )}
+            {renamingTitle === null && statusWords ? (
+              <span className="ms-2 shrink-0 text-small font-normal text-label-2">
+                {statusWords}
+              </span>
+            ) : null}
+            {renamingTitle === null && activeThreadLinkOrigin ? (
+              <SharedTooltipTrigger
+                render={<Badge variant="info" size="sm" />}
                 label={
                   <>
                     <T>
-                      New thread in <Var>{activeProjectName}</Var>
+                      Started by an agent on <Var>{activeThreadLinkOrigin}</Var> through a linked
+                      environment.
                     </T>
                   </>
                 }
               >
-                <MiddleTruncate
-                  data-slot="workspace-breadcrumb-text"
-                  value={activeProjectName ?? ""}
-                  showTitle={false}
-                  variant="cap-aligned"
-                />
+                <T>
+                  From <Var>{activeThreadLinkOrigin}</Var>
+                </T>
               </SharedTooltipTrigger>
-            </WorkspaceBreadcrumbItem>
-            <WorkspaceBreadcrumbSeparator>
-              <WorkspaceBreadcrumbText>/</WorkspaceBreadcrumbText>
-            </WorkspaceBreadcrumbSeparator>
-          </>
+            ) : null}
+          </WorkspaceBreadcrumbItem>
+        </WorkspaceBreadcrumb>
+        {projectButton || branch ? (
+          <div className="flex min-w-0 items-center gap-3 text-caption text-label-2">
+            {projectButton}
+            {branch ? (
+              <span className="flex min-w-0 items-center gap-1">
+                <GitBranchIcon aria-hidden className="size-3 shrink-0" />
+                <span className="sr-only">
+                  <T>Branch</T>
+                </span>
+                <MiddleTruncate value={branch} />
+              </span>
+            ) : null}
+          </div>
         ) : null}
-        {parentThreadLink ? (
-          <>
-            <WorkspaceBreadcrumbItem>
-              <SharedTooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    aria-label={gt`Open parent thread: ${{ title: parentThreadLink.title }}`}
-                    onClick={() => onOpenThread(parentThreadLink.threadId)}
-                    className="inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-sm text-label-2 hover:text-label-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                  />
-                }
-                label={parentThreadLink.title}
-              >
-                <WorkspaceBreadcrumbText
-                  aria-hidden
-                  className={collapseParentTitle ? "w-0" : undefined}
-                >
-                  {parentThreadLink.title}
-                </WorkspaceBreadcrumbText>
-                {collapseParentTitle ? (
-                  <span aria-hidden data-parent-breadcrumb-ellipsis>
-                    ...
-                  </span>
-                ) : null}
-              </SharedTooltipTrigger>
-            </WorkspaceBreadcrumbItem>
-            <WorkspaceBreadcrumbSeparator>
-              <WorkspaceBreadcrumbText>/</WorkspaceBreadcrumbText>
-            </WorkspaceBreadcrumbSeparator>
-          </>
-        ) : null}
-        <WorkspaceBreadcrumbItem current className="min-w-10 flex-1">
-          {renamingTitle !== null ? (
-            <input
-              autoFocus
-              dir="auto"
-              aria-label={gt`Thread title`}
-              className="min-w-0 flex-1 rounded-sm bg-transparent text-body font-semibold text-label-1 outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
-              defaultValue={renamingTitle}
-              onBlur={(event) => {
-                if (renameCommittedRef.current) return;
-                if (
-                  event.relatedTarget instanceof HTMLElement &&
-                  event.relatedTarget.closest("button")
-                ) {
-                  setRenaming(null);
-                  return;
-                }
-                commitRename(event.currentTarget.value);
-              }}
-              onFocus={(event) => event.currentTarget.select()}
-              onKeyDown={handleRenameKeyDown}
+      </div>
+      {pullRequestNumber != null ? (
+        <SharedTooltipTrigger
+          render={
+            <button
+              type="button"
+              onClick={onOpenPullRequests}
+              className="flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 text-body text-label-2 tabular-nums hover:bg-fill-2 hover:text-label-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [-webkit-app-region:no-drag]"
             />
-          ) : isServerThread ? (
-            <SharedTooltipTrigger
-              render={
-                <button
-                  ref={titleButtonRef}
-                  type="button"
-                  aria-label={gt`Thread actions for ${{ title: activeThreadTitle }}`}
-                  aria-haspopup="menu"
-                  onClick={openMenuFromTitle}
-                  onDoubleClick={canOperateThread ? handleTitleDoubleClick : undefined}
-                  className="group/thread-title inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-sm text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                />
-              }
-              label={activeThreadTitle}
-            >
-              <h2 className="min-w-0" dir={textDirection(activeThreadTitle)}>
-                <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
-              </h2>
-              <ChevronDownIcon
-                aria-hidden
-                data-thread-title-chevron
-                className="size-3.5 shrink-0 text-label-2 opacity-0 transition-opacity duration-150 ease-(--ease-fade) group-hover/thread-title:opacity-100 group-hover/thread-title:duration-100 group-focus-visible/thread-title:opacity-100"
-              />
-            </SharedTooltipTrigger>
-          ) : (
-            <SharedTooltipTrigger
-              render={
-                <h2
-                  aria-label={activeThreadTitle}
-                  className="min-w-0 flex-1"
-                  dir={textDirection(activeThreadTitle)}
-                />
-              }
-              label={activeThreadTitle}
-            >
-              <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
-            </SharedTooltipTrigger>
-          )}
-          {renamingTitle === null && activeThreadLinkOrigin ? (
-            <SharedTooltipTrigger
-              render={<Badge variant="info" size="sm" />}
-              label={
-                <>
-                  <T>
-                    Started by an agent on <Var>{activeThreadLinkOrigin}</Var> through a linked
-                    environment.
-                  </T>
-                </>
-              }
-            >
-              <T>
-                From <Var>{activeThreadLinkOrigin}</Var>
-              </T>
-            </SharedTooltipTrigger>
-          ) : null}
-        </WorkspaceBreadcrumbItem>
-      </WorkspaceBreadcrumb>
+          }
+          label={gt`Show pull requests`}
+        >
+          <PullRequestGlyph.pullRequest aria-hidden className="size-4" />
+          <span>#{pullRequestNumber}</span>
+        </SharedTooltipTrigger>
+      ) : null}
+      {gitCwd ? (
+        <ThreadGitActionsControl
+          toolbar
+          gitCwd={gitCwd}
+          name={activeProjectName ?? ""}
+          activeThreadRef={activeThreadRef}
+          workspaceMutationId={workspaceMutationId ?? null}
+          {...(draftId ? { draftId } : {})}
+        />
+      ) : null}
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
     </div>
   );
