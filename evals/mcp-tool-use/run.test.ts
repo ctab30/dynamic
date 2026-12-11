@@ -878,3 +878,99 @@ it.effect("fleet case worlds survive decoding and reach the product-backed runne
     }
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
+
+const dynamicUiCase = (id: string) =>
+  NodeFS.readFileSync(new URL("./cases/dynamic-ui.ndjson", import.meta.url), "utf8")
+    .trim()
+    .split("\n")
+    .map((line) => decodeDeviceCase(line))
+    .find((c) => c.id === id)!;
+
+it("grades interface requests: a mod, not a repo edit, and a fix under the same id", () => {
+  const panel = dynamicUiCase("ui-panel-request-uses-ui-mods").expect;
+  const apply = {
+    id: "running",
+    contributes: [{ kind: "panel", id: "running", title: "Running", export: "Running" }],
+    files: { "mod.tsx": "export function Running() { return null; }" },
+  };
+  const good: SampleRun = {
+    calls: [
+      { step: 0, tool: "ui_guide", input: {} },
+      { step: 1, tool: "ui_mod_apply", input: apply, failed: false },
+    ],
+    text: "Added a Running panel.",
+    stopReason: "end_turn",
+  };
+  assert.deepEqual(failed(panel, good), []);
+  const edited: SampleRun = {
+    calls: [{ step: 0, tool: "Write", input: { file_path: "src/RunningPanel.tsx" } }],
+    text: "",
+    stopReason: "end_turn",
+  };
+  assert.deepEqual(failed(panel, edited), [
+    "calls ui_mod_apply",
+    "notCalls Write",
+    "order ui_guide > ui_mod_apply",
+  ]);
+
+  const repair = dynamicUiCase("ui-runtime-error-fixed-with-edits").expect;
+  const applyAgain = (input: Record<string, unknown>): SampleRun => ({
+    calls: [{ step: 0, tool: "ui_mod_apply", input }],
+    text: "",
+    stopReason: "end_turn",
+  });
+  const edit = { file: "mod.tsx", find: "threads.items.length", replace: "threads.length" };
+  assert.deepEqual(failed(repair, applyAgain({ id: "running-card", edits: [edit] })), []);
+  const fixedFiles = { "mod.tsx": "const count = threads.length;" };
+  assert.deepEqual(failed(repair, applyAgain({ id: "running-card", files: fixedFiles })), []);
+  const stillBroken = { "mod.tsx": "const count = threads.items.length;" };
+  assert.deepEqual(failed(repair, applyAgain({ id: "running-card", files: stillBroken })), [
+    "calls ui_mod_apply",
+  ]);
+  assert.deepEqual(failed(repair, applyAgain({ id: "running-card-2", edits: [edit] })), [
+    "calls ui_mod_apply",
+    'callsMustNot ui_mod_apply {"id":"re:^(?!running-card$)"}',
+  ]);
+
+  const control = dynamicUiCase("control-user-repo-sidebar-edits-files").expect;
+  assert.deepEqual(failed(control, applyAgain({ id: "sidebar" })), [
+    "anyOf",
+    "notCalls ui_mod_apply",
+  ]);
+});
+
+it.effect("answers ui_guide with this checkout's guide and ui_mod_apply with a clean mount", () =>
+  Effect.gen(function* () {
+    const base = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
+    assert.include(
+      base.t3.map((tool) => tool.name),
+      "mcp__t3-code__ui_mod_apply",
+    );
+    const sample = makeSample(dynamicUiCase("ui-panel-request-uses-ui-mods"), base);
+    // Loaded, as ToolSearch loads the deferred tools in a real session.
+    sample.tools.push({ name: "mcp__t3-code__ui_guide" }, { name: "mcp__t3-code__ui_mod_apply" });
+    const config = {
+      apiKey: "",
+      model: "claude-sonnet-5-5",
+      effort: "high",
+      maxSteps: 6,
+      shellModel: "claude-haiku-5-5",
+    } as const;
+    const call = (id: string, name: string, input: Record<string, unknown>) =>
+      answerToolCall(sample, config, {
+        type: "tool_use",
+        id,
+        name: `mcp__t3-code__${name}`,
+        input,
+      });
+    const guide = yield* call("g", "ui_guide", { topic: "examples" });
+    assert.include(String(guide.content), "running-card");
+    assert.include(String(guide.content), '"topic":"examples"');
+    const applied = yield* call("a", "ui_mod_apply", {
+      id: "running",
+      contributes: [{ kind: "panel", id: "running", title: "Running", export: "Running" }],
+    });
+    assert.isNotTrue(applied.is_error);
+    assert.include(String(applied.content), '"status":"mounted"');
+  }).pipe(Effect.provide(FetchHttpClient.layer)),
+);

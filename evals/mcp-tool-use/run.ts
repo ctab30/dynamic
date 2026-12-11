@@ -49,6 +49,7 @@ import {
   ThreadId,
 } from "@t3tools/contracts";
 import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
+import { DYNAMIC_GUIDE_TOPICS, dynamicUiGuide } from "@t3tools/shared/dynamic/guide";
 import { THEME_GUIDE } from "@t3tools/shared/themeCss";
 import { formatThreadLink } from "@t3tools/shared/threadLinks";
 import { buildCodexAdditionalContext } from "../../apps/server/src/provider/CodexDeveloperInstructions.ts";
@@ -78,6 +79,7 @@ import {
   PullRequestsToolkit,
 } from "../../apps/server/src/mcp/toolkits/pullRequests/tools.ts";
 import { ThemeToolkit } from "../../apps/server/src/mcp/toolkits/theme/tools.ts";
+import { UiToolkit } from "../../apps/server/src/mcp/toolkits/ui/tools.ts";
 import { ThreadToolkit } from "../../apps/server/src/mcp/toolkits/thread/tools.ts";
 import { WorktreeToolkit } from "../../apps/server/src/mcp/toolkits/worktree/tools.ts";
 import {
@@ -521,6 +523,7 @@ const t3SourceTools: ReadonlyArray<Tool.Any> = [
   ProjectToolkit,
   EnvironmentToolkit,
   ThemeToolkit,
+  UiToolkit,
   FeedbackToolkit,
   PreviewControlsToolkit,
   WorktreeToolkit,
@@ -1877,6 +1880,37 @@ export const t3Default = (
       if (question !== undefined) sample.answered.add(question.requestId);
       return { sequence: 1 };
     }
+    case "ui_guide":
+      return { topic: input.topic ?? "overview" };
+    case "ui_mod_apply": {
+      // A clean first mount; a case mocks the tool to answer a compile or mount failure.
+      const contributes = Array.isArray(input.contributes) ? input.contributes : [];
+      return {
+        ok: true,
+        id: input.id,
+        revision: 1,
+        state: "pending-add",
+        compile: { diagnostics: [], warnings: [], capabilities: [], contributions: [] },
+        mount: {
+          status: "mounted",
+          contributions: contributes.map((_, index) => ({
+            key: `contribution-${index}`,
+            mounted: true,
+          })),
+          errors: [],
+          unstyledClasses: [],
+        },
+        next: "Mounted on the user's screen as an unsaved change. The user keeps it with \u2605; iterate with the same id.",
+      };
+    }
+    case "ui_mod_status":
+      return {
+        modsEnabled: true,
+        agentsMayChangeUi: true,
+        activeViewId: "original",
+        clients: [],
+        mods: [],
+      };
     case "html_preview":
       return { width: 728, contentHeight: 560, capturedHeight: 560, consoleMessages: [] };
     case "html_render":
@@ -1957,6 +1991,10 @@ const withProductFields = (name: string, value: unknown, child: boolean): unknow
   if (!isRecord(value)) return value;
   // The guide is the checkout's text, so a case's mock cannot go stale.
   if (name === "t3_theme_read") return { ...value, guide: THEME_GUIDE };
+  if (name === "ui_guide") {
+    const topic = DYNAMIC_GUIDE_TOPICS.find((known) => known === value.topic) ?? "overview";
+    return { ...value, topic, guide: dynamicUiGuide({ topic }) };
+  }
   const linked = (thread: unknown, idKey = "threadId") => {
     if (!isRecord(thread) || thread.link !== undefined) return thread;
     const id = thread[idKey] ?? thread.id;
