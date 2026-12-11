@@ -22,8 +22,9 @@ function Root({
       data-state={state}
       className={cn(
         "group/dynamic-item relative rounded-md",
-        "data-[state=pending]:hover:ring-1 data-[state=pending]:hover:ring-primary/40 data-[state=pending]:hover:ring-inset",
-        "data-[state=pending]:has-focus-visible:ring-1 data-[state=pending]:has-focus-visible:ring-primary/40 data-[state=pending]:has-focus-visible:ring-inset",
+        // Inset: an ancestor's overflow would clip a ring outside the item.
+        "data-[state=pending]:hover:ring-1 data-[state=pending]:hover:ring-system-accent/40 data-[state=pending]:hover:ring-inset",
+        "data-[state=pending]:has-focus-visible:ring-1 data-[state=pending]:has-focus-visible:ring-system-accent/40 data-[state=pending]:has-focus-visible:ring-inset",
         className,
       )}
       {...props}
@@ -67,7 +68,7 @@ function Overlay({
       style={frameStyle}
       className={cn(
         "group/dynamic-item pointer-events-none fixed z-40 rounded-md",
-        "data-[state=pending]:data-active:ring-1 data-[state=pending]:data-active:ring-primary/40 data-[state=pending]:data-active:ring-inset",
+        "data-[state=pending]:data-active:ring-1 data-[state=pending]:data-active:ring-system-accent/40 data-[state=pending]:data-active:ring-inset",
         className,
       )}
       {...props}
@@ -75,15 +76,20 @@ function Overlay({
   );
 }
 
-/** The unsaved-change mark: echoes the dot in a Mac window's close button. */
+/**
+ * The unsaved-change mark: echoes the dot in a Mac window's close button. It sits where the
+ * pill's Keep button appears and fades out as the pill fades in, so the dot becomes ✕ and ✓.
+ */
 function Dot({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       aria-hidden
       data-slot="dynamic-item-dot"
       className={cn(
-        "pointer-events-none absolute -top-1 -left-1 z-10 size-1.5 rounded-full bg-primary",
-        "transition-opacity duration-150 ease-[cubic-bezier(0.4,0,0.6,1)] starting:opacity-0",
+        "pointer-events-none absolute top-4 right-4.5 z-10 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-system-accent",
+        "transition-opacity duration-150 ease-fade starting:opacity-0",
+        "group-hover/dynamic-item:opacity-0 group-hover/dynamic-item:duration-100",
+        "group-has-focus-visible/dynamic-item:opacity-0 group-data-active/dynamic-item:opacity-0 pointer-coarse:opacity-0",
         className,
       )}
       {...props}
@@ -98,12 +104,11 @@ function Pill({ className, ...props }: ComponentProps<"div">) {
       role="toolbar"
       data-slot="dynamic-item-pill"
       className={cn(
-        "surface-glass pointer-events-auto absolute top-1 right-1 z-20 flex h-7 items-center gap-0.5 rounded-full px-0.5 shadow-sm sm:h-6",
-        "opacity-0 transition-opacity duration-150 ease-[cubic-bezier(0.4,0,0.6,1)]",
+        "surface-glass pointer-events-auto absolute top-1 right-1 z-20 flex h-7 items-center gap-0.5 rounded-full px-0.5 shadow-[var(--glass-rim),var(--elevation-glass)] sm:h-6",
+        "opacity-0 transition-opacity duration-150 ease-fade",
         "group-hover/dynamic-item:opacity-100 group-hover/dynamic-item:duration-100",
         "group-has-focus-visible/dynamic-item:opacity-100 focus-within:opacity-100",
         "group-data-active/dynamic-item:opacity-100 pointer-coarse:opacity-100",
-        "[@media(prefers-reduced-transparency:reduce)]:bg-muted",
         className,
       )}
       {...props}

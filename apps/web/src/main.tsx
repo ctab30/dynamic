@@ -15,6 +15,22 @@ import { chunkLoadState } from "./lib/chunkReloadGuard";
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);
 
+// A desktop window that is not key drops its glass and accent fills (index.css). Focus moving
+// into an embedded frame still counts as active, so read hasFocus after the blur settles.
+if (isElectron) {
+  const syncWindowActive = () => {
+    document.documentElement.dataset.windowActive = String(document.hasFocus());
+  };
+  const syncAfterBlur = () => window.setTimeout(syncWindowActive, 0);
+  syncWindowActive();
+  window.addEventListener("focus", syncWindowActive);
+  window.addEventListener("blur", syncAfterBlur);
+  import.meta.hot?.dispose(() => {
+    window.removeEventListener("focus", syncWindowActive);
+    window.removeEventListener("blur", syncAfterBlur);
+  });
+}
+
 const router = startAppServices();
 
 const cloudConfig = resolveCloudPublicConfig();

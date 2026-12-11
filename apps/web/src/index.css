@@ -107,7 +107,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    * Compact UI geometry. Keep these values semantic so sidebar, palette,
    * tooltip, and toolbar controls cannot quietly drift apart.
    */
-  --control-radius: 0.5rem;
+  /* r-sm: buttons, fields, pop-ups and segments. */
+  --control-radius: 0.375rem;
   --sidebar-content-inset: 0.5rem;
   --sidebar-control-gap: 0.5rem;
   --sidebar-icon-color: color-mix(
@@ -124,9 +125,11 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
      previewMiniPlayerLayout.ts), then dialogs and popovers (50 and up), including the
      thread details card when it opens as a popover and the composer suggestion menu. */
   --z-sheet: 46;
-  --glass-blur: 12px;
+  /* Small glass (doctrine §3.9). Settings -> Appearance sets --glass-opacity; --glass-fill keeps
+     it at or above the legibility floor. */
+  --glass-blur: 16px;
   --glass-opacity: 80%;
-  --glass-saturation: 1.14;
+  --glass-saturation: 1.7;
   --desktop-window-right-resize-inset: 0px;
   --workspace-topbar-height: 52px;
   --workspace-controls-top: 0px;
@@ -158,11 +161,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
   @variant dark {
     --appearance-contrast-target: white;
-    /* Keeps the idle thumb above 3:1 (WCAG 1.4.11) on #000; 35% renders as gray 89, just under. */
+    /* Keeps the idle thumb above 3:1 (WCAG 1.4.11) on the #1e1e1e canvas. */
     --app-scrollbar-thumb: rgb(255 255 255 / 36%);
     --app-scrollbar-thumb-hover: rgb(255 255 255 / 45%);
-    --glass-blur: 16px;
-    --glass-saturation: 1.08;
   }
 }
 
@@ -183,22 +184,26 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    the variables and Settings -> Appearance can override them at runtime. The
    default stacks are mirrored in `appearanceFonts.ts`. */
 @theme {
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  /* system-ui is SF Pro on macOS, with Apple's per-size tracking (Chromium ignores
+     -apple-system). Inter comes last, so it never renders on a Mac. */
+  --font-sans: system-ui, BlinkMacSystemFont, "Segoe UI", "Inter Variable", sans-serif;
   --font-mono:
     ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 @theme inline {
-  /* Two steps below Tailwind's text-xs (12px) for dense UI: metadata rows,
-     badges, counters, keyboard hints and diagnostics tables. 2xs is 11px,
-     3xs is 10px. Provider icon overlays use 4xs (8px) and 5xs (7px) to fit
-     their smaller badges. Registered with tailwind-merge in
+  /* Dense UI sizes on the macOS ramp: 2xs and 3xs are both 11/14 (caption; nothing reads
+     under 11px), xs is 12/15 (small) and sm is 13/16 (body). Provider icon overlays use 4xs
+     (8px) and 5xs (7px) to fit their smaller badges. Registered with tailwind-merge in
      lib/utils.ts so cn() treats them as font sizes, not colours. */
   --text-2xs: 0.6875rem;
-  --text-2xs--line-height: calc(1 / 0.6875);
-  --text-3xs: 0.625rem;
-  --text-3xs--line-height: calc(0.875 / 0.625);
+  --text-2xs--line-height: calc(0.875 / 0.6875);
+  --text-3xs: 0.6875rem;
+  --text-3xs--line-height: calc(0.875 / 0.6875);
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(0.9375 / 0.75);
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: calc(1 / 0.8125);
   --text-4xs: 0.5rem;
   --text-4xs--line-height: 1;
   --text-5xs: 0.4375rem;
@@ -235,11 +240,15 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
       transparent calc(var(--chat-composer-attachment-overlap) + 10px)
     );
   --color-zinc-25: oklch(99.2% 0 0);
-  --animate-skeleton: skeleton 2.4s infinite;
-  /* Duty-cycled indicator animations: long holds with stepped ramps, so the
-     compositor updates discrete frames instead of every vsync. */
-  --animate-status-pulse: status-pulse 2s infinite;
-  --animate-status-ping: status-ping 2s infinite;
+  /* Nothing breathes, pulses or pings at rest (doctrine R10): placeholders are static
+     tones and status is a glyph shape. The Working arc (animate-spin) is the one loop. */
+  --animate-skeleton: none;
+  --animate-status-pulse: none;
+  --animate-status-ping: none;
+  --animate-pulse: none;
+  --animate-ping: none;
+  /* Apple's transform easing. */
+  --ease-out: cubic-bezier(0.25, 0.1, 0.3, 1);
   /* Stash pulses hold a highlight for 1.2s; the row then eases back over 200ms, the count snaps.
      The row alternates two identical keyframes so each stash restarts it without a remount. */
   --animate-stash-pulse-row: stash-pulse-row 1400ms;
@@ -465,26 +474,23 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 }
 
+/* Small glass for floating controls (doctrine §3.9): one backdrop per group, the specular rim
+   from --glass-rim on the owner. Opaque under Reduce Transparency, in an inactive window and
+   where backdrop-filter is missing. */
 @utility surface-glass {
-  background: color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    background: var(--background) !important;
+    background: var(--glass-opaque-fill) !important;
   }
 }
 
+/* Alerts are content: an opaque surface with a faint semantic tint, no glass. */
 @utility alert-glass {
   --alert-glass-tint: transparent;
-  background:
-    linear-gradient(
-      color-mix(in srgb, var(--alert-glass-tint) 4%, transparent),
-      color-mix(in srgb, var(--alert-glass-tint) 4%, transparent)
-    ),
-    color-mix(in srgb, var(--background) var(--glass-opacity), transparent) !important;
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  background: color-mix(in srgb, var(--alert-glass-tint) 4%, var(--background)) !important;
 
   &[data-variant="error"] {
     --alert-glass-tint: var(--destructive);
@@ -500,10 +506,6 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
   &[data-variant="warning"] {
     --alert-glass-tint: var(--warning);
-  }
-
-  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    background: var(--background) !important;
   }
 }
 
@@ -1051,51 +1053,59 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   animation-duration: 0s !important;
 }
 
+/* The standard palette is Dynamic's Native look (docs/dynamic/design/DOCTRINE.md §3): Apple's
+   measured neutrals at chroma 0, one hairline, and the system accent. Text roles are the opaque
+   equivalents of the label alphas on the canvas, so mixes and canvas renderers stay exact; the
+   alpha --label-* tokens are for text that sits on fills and glass. Built-in themes still override
+   every role through html[data-theme-id]. */
 :root {
   color-scheme: light;
   --radius: 0.5rem;
-  --background: var(--color-zinc-25);
+  --background: #ffffff;
   --app-chrome-background: var(--background);
   --toolbar-background: var(--app-chrome-background);
   --toolbar-foreground: var(--foreground);
   --toolbar-border: var(--border);
-  --toolbar-control: var(--popover);
+  --toolbar-control: var(--background);
   --toolbar-control-foreground: var(--foreground);
   --toolbar-control-hover: var(--accent);
-  --surface-raised: color-mix(in srgb, var(--card) 20%, transparent);
-  --foreground: var(--color-zinc-900);
-  --card: var(--color-white);
-  --card-foreground: var(--color-zinc-900);
-  --popover: var(--color-white);
-  --popover-foreground: var(--color-zinc-900);
-  --primary: oklch(0.488 0.217 264);
-  --primary-foreground: var(--color-white);
-  --secondary: var(--color-zinc-50);
-  --secondary-foreground: var(--color-zinc-800);
-  --muted: var(--color-zinc-50);
-  --muted-foreground: var(--color-zinc-500);
+  --surface-raised: var(--glass-fill);
+  /* label-1 (black 85%) and label-2 (black 58%) on the canvas. */
+  --foreground: #262626;
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: var(--accent-fill);
+  --primary-foreground: var(--on-accent);
+  --secondary: var(--fill-3);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--fill-3);
+  --muted-foreground: #6b6b6b;
   --placeholder: var(--muted-foreground);
   --secondary-label: var(--muted-foreground);
   --icon-muted: var(--muted-foreground);
-  /* One step past the accent, so a user turn stands off the near-white canvas. */
-  --message-surface: color-mix(in srgb, var(--color-zinc-200) 55%, var(--color-zinc-100));
+  /* The user bubble: fill-3 flattened onto the canvas. */
+  --message-surface: #f3f3f3;
   --message-foreground: var(--foreground);
   --message-action: var(--primary);
   --message-action-foreground: var(--primary-foreground);
   --message-action-hover: color-mix(in srgb, var(--primary) 90%, var(--background));
-  --accent: var(--color-zinc-100);
-  --accent-foreground: var(--color-zinc-900);
-  --error: var(--color-red-500);
-  --error-foreground: var(--color-red-700);
+  /* shadcn's accent is the hover and pressed fill, not the system accent. */
+  --accent: var(--fill-2);
+  --accent-foreground: var(--foreground);
+  --error: var(--alert);
+  --error-foreground: var(--alert);
   --tool-error-icon: var(--error);
   --error-surface: color-mix(in srgb, var(--error) 8%, transparent);
   --destructive: var(--error);
-  --border: var(--color-zinc-200);
-  --input: var(--color-zinc-300);
-  --ring: var(--primary);
+  --border: var(--sep);
+  --input: var(--sep);
+  /* Opaque, so ring-ring/50 gives the doctrine's 50% focus ring. */
+  --ring: rgb(0 103 244);
   --destructive-foreground: var(--error-foreground);
-  --info: var(--color-blue-500);
-  --info-foreground: var(--color-blue-700);
+  --info: #0068da;
+  --info-foreground: #0068da;
   /* Read aloud: a soft wash on the block being read and a strong one on the spoken word. */
   --read-aloud-block: color-mix(in srgb, var(--info) 9%, transparent);
   --read-aloud-word: color-mix(in srgb, var(--info) 32%, transparent);
@@ -1103,74 +1113,53 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --guest: var(--color-fuchsia-500);
   --guest-foreground: var(--color-fuchsia-600);
   --guest-surface: color-mix(in srgb, var(--guest) 14%, var(--message-surface));
-  --success: var(--color-emerald-500);
-  --success-foreground: var(--color-emerald-700);
-  --warning: var(--color-amber-500);
-  --warning-foreground: var(--color-amber-700);
+  --success: #008932;
+  --success-foreground: #008932;
+  --warning: var(--caution);
+  --warning-foreground: var(--caution);
   --warning-surface: color-mix(in srgb, var(--warning) 8%, transparent);
   --update: var(--primary);
-  --update-foreground: var(--primary);
-  /* Keep every sidebar primitive on the same light surface hierarchy, including
-     portaled mobile sheets and settings navigation outside the app sidebar. */
-  --sidebar: var(--color-zinc-50);
+  --update-foreground: var(--accent-text);
+  /* Keep every sidebar primitive on the same surface hierarchy, including portaled mobile
+     sheets and settings navigation outside the app sidebar. Tone separates the sidebar, so it
+     has no edge line. */
+  --sidebar: var(--bg-sidebar);
   --sidebar-foreground: var(--foreground);
   --sidebar-muted-foreground: var(--muted-foreground);
-  --sidebar-control-surface: var(--color-zinc-100);
-  --sidebar-row-hover: var(--color-zinc-25);
-  --sidebar-row-active: var(--color-white);
-  --sidebar-row-selected: var(--color-white);
-  --sidebar-border: var(--border);
+  --sidebar-control-surface: var(--fill-3);
+  --sidebar-row-hover: var(--fill-4);
+  --sidebar-row-active: var(--fill-2);
+  --sidebar-row-selected: var(--bg-selected-unemph);
+  --sidebar-border: transparent;
   --sidebar-stage-fade: var(--sidebar);
-  --code-background: color-mix(in srgb, var(--card) 90%, var(--background));
+  --code-background: var(--background);
   --code-foreground: var(--foreground);
   --terminal-background: var(--background);
   --terminal-foreground: var(--foreground);
-  --terminal-cursor: rgb(38 56 78);
-  --terminal-selection-background: rgb(37 63 99 / 20%);
+  --terminal-cursor: rgb(0 0 0 / 70%);
+  --terminal-selection-background: var(--bg-text-selection);
 
   @variant dark {
     color-scheme: dark;
-    /* The canvas is true black, matching the sidebar. Raised surfaces keep the tone they had
-       over neutral-950, so cards, popovers, and the composer still lift. Borders and hover
-       states provide separation without milky gray fills. */
-    --background: #000;
-    --surface-raised: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --foreground: var(--color-neutral-100);
-    --card: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --card-foreground: var(--color-neutral-100);
-    --popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --popover-foreground: var(--color-neutral-100);
-    --primary: oklch(0.571 0.21 264);
-    --secondary: --alpha(var(--color-white) / 3%);
-    --secondary-foreground: var(--color-neutral-100);
-    --muted: --alpha(var(--color-white) / 3%);
-    --muted-foreground: var(--color-neutral-400);
-    --accent: --alpha(var(--color-white) / 4%);
-    --accent-foreground: var(--color-neutral-100);
-    /* A user turn sits above the composer tone, level with the selected sidebar row. */
-    --message-surface: color-mix(in srgb, var(--color-neutral-950) 92%, var(--color-white));
-    --error: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
-    --error-foreground: var(--color-red-400);
-    --tool-error-icon: #fca5a5;
+    /* Apple's dark window background, never black. */
+    --background: #1e1e1e;
+    /* label-1 (white 85%) and label-2 (white 55%) on the canvas. */
+    --foreground: #dddddd;
+    --popover: #2c2c2e;
+    --muted-foreground: #9a9a9a;
+    /* fill-3 flattened onto the canvas. */
+    --message-surface: #2c2c2c;
     --error-surface: color-mix(in srgb, var(--error) 16%, transparent);
-    --border: --alpha(var(--color-white) / 8%);
-    --input: --alpha(var(--color-white) / 11%);
-    --info-foreground: var(--color-blue-400);
+    --ring: rgb(26 169 255);
+    --info: #419cff;
+    --info-foreground: #419cff;
     --read-aloud-block: color-mix(in srgb, var(--info) 22%, transparent);
     --read-aloud-word: color-mix(in srgb, var(--info) 55%, transparent);
     --guest-foreground: var(--color-fuchsia-300);
-    --success-foreground: var(--color-emerald-400);
-    --warning-foreground: var(--color-amber-400);
+    --success: #30d158;
+    --success-foreground: #30d158;
     --warning-surface: color-mix(in srgb, var(--warning) 16%, transparent);
-    --update-foreground: var(--color-blue-400);
-    --sidebar: var(--card);
-    --sidebar-control-surface: var(--muted);
-    --sidebar-row-hover: var(--accent);
-    --sidebar-row-active: var(--accent);
-    --sidebar-row-selected: var(--muted);
-    --sidebar-stage-fade: var(--card);
-    --terminal-cursor: rgb(180 203 255);
-    --terminal-selection-background: rgb(180 203 255 / 25%);
+    --terminal-cursor: rgb(255 255 255 / 70%);
   }
 }
 
@@ -1204,13 +1193,19 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --diff-add-bg: rgb(52 199 89 / 10%);
   --diff-del: var(--alert);
   --diff-del-bg: rgb(255 56 60 / 8%);
-  --glass-fill: rgb(252 252 253 / 72%);
-  --glass-filter: blur(16px) saturate(170%);
+  --glass-base: #fcfcfd;
+  --glass-floor: 72%;
+  --glass-fill: color-mix(
+    in srgb,
+    var(--glass-base) max(var(--glass-opacity), var(--glass-floor)),
+    transparent
+  );
+  --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   --glass-rim:
     inset 0 0.5px 0 rgb(255 255 255 / 80%), inset 0 0 0 0.5px rgb(255 255 255 / 40%),
     0 0 0 0.5px rgb(0 0 0 / 8%);
   --glass-thick-fill: rgb(250 250 252 / 86%);
-  --glass-thick-filter: blur(32px) saturate(180%);
+  --glass-thick-filter: blur(calc(var(--glass-blur) * 2)) saturate(180%);
   --glass-sidebar-fill: rgb(244 244 246 / 78%);
   --glass-sidebar-filter: blur(30px) saturate(180%);
   --glass-opaque-fill: #f6f6f6;
@@ -1252,7 +1247,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --diff-add: #30d158;
     --diff-add-bg: rgb(48 209 88 / 12%);
     --diff-del-bg: rgb(255 66 69 / 12%);
-    --glass-fill: rgb(40 40 42 / 78%);
+    --glass-base: #28282a;
+    --glass-floor: 78%;
     --glass-rim:
       inset 0 0.5px 0 rgb(255 255 255 / 16%), inset 0 0 0 0.5px rgb(255 255 255 / 7%),
       0 0 0 0.5px rgb(0 0 0 / 50%);
@@ -1287,6 +1283,31 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 }
 
+/* Reduce Transparency and an inactive desktop window make every glass surface opaque
+   (doctrine §3.9). main.tsx sets data-window-active from window focus in Electron. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root:is(.dark, .dark *) {
+    --glass-fill: var(--glass-opaque-fill);
+    --glass-thick-fill: var(--glass-opaque-fill);
+    --glass-sidebar-fill: var(--bg-sidebar);
+    --glass-filter: none;
+    --glass-thick-filter: none;
+    --glass-sidebar-filter: none;
+    --glass-blur: 0px;
+  }
+}
+
+:root[data-window-active="false"] {
+  --glass-fill: var(--glass-opaque-fill);
+  --glass-thick-fill: var(--glass-opaque-fill);
+  --glass-sidebar-fill: var(--bg-sidebar);
+  --glass-filter: none;
+  --glass-thick-filter: none;
+  --glass-sidebar-filter: none;
+  --glass-blur: 0px;
+}
+
 @import "./styles/sidebar-overrides.css";
 
 @import "./styles/panels-diff-icons.css";
@@ -1300,6 +1321,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    dark variant without reintroducing raw `.dark` selectors. */
 html[data-theme-id]:not([data-theme-id=""]) {
   --background: var(--app-theme-canvas);
+  --glass-base: var(--app-theme-canvas);
   --app-chrome-background: var(--app-theme-chrome);
   --toolbar-background: var(--app-theme-toolbar);
   --toolbar-foreground: var(--app-theme-toolbar-foreground);
@@ -1606,11 +1628,21 @@ body {
   font-variant-ligatures: none;
 }
 
-/* Lighter default icon stroke. In the base layer so stroke-* utilities still win; any
-   CSS beats lucide's stroke-width="2" attribute. */
+/* Icon strokes match the text stem (doctrine §4): 1.75 at the common 16px, 2 at 12 to 14px,
+   1.56 at 18 to 20px. In the base layer so stroke-* utilities still win; any CSS beats
+   lucide's stroke-width="2" attribute. */
 @layer base {
   :where(svg.lucide[stroke-width="2"]) {
     stroke-width: 1.75;
+  }
+  :where(svg.lucide[stroke-width="2"]):where(.size-3, .size-3\.5) {
+    stroke-width: 2;
+  }
+  :where(svg.lucide[stroke-width="2"]):where(.size-4\.5, .size-5) {
+    stroke-width: 1.56;
+  }
+  ::selection {
+    background-color: var(--bg-text-selection);
   }
 }
 
@@ -1655,7 +1687,8 @@ body {
    card) must opt in via the surface-grain utility, or they lose the
    grain's subtle brightening and stand out against the body. */
 :root {
-  --surface-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  /* The standard look has no grain (doctrine §10, item 26). A theme may still bring its own. */
+  --surface-grain: none;
   --surface-grain-size: 256px 256px;
 }
 

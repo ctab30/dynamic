@@ -486,16 +486,19 @@ export function getStandardThemeColors(appearance: ThemeAppearance): ThemeColors
   if (appearance === "dark") {
     return (standardDarkThemeColors ??= decodeThemeColors({
       ...T3_CODE_DARK_THEME_COLORS,
-      canvas: "#000000",
+      canvas: "#1e1e1e",
     }));
   }
-  return (standardLightThemeColors ??= decodeThemeColors(T3_CODE_LIGHT_THEME_COLORS));
+  return (standardLightThemeColors ??= decodeThemeColors({
+    ...T3_CODE_LIGHT_THEME_COLORS,
+    canvas: "#ffffff",
+  }));
 }
 
-// index.css paints the light bubble a step darker than the shared palette mobile uses.
+// index.css paints the Native canvas and bubble, which differ from the shared palette mobile uses.
 const STANDARD_WEB_PAINTED_COLORS: Record<ThemeAppearance, Partial<ThemeColors>> = {
-  light: { messageSurface: "#ebebed" },
-  dark: { canvas: "#000000", messageSurface: "#1e1e1e" },
+  light: { canvas: "#ffffff", messageSurface: "#f3f3f3" },
+  dark: { canvas: "#1e1e1e", messageSurface: "#2c2c2c" },
 };
 
 /** The standard theme as index.css paints it, for solves that measure the page. */

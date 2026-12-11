@@ -4,34 +4,38 @@ import type * as React from "react";
 
 import { cn } from "~/lib/utils";
 
-const alertVariants = cva("relative rounded-xl border px-3.5 py-3 text-card-foreground text-sm", {
-  defaultVariants: {
-    size: "default",
-    surface: "default",
-    variant: "default",
+// Alerts are content: a tonal row with no border, the meaning in the glyph (doctrine R8, §3.4).
+const alertVariants = cva(
+  "relative rounded-lg border border-transparent px-3.5 py-3 text-card-foreground text-sm",
+  {
+    defaultVariants: {
+      size: "default",
+      surface: "default",
+      variant: "default",
+    },
+    variants: {
+      size: {
+        default: "",
+        compact: "px-3 py-2 text-xs [&_[data-slot=alert-description]]:gap-2",
+      },
+      surface: {
+        default: "",
+        glass: "alert-glass",
+      },
+      variant: {
+        default: "bg-fill-3 [&_svg]:text-muted-foreground",
+        sidebar:
+          "rounded-lg bg-fill-3 px-2 py-1.5 text-2xs [&_[data-slot=alert-description]]:block [&_[data-slot=alert-description]]:text-sidebar-muted-foreground",
+        error:
+          "bg-error-surface text-error-foreground [&_[data-slot=alert-description]]:text-foreground [&_svg]:text-error",
+        info: "bg-fill-3 [&_svg]:text-info",
+        success: "bg-fill-3 [&_svg]:text-success",
+        warning:
+          "bg-fill-3 text-foreground [&_[data-slot=alert-description]]:text-muted-foreground [&_svg]:text-warning",
+      },
+    },
   },
-  variants: {
-    size: {
-      default: "",
-      compact: "px-3 py-2 text-xs [&_[data-slot=alert-description]]:gap-2",
-    },
-    surface: {
-      default: "",
-      glass: "alert-glass",
-    },
-    variant: {
-      default: "bg-transparent dark:bg-input/32 [&_svg]:text-muted-foreground",
-      sidebar:
-        "rounded-lg border-sidebar-border bg-sidebar-control-surface px-2 py-1.5 text-[11px] leading-4 [&_[data-slot=alert-description]]:block [&_[data-slot=alert-description]]:text-sidebar-muted-foreground",
-      error:
-        "border-error/32 bg-error-surface text-error-foreground [&_[data-slot=alert-description]]:text-error-foreground/80 [&_svg]:text-error",
-      info: "border-info/32 bg-info/4 [&_svg]:text-info",
-      success: "border-success/32 bg-success/4 [&_svg]:text-success",
-      warning:
-        "border-warning/32 bg-warning-surface text-warning-foreground [&_[data-slot=alert-description]]:text-warning-foreground/80 [&_svg]:text-warning",
-    },
-  },
-});
+);
 
 function alertChildSlot(child: React.ReactElement): string | undefined {
   const propsSlot = (child.props as Record<string, string | undefined>)["data-slot"];
@@ -133,7 +137,7 @@ function Alert({
 }
 
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("font-medium", className)} data-slot="alert-title" {...props} />;
+  return <div className={cn("font-semibold", className)} data-slot="alert-title" {...props} />;
 }
 
 function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {
