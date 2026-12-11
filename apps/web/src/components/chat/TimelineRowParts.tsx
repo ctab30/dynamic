@@ -42,6 +42,10 @@ export function TimelineRowTimestamp({
   );
 }
 
+/**
+ * The text shimmer some rows still use (the sidebar's working title). Native chat rows use
+ * `WorkingArc` instead.
+ */
 export function ActivityShimmerOverlay({
   children,
   className,
@@ -60,5 +64,31 @@ export function ActivityShimmerOverlay({
         </span>
       </span>
     </span>
+  );
+}
+
+/**
+ * The Working arc: a three-quarter ring, the one infinite animation in the app (doctrine R10).
+ * One turn per 1.2s, paused while the row is off screen or the window is hidden
+ * (`observeVisibleAnimation` drives `--visible-animation-state`), still under Reduce Motion.
+ */
+export function WorkingArc({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      aria-hidden
+      className={cn(
+        "size-4 shrink-0 text-label-2 visible-animate-spin motion-reduce:animate-none",
+        className,
+      )}
+    >
+      <path
+        d="M8 4a4 4 0 1 1-4 4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }

@@ -5,11 +5,11 @@ export function guestBubbleClassName(pending: boolean): string {
   return pending ? "border border-dashed border-guest/50 bg-transparent" : "bg-guest-surface";
 }
 
-/** The guest's name above their message, where "Sent by T3 Code" sits for server messages. */
+/** The guest's name above their message, where "Sent by Dynamic" sits for server messages. */
 export function GuestMessageName({ name }: { readonly name: string }) {
   const gt = useGT();
   return (
-    <p className="me-1 text-2xs text-guest-foreground">
+    <p className="me-1 text-caption text-guest-foreground">
       {name}
       <span className="sr-only">
         {" "}

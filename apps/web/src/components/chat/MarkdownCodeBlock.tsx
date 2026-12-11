@@ -13,10 +13,6 @@ import {
 import { LRUCache } from "../../lib/lruCache";
 import { getSyntaxHighlighterPromise } from "../../lib/syntaxHighlighting";
 import { cn } from "../../lib/utils";
-import {
-  hasSpecificPierreIconForFileName,
-  syntheticFileNameForLanguageId,
-} from "../../pierre-icons";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { HighlightedCodeLines } from "./HighlightedCodeLines";
@@ -62,22 +58,29 @@ export function MarkdownCodeBlockFrame({
   headerProps?: React.HTMLAttributes<HTMLDivElement>;
   children: React.ReactNode;
 }) {
+  const overlayHeader = title === undefined;
   return (
     <Wrapper
       dir="ltr"
-      className="chat-markdown-codeblock my-[0.65rem] text-start overflow-hidden rounded-lg border border-border/70 bg-secondary leading-snug dark:border-transparent dark:bg-input/32"
+      className="chat-markdown-codeblock group/codeblock relative my-3 overflow-hidden rounded-lg bg-fill-3 text-start text-mono"
       data-language={language}
       data-wrap={wrapped ? "true" : "false"}
     >
       <div
         {...headerProps}
         className={cn(
-          "chat-markdown-codeblock-header flex items-center justify-between gap-2 pt-1.5 pr-1.5 pb-0 pl-3 select-none",
+          "chat-markdown-codeblock-header flex items-center gap-2 pt-1.5 pr-1.5 pb-0 pl-3 select-none",
+          // Native: a read-only block keeps its language and actions in the top corner, behind a
+          // hover or focus, and lets clicks through to the code. An editable block (custom title)
+          // keeps its header in flow so the picker never covers what is being typed.
+          overlayHeader
+            ? "pointer-events-none absolute end-0 top-0 z-10 opacity-0 transition-opacity duration-150 ease-(--ease-fade) group-hover/codeblock:opacity-100 group-hover/codeblock:duration-100 focus-within:opacity-100 focus-within:duration-100 pointer-coarse:opacity-100 [&_button]:pointer-events-auto"
+            : "justify-between",
           headerProps?.className,
         )}
       >
         {title ?? (
-          <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-2xs">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-caption text-label-2">
             <MarkdownCodeBlockTitleContent
               fenceTitle={fenceTitle}
               language={language}
@@ -111,22 +114,11 @@ function MarkdownCodeBlockTitleContent({
     );
   }
 
-  const fileName = syntheticFileNameForLanguageId(language);
-  if (!hasSpecificPierreIconForFileName(fileName)) {
-    return <span className="truncate">{language}</span>;
-  }
+  // Native: the language reads as a quiet word, not a file-type badge.
   return (
-    <SharedTooltipTrigger
-      label={language}
-      render={
-        <span
-          className="inline-flex shrink-0 rounded-sm"
-          aria-label={gt`Language: ${{ language }}`}
-        />
-      }
-    >
-      <PierreEntryIcon pathValue={fileName} kind="file" theme={theme} className="size-3.5" />
-    </SharedTooltipTrigger>
+    <span className="truncate" aria-label={gt`Language: ${{ language }}`}>
+      {language}
+    </span>
   );
 }
 

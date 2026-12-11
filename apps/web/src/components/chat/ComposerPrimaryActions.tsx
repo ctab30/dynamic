@@ -106,7 +106,7 @@ const STOP_PENDING_MAX_MS = 10_000;
 const STOP_LANDED_CLICK_GUARD_MS = 500;
 
 const messageActionPillClassName =
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-message-action font-medium text-base text-message-action-foreground shadow-xs shadow-message-action/24 outline-none hover:bg-message-action-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-64 disabled:shadow-none sm:text-sm";
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-message-action text-body text-message-action-foreground outline-none hover:bg-message-action-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64";
 
 const preventPointerFocus: PointerEventHandler<HTMLElement> = (event) => {
   event.preventDefault();
@@ -223,8 +223,9 @@ function StopGenerationButton({
         <button
           type="button"
           className={cn(
-            "flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-destructive/90 text-white shadow-xs shadow-destructive/24 inset-shadow-control-highlight transition-colors duration-150 hover:bg-destructive active:inset-shadow-control-pressed active:shadow-none disabled:cursor-default disabled:opacity-64 disabled:hover:bg-destructive/90 [&_svg]:pointer-events-none",
-            insidePendingAction ? "size-8 sm:size-7" : "size-8 sm:h-8 sm:w-8",
+            // Native: Stop is a quiet fill with the alert glyph; a red fill is only for confirmations.
+            "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-fill-2 text-destructive outline-none hover:bg-fill-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:opacity-64 sm:size-7 [&_svg]:pointer-events-none",
+            insidePendingAction && "sm:size-7",
           )}
           onPointerDown={preserveComposerFocusOnPointerDown ? preventPointerFocus : undefined}
           disabled={!canOperateThread || isStopDisabled}
@@ -505,26 +506,29 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         : submitLabel);
 
   const isBusyOrHeld = isSendBusy || isSendHeld;
-  const sendButtonArt = stageBackdropVariant ? (
-    <span className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-      <StageBackdropButtonArt variant={stageBackdropVariant} />
-    </span>
-  ) : null;
-  // Inside the filled pill the pill carries the fill, so Send is only its glyph and hover.
-  const sendSharesPill = Boolean(speechAction);
+  const isSendButtonDisabled =
+    isBusyOrHeld ||
+    isSendDisabled ||
+    isEnvironmentUnavailable ||
+    (!hasSendableContent && !showResume);
+  // An empty composer's Send is the quiet fill in every theme, so stage art only paints a live Send.
+  const sendButtonArt =
+    stageBackdropVariant && !isSendButtonDisabled ? (
+      <span className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <StageBackdropButtonArt variant={stageBackdropVariant} />
+      </span>
+    ) : null;
+  // Native: Send is the composer's only filled control, a flat circle: the accent fill with
+  // text present, a quiet fill when empty. No scale, gloss or shadow. Dictation sits beside it.
   const sendButton = (
     <button
       type={showResume ? "button" : "submit"}
-      className={
-        sendSharesPill
-          ? "relative flex h-9 w-9 items-center justify-center rounded-full text-current outline-none transition-colors duration-150 enabled:cursor-pointer enabled:hover:bg-white/16 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 sm:h-8 sm:w-8 [&_svg]:pointer-events-none"
-          : cn(
-              "relative isolate flex h-9 w-9 items-center justify-center overflow-hidden rounded-full shadow-xs transition-all duration-150 enabled:cursor-pointer enabled:inset-shadow-control-highlight hover:scale-105 active:inset-shadow-control-pressed active:shadow-none disabled:pointer-events-none disabled:shadow-none disabled:hover:scale-100 sm:h-8 sm:w-8 [&_svg]:pointer-events-none",
-              stageBackdropVariant
-                ? "bg-transparent text-white enabled:shadow-black/24 enabled:hover:brightness-110 disabled:opacity-64"
-                : "bg-message-action text-message-action-foreground enabled:shadow-message-action/24 hover:bg-message-action-hover disabled:bg-foreground/12 disabled:text-muted-foreground",
-            )
-      }
+      className={cn(
+        "relative isolate flex size-8 items-center justify-center overflow-hidden rounded-full outline-none enabled:cursor-pointer focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none sm:size-7 [&_svg]:pointer-events-none",
+        stageBackdropVariant
+          ? "bg-transparent text-white disabled:bg-fill-1 disabled:text-label-2"
+          : "bg-message-action text-message-action-foreground hover:bg-message-action-hover disabled:bg-fill-1 disabled:text-label-2",
+      )}
       {...pointerFocusProps}
       onClick={(event) => {
         if (stopPhase === "landed") {
@@ -534,16 +538,11 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         if (showResume) onResume?.();
         else onSubmitMessage?.(event);
       }}
-      disabled={
-        isBusyOrHeld ||
-        isSendDisabled ||
-        isEnvironmentUnavailable ||
-        (!hasSendableContent && !showResume)
-      }
+      disabled={isSendButtonDisabled}
       aria-label={submitStatus ?? submitLabel}
       aria-busy={isBusyOrHeld || undefined}
     >
-      {sendSharesPill ? null : sendButtonArt}
+      {sendButtonArt}
       {isBusyOrHeld ? (
         <Spinner size="sm" aria-hidden="true" />
       ) : showResume ? (
@@ -569,12 +568,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   );
 
   const submit = (
-    <ComposerJoinedActions
-      key="submit"
-      speechAction={speechAction}
-      notice={speechNotice}
-      fill={{ art: sendButtonArt }}
-    >
+    <ComposerJoinedActions key="submit" speechAction={speechAction} notice={speechNotice}>
       <Tooltip>
         <TooltipTrigger render={<span className="inline-flex" />}>{sendButton}</TooltipTrigger>
         <TooltipPopup>{submitTooltip}</TooltipPopup>
@@ -596,7 +590,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         render={
           <button
             type="button"
-            className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-(--control-radius) px-2 font-medium text-base text-foreground/80 tabular-nums outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 sm:text-sm aria-pressed:bg-accent/60 aria-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:text-muted-foreground"
+            className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-small text-label-1 tabular-nums outline-none hover:bg-fill-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 aria-pressed:bg-fill-1 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:text-label-2"
             {...pointerFocusProps}
             aria-pressed={!keepFullHistory}
             aria-label={gt`Compact ${{ tokens: compactTokens }} tokens of history before sending`}
@@ -623,7 +617,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
             ? gt({ context: "keep full history instead of compacting" })`Keep`
             : gt({ context: "verb, compact history before sending" })`Compact`}
         </span>
-        <span className="text-muted-foreground">{compactTokens}</span>
+        <span className="text-label-2">{compactTokens}</span>
       </SharedTooltipTrigger>
       {children}
       {submit}
