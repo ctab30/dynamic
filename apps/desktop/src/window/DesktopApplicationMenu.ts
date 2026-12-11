@@ -77,6 +77,11 @@ const runMainContentsCommand = Effect.fn("desktop.menu.runMainContentsCommand")(
   yield* desktopWindow.runMainContentsCommand(command);
 });
 
+const restartWithModsOff = Effect.gen(function* () {
+  const desktopWindow = yield* DesktopWindow.DesktopWindow;
+  yield* desktopWindow.reloadMainInDynamicSafeMode;
+}).pipe(Effect.withSpan("desktop.menu.restartWithModsOff"));
+
 const trackLabel = (channel: DesktopUpdateChannel) =>
   channel === "nightly"
     ? m(msg({ context: "release track" })`Nightly`)
@@ -216,6 +221,9 @@ export const make = Effect.gen(function* () {
 
     const checkForUpdatesClick = () => {
       runMenuEffect("check-for-updates", handleCheckForUpdatesMenuClick);
+    };
+    const restartWithModsOffClick = () => {
+      runMenuEffect("restart-with-mods-off", restartWithModsOff);
     };
     const settingsClick = () => {
       runMenuEffect("open-settings", dispatchMenuAction("open-settings"));
@@ -446,6 +454,11 @@ export const make = Effect.gen(function* () {
           {
             label: m(msg("Check for Updates...")),
             click: checkForUpdatesClick,
+          },
+          { type: "separator" },
+          {
+            label: m(msg("Restart with Mods Off")),
+            click: restartWithModsOffClick,
           },
         ],
       },

@@ -49,10 +49,12 @@ import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { GuestShareIndicator } from "./GuestShareControls";
+import { DynamicSlot } from "../../dynamic/slots/DynamicSlot";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import ThreadGitActionsControl from "../GitActionsControl";
 import type { DraftId } from "~/composerDraftStore";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
+import { overridable } from "../../dynamic/slots/overridable";
 
 interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
@@ -89,7 +91,7 @@ function resolveRenameCommit(input: {
   return { action: "commit", title: trimmed };
 }
 
-export const ChatHeader = memo(function ChatHeader({
+const ChatHeaderBase = memo(function ChatHeader({
   activeThreadEnvironmentId,
   activeThreadId,
   activeThreadTitle,
@@ -477,6 +479,9 @@ export const ChatHeader = memo(function ChatHeader({
         />
       ) : null}
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
+      <DynamicSlot name="chat.header.trailing" context={{ threadRef: activeThreadRef }} />
     </div>
   );
 });
+
+export const ChatHeader = overridable("chat.header", ChatHeaderBase);

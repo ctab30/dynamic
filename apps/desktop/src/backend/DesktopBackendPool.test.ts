@@ -232,6 +232,7 @@ function layerPool(
           revealThreadPopout: () => Effect.void,
           runMainContentsCommand:
             options.onMainContentsCommand ?? (() => Effect.die("unexpected main contents command")),
+          reloadMainInDynamicSafeMode: Effect.void,
           syncAppearance: Effect.void,
         } satisfies DesktopWindow.DesktopWindow["Service"]),
       ),

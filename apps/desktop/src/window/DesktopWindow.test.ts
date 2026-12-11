@@ -1,6 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import { DesktopSnapShotId } from "@t3tools/contracts";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
@@ -38,6 +39,7 @@ import * as DesktopState from "../app/DesktopState.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
+import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import * as ElectronMenu from "../electron/ElectronMenu.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
@@ -82,6 +84,7 @@ function makeFakeBrowserWindow() {
     },
     copyImageAt: vi.fn(),
     focus: vi.fn(),
+    forcefullyCrashRenderer: vi.fn(),
     isDestroyed: vi.fn(() => false),
     getURL: vi.fn(() => "dynamic-dev://app/"),
     getZoomLevel: vi.fn(() => zoomLevel),
@@ -151,6 +154,7 @@ function makeFakeBrowserWindow() {
     isMaximized: window.isMaximized,
     isMinimized: window.isMinimized,
     loadURL: window.loadURL,
+    forcefullyCrashRenderer: webContents.forcefullyCrashRenderer,
     maximize: window.maximize,
     openDevTools: webContents.openDevTools,
     reload: webContents.reload,
@@ -257,6 +261,7 @@ function layerTest(input: {
   }>;
   readonly primaryPasteEnabled?: boolean;
   readonly previewPasskeyBridgeEnabled?: boolean;
+  readonly messageBoxResponse?: (options: Electron.MessageBoxOptions) => Effect.Effect<number>;
 }) {
   let desktopSettings = input.desktopSettings ?? DesktopAppSettings.DEFAULT_DESKTOP_SETTINGS;
   const layerDesktopAppSettings = Layer.succeed(DesktopAppSettings.DesktopAppSettings, {
@@ -344,6 +349,12 @@ function layerTest(input: {
         layerDesktopServerExposure,
         DesktopState.layer,
         layerElectronApp,
+        Layer.mock(ElectronDialog.ElectronDialog)({
+          showMessageBox: (options) =>
+            (input.messageBoxResponse?.(options) ?? Effect.succeed(0)).pipe(
+              Effect.map((response) => ({ response, checkboxChecked: false })),
+            ),
+        }),
         Layer.succeed(ElectronMenu.ElectronMenu, {
           pasteAndMatchStyle: Effect.void,
           setApplicationMenu: () => Effect.void,
@@ -790,6 +801,7 @@ describe("DesktopWindow", () => {
           if (!renderProcessGone) {
             return yield* Effect.die("render-process-gone listener was not registered");
           }
+          const reloadedUrls: string[] = [];
           for (let crash = 1; crash <= 4; crash++) {
             const loadsBefore = fakeWindow.loadURL.mock.calls.length;
             renderProcessGone({}, { reason: "oom", exitCode: -536870904 });
@@ -800,9 +812,91 @@ describe("DesktopWindow", () => {
               loadsBefore,
               `window shows nothing after renderer crash ${crash}`,
             );
+            reloadedUrls.push(fakeWindow.loadURL.mock.calls.at(-1)![0]);
           }
+          // The first crash reloads as it was; later ones inside a minute turn mods off.
+          assert.deepEqual(reloadedUrls, [
+            "dynamic-dev://app/",
+            "dynamic-dev://app/?dynamic-safe-mode=crash",
+            "dynamic-dev://app/?dynamic-safe-mode=crash",
+            "dynamic-dev://app/?dynamic-safe-mode=crash",
+          ]);
         }).pipe(Effect.provide(layer));
       }),
+  );
+
+  it.effect.each([
+    {
+      answer: "Reload with Mods Off",
+      crashes: 1,
+      reloadedUrl: "dynamic-dev://app/?dynamic-safe-mode=unresponsive",
+    },
+    { answer: "Wait", crashes: 0, reloadedUrl: undefined },
+  ])(
+    "asks before stopping a stuck renderer and reloads it with mods off ($answer)",
+    ({ answer, crashes, reloadedUrl }) =>
+      Effect.gen(function* () {
+        const fakeWindow = makeFakeBrowserWindow();
+        const prompts: Electron.MessageBoxOptions[] = [];
+        const answered = yield* Deferred.make<void>();
+        const layer = layerTest({
+          window: fakeWindow.window,
+          createCount: yield* Ref.make(0),
+          mainWindow: yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none()),
+          messageBoxResponse: (options) =>
+            Effect.sync(() => prompts.push(options)).pipe(
+              Effect.andThen(Deferred.await(answered)),
+              Effect.as(options.buttons!.indexOf(answer)),
+            ),
+        });
+
+        yield* Effect.gen(function* () {
+          const desktopWindow = yield* DesktopWindow.DesktopWindow;
+          yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
+          const unresponsive = fakeWindow.webContentsListeners.get("unresponsive");
+          const renderProcessGone = fakeWindow.webContentsListeners.get("render-process-gone");
+          if (!unresponsive || !renderProcessGone) {
+            return yield* Effect.die("renderer health listeners were not registered");
+          }
+
+          unresponsive();
+          // A second report while the first question is open asks nothing new.
+          unresponsive();
+          assert.equal(prompts.length, 1);
+          yield* Deferred.succeed(answered, undefined);
+          yield* Effect.promise(() => Promise.resolve());
+          assert.equal(prompts[0]!.message, "A mod may be stuck. Reload with mods off?");
+          assert.equal(fakeWindow.forcefullyCrashRenderer.mock.calls.length, crashes);
+          if (reloadedUrl === undefined) return;
+
+          renderProcessGone({}, { reason: "killed", exitCode: 9 });
+          yield* TestClock.adjust(1_000);
+          yield* Effect.promise(() => Promise.resolve());
+          assert.equal(fakeWindow.loadURL.mock.calls.at(-1)![0], reloadedUrl);
+        }).pipe(Effect.provide(layer));
+      }),
+  );
+
+  it.effect("reloads the app with mods off from the menu", () =>
+    Effect.gen(function* () {
+      const fakeWindow = makeFakeBrowserWindow();
+      const layer = layerTest({
+        window: fakeWindow.window,
+        createCount: yield* Ref.make(0),
+        mainWindow: yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none()),
+      });
+
+      yield* Effect.gen(function* () {
+        const desktopWindow = yield* DesktopWindow.DesktopWindow;
+        yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
+        assert.equal(fakeWindow.loadURL.mock.calls.at(-1)![0], "dynamic-dev://app/");
+        yield* desktopWindow.reloadMainInDynamicSafeMode;
+        assert.equal(
+          fakeWindow.loadURL.mock.calls.at(-1)![0],
+          "dynamic-dev://app/?dynamic-safe-mode=1",
+        );
+      }).pipe(Effect.provide(layer));
+    }),
   );
 
   it.effect.each([

@@ -13,6 +13,7 @@ import { HostedEmptyState } from "../components/HostedEmptyState";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "../components/ui/empty";
 import { SidebarInset } from "../components/ui/sidebar";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
+import { overridable } from "../dynamic/slots/overridable";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import {
   readProject,
@@ -21,6 +22,13 @@ import {
   useVisibleThreadShells,
 } from "../state/entities";
 import { useEnvironments } from "../state/environments";
+
+const ChatIndexRouteOverridable = overridable("home", ChatIndexRouteView);
+
+// Route components must be functions; `overridable` returns a component type.
+function ChatIndexRoute() {
+  return <ChatIndexRouteOverridable />;
+}
 
 function ChatIndexRouteView() {
   const { authGateState } = Route.useRouteContext();
@@ -122,5 +130,5 @@ function DraftStartError({ onRetry }: { readonly onRetry: () => void }) {
 }
 
 export const Route = createFileRoute("/_chat/")({
-  component: ChatIndexRouteView,
+  component: ChatIndexRoute,
 });

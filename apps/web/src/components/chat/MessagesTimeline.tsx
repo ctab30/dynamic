@@ -165,6 +165,7 @@ import { useStableHandoffRuns, useIncrementalTimelineRows, useStableRows } from 
 import { useClientSettings } from "../../hooks/useSettings";
 import { useAtomValue } from "@effect/atom-react";
 import { serverEnvironment } from "../../state/server";
+import { overridable } from "../../dynamic/slots/overridable";
 
 function timelineListStateFor(identity: string): {
   readonly identity: string;
@@ -370,7 +371,7 @@ interface MessagesTimelineProps {
   findNavigationId?: number;
 }
 
-export function MessagesTimeline(props: MessagesTimelineProps) {
+function MessagesTimelineBase(props: MessagesTimelineProps) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Speech follows the displayed thread rather than the lifetime of virtualized message rows.
   useEffect(
     () => () => {
@@ -2270,3 +2271,5 @@ function AttemptFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "at
     </div>
   );
 }
+
+export const MessagesTimeline = overridable("chat.timeline", MessagesTimelineBase);

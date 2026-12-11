@@ -136,6 +136,8 @@ import { observeResize } from "~/lib/observeResize";
 import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
 import { textDirection } from "~/textDirection";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { DynamicPanelIcon } from "../dynamic/slots/DynamicPanelSurface";
+import { overridable } from "../dynamic/slots/overridable";
 
 export interface RightPanelTabsHandle {
   closeSelectedTabs: () => boolean;
@@ -689,6 +691,7 @@ function surfaceTitle(
       // Until the thread's own title loads.
       return resolve(msg("Thread"));
     case "workflow-run":
+    case "dynamic":
       return surface.title;
     case "linked-thread":
       return linkedThreadTitle(surface, resolve(msg`Thread on ${{ label: surface.label }}`));
@@ -805,6 +808,14 @@ function SurfaceIcon({
       return <MessagesSquare className="size-3 shrink-0" />;
     case "workflow-run":
       return <WorkflowIcon className="size-3 shrink-0" />;
+    case "dynamic":
+      return (
+        <DynamicPanelIcon
+          modId={surface.modId}
+          panelId={surface.panelId}
+          className="size-3 shrink-0"
+        />
+      );
     case "device":
       return surface.target?.platform === "ios" ? (
         <AppleIcon className="size-3 shrink-0" />
@@ -1284,7 +1295,7 @@ function RightPanelTab(
   );
 }
 
-export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+function RightPanelTabsBase({ ref, ...props }: RightPanelTabsProps) {
   const gt = useGT();
   const messages = useMessages();
   const focusedSurface = props.surfaces.find((surface) => surface.id === props.activeSurfaceId);
@@ -2024,3 +2035,5 @@ function DeviceTabTooltip(props: {
     </div>
   );
 }
+
+export const RightPanelTabs = overridable("rightPanel.tabs", RightPanelTabsBase);

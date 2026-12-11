@@ -3,6 +3,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopConfig from "./DesktopConfig.ts";
@@ -70,6 +71,20 @@ describe("DesktopEnvironment", () => {
 
       assert.equal(development.stateDir, "/Users/alice/.dynamic/dev");
       assert.equal(production.stateDir, "/Users/alice/.dynamic/userdata");
+    }),
+  );
+
+  it.effect("starts in Dynamic safe mode from --safe-mode or DYNAMIC_SAFE_MODE", () =>
+    Effect.gen(function* () {
+      const plain = yield* makeEnvironment();
+      const fromEnv = yield* makeEnvironment({}, { DYNAMIC_SAFE_MODE: "1" });
+      const fromArgument = yield* makeEnvironment().pipe(
+        Effect.provideService(HostProcess.Arguments, ["/Applications/Dynamic.app", "--safe-mode"]),
+      );
+
+      assert.isFalse(plain.startInDynamicSafeMode);
+      assert.isTrue(fromEnv.startInDynamicSafeMode);
+      assert.isTrue(fromArgument.startInDynamicSafeMode);
     }),
   );
 

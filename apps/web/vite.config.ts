@@ -1,3 +1,4 @@
+import * as NodeURL from "node:url";
 import * as NodeZlib from "node:zlib";
 
 import { vite as gtCompiler } from "@generaltranslation/compiler";
@@ -179,8 +180,34 @@ const browserTestProject = {
         pointerUp: async ({ page }) => {
           await page.mouse.up();
         },
+        // The server's own mod compiler, so dynamic/examples.browser.test.tsx mounts what agents get.
+        compileDynamicMod: async (_context, input: unknown) => {
+          const compiler = NodeURL.pathToFileURL(
+            `${import.meta.dirname}/../server/src/dynamic/DynamicModCompiler.ts`,
+          ).href;
+          const [{ compileMod }, Effect] = await Promise.all([
+            import(/* @vite-ignore */ compiler),
+            import("effect/Effect"),
+          ]);
+          return Effect.runPromise(compileMod(input));
+        },
       },
     },
+  },
+} satisfies TestProjectInlineConfiguration;
+
+// evals/dynamic-ui-authoring starts this page as its Dynamic window and sets the URL it polls.
+// Without that URL the project does not exist, so no ordinary test run picks it up.
+const authoringMountUrl = process.env.DYNAMIC_AUTHORING_MOUNT_URL;
+const authoringMountProject = {
+  ...browserTestProject,
+  define: { __DYNAMIC_AUTHORING_MOUNT_URL__: JSON.stringify(authoringMountUrl ?? "") },
+  test: {
+    ...browserTestProject.test,
+    name: "dynamic-authoring-mount",
+    include: ["src/dynamic/authoringMount.eval.tsx"],
+    // One test serves the whole eval run; the eval ends it.
+    testTimeout: 24 * 60 * 60 * 1000,
   },
 } satisfies TestProjectInlineConfiguration;
 
@@ -553,6 +580,7 @@ export default defineConfig(({ command, mode }) => {
       projects: [
         ...(namesUnitTest === false ? [] : [defineProject(unitTestProject)]),
         ...(namesBrowserTest === false ? [] : [defineProject(browserTestProject)]),
+        ...(authoringMountUrl === undefined ? [] : [defineProject(authoringMountProject)]),
       ],
     },
   };

@@ -108,7 +108,7 @@ export function startDynamicUi(router: AppRouter): void {
   const param = readSafeModeParam(window.location.href);
   if (param.strippedHref !== null) stripSafeModeParam(router, param.strippedHref);
   const initial = decideInitialSafeMode({
-    urlRequested: param.requested,
+    urlReason: param.reason,
     ...readSafeModeInputs(storage),
   });
   appAtomRegistry.set(safeModeAtom, initial);

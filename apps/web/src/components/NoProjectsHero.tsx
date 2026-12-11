@@ -9,8 +9,9 @@ import { Button } from "./ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
 import { SidebarInset } from "./ui/sidebar";
 import { WorkspacePageHeader } from "./WorkspacePageHeader";
+import { overridable } from "../dynamic/slots/overridable";
 
-export function NoProjectsHero() {
+function NoProjectsHeroBase() {
   const gt = useGT();
   const contentArea = workspaceAreaProps("home", 1, gt`Home`);
   const primaryEnvironmentId = usePrimaryEnvironmentId();
@@ -58,3 +59,5 @@ export function NoProjectsHero() {
     </SidebarInset>
   );
 }
+
+export const NoProjectsHero = overridable("home.noProjects", NoProjectsHeroBase);

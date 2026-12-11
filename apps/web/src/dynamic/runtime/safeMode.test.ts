@@ -28,8 +28,7 @@ const NOW = new Date("2026-12-11T12:00:00.000Z");
 describe("safe mode", () => {
   it("enters safe mode after two boots in a row that never became healthy", () => {
     const storage = memoryStorage();
-    const decide = () =>
-      decideInitialSafeMode({ urlRequested: false, ...readSafeModeInputs(storage) });
+    const decide = () => decideInitialSafeMode({ urlReason: null, ...readSafeModeInputs(storage) });
 
     recordBootActivation(storage, ["pulse"], NOW);
     expect(decide().active).toBe(false);
@@ -46,28 +45,36 @@ describe("safe mode", () => {
     const storage = memoryStorage();
     recordBootActivation(storage, ["pulse"], NOW);
     recordBootActivation(storage, ["pulse"], NOW);
-    expect(
-      decideInitialSafeMode({ urlRequested: true, ...readSafeModeInputs(storage) }).reason,
-    ).toBe("url");
+    expect(decideInitialSafeMode({ urlReason: "url", ...readSafeModeInputs(storage) }).reason).toBe(
+      "url",
+    );
 
     persistSafeMode(storage, { active: true, reason: "panic", pausedModIds: ["pulse"] });
-    expect(
-      decideInitialSafeMode({ urlRequested: false, ...readSafeModeInputs(storage) }).reason,
-    ).toBe("panic");
+    expect(decideInitialSafeMode({ urlReason: null, ...readSafeModeInputs(storage) }).reason).toBe(
+      "panic",
+    );
 
     persistSafeMode(storage, { active: false, reason: null, pausedModIds: [] });
-    expect(
-      decideInitialSafeMode({ urlRequested: false, ...readSafeModeInputs(storage) }).active,
-    ).toBe(false);
+    expect(decideInitialSafeMode({ urlReason: null, ...readSafeModeInputs(storage) }).active).toBe(
+      false,
+    );
   });
 
-  it("reads and strips the URL parameter", () => {
+  it("reads and strips the URL parameter, keeping the reason the desktop shell gave", () => {
     expect(readSafeModeParam("http://localhost/chat?dynamic-safe-mode=1&x=2#/t")).toEqual({
-      requested: true,
+      reason: "url",
       strippedHref: "http://localhost/chat?x=2#/t",
     });
+    expect(readSafeModeParam("dynamic://app/?dynamic-safe-mode=unresponsive").reason).toBe(
+      "unresponsive",
+    );
+    expect(readSafeModeParam("dynamic://app/?dynamic-safe-mode=crash").reason).toBe("crash-loop");
+    expect(readSafeModeParam("http://localhost/?dynamic-safe-mode=toString")).toEqual({
+      reason: null,
+      strippedHref: "http://localhost/",
+    });
     expect(readSafeModeParam("http://localhost/chat")).toEqual({
-      requested: false,
+      reason: null,
       strippedHref: null,
     });
   });

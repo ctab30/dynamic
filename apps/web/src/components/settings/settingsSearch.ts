@@ -41,7 +41,9 @@ export type SettingsPath =
   | "/settings/maintenance"
   | "/settings/labs"
   | "/settings/about"
-  | "/settings/archived";
+  | "/settings/archived"
+  | "/settings/mods"
+  | "/settings/dynamic";
 
 export type SettingsSearchScope =
   | "environment"
@@ -125,6 +127,8 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/about": msg("About"),
   "/settings/voice": msg("Voice"),
   "/settings/archived": msg("Archive"),
+  "/settings/mods": msg("Mods"),
+  "/settings/dynamic": msg("Dynamic"),
 };
 
 /** Sidebar labels; an entry of its own lets a translator shorten one below its page title. */
@@ -154,6 +158,10 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
       "/settings/voice",
       "/settings/snap-shot",
     ],
+  },
+  {
+    heading: msg("Dynamic"),
+    paths: ["/settings/mods", "/settings/dynamic"],
   },
   {
     heading: msg("Agents"),
@@ -1677,6 +1685,45 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/archived",
     searchTerms: [msg("restore reopen deleted history projects")],
   },
+  {
+    id: "dynamic-mods",
+    targetId: "mods",
+    title: msg({ context: "dynamic ui, settings page listing interface mods" })`Mods`,
+    to: "/settings/mods",
+    searchTerms: [
+      msg("interface changes customize agent made import export code history errors disable"),
+    ],
+  },
+  {
+    id: "dynamic-safe-mode",
+    targetId: "safety",
+    title: msg("Mods in this window"),
+    to: "/settings/dynamic",
+    searchTerms: [
+      msg("safe mode turn off mods panic key kill switch allow agents change the interface"),
+    ],
+  },
+  {
+    id: "dynamic-permissions",
+    targetId: "permissions",
+    title: msg("Mod permissions"),
+    to: "/settings/dynamic",
+    searchTerms: [msg("capabilities allow ask block network send messages full app access")],
+  },
+  {
+    id: "dynamic-motion",
+    targetId: "motion",
+    title: msg("Mod motion"),
+    to: "/settings/dynamic",
+    searchTerms: [msg("animation emerge reduced motion views transitions")],
+  },
+  {
+    id: "dynamic-view-themes",
+    targetId: "theme",
+    title: msg("Themes for views"),
+    to: "/settings/dynamic",
+    searchTerms: [msg("views theme colors appearance brand")],
+  },
 ] as const satisfies ReadonlyArray<SettingsSearchItem>;
 
 export type SettingsSearchItemId = (typeof SETTINGS_SEARCH_ITEMS)[number]["id"];
@@ -1708,6 +1755,8 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/labs": null,
   "/settings/about": null,
   "/settings/archived": "project-defaults",
+  "/settings/mods": null,
+  "/settings/dynamic": null,
 };
 
 const RENAMED_SETTINGS_PATHS: ReadonlyMap<string, SettingsPath> = new Map([

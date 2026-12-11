@@ -1549,6 +1549,46 @@
       }
     ]
   ],
+  "dce01a4bf8548979": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Checked the interface ", ["count"], " time"],
+        "other": ["Checked the interface ", ["count"], " times"]
+      }
+    ]
+  ],
+  "555a69ce7681f8f3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to check the interface ", ["count"], " time"],
+        "other": ["Tried to check the interface ", ["count"], " times"]
+      }
+    ]
+  ],
+  "25e713ceca2f1b5e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Changed the interface ", ["count"], " time"],
+        "other": ["Changed the interface ", ["count"], " times"]
+      }
+    ]
+  ],
+  "e3770b2936abe444": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to change the interface ", ["count"], " time"],
+        "other": ["Tried to change the interface ", ["count"], " times"]
+      }
+    ]
+  ],
   "aef5df95b3f3c660": [
     [
       "count",
@@ -20463,6 +20503,8 @@
   "65be55ab7a5695a0": "실험 기능",
   "b9048fe222bb7936": "정보",
   "c9fdb65e43b1029c": "음성",
+  "b99a29f5b17c2379": "Mods",
+  "67939ebb949e742f": "Dynamic",
   "b9bb3d505fb6423f": "소스 제어 및 이슈",
   "b5833e5aa46f8faa": "공유 및 액세스",
   "aba29d437ae25c42": "환경설정",
@@ -20677,6 +20719,16 @@
   "f1d6eafab620f7a8": "새 1Password 볼트 op cli 계정",
   "3ef2f40a87c9dfca": "보관된 스레드",
   "bdf0ae3b21ae39bf": "복원 다시 열기 삭제된 기록 프로젝트",
+  "f0ac66324528e02c": "Mods",
+  "3ba65924599d6be0": "interface changes customize agent made import export code history errors disable",
+  "dd80ba7038e5ae88": "Mods in this window",
+  "e2341bb1def1792b": "safe mode turn off mods panic key kill switch allow agents change the interface",
+  "9ab42477fb160a9b": "Mod permissions",
+  "18894a7cb9b3c312": "capabilities allow ask block network send messages full app access",
+  "adb4c17919fbc7ac": "Mod motion",
+  "d00050a9a6bcc114": "animation emerge reduced motion views transitions",
+  "dcb862cc25b8ddfa": "Themes for views",
+  "4aba5803316d04d9": "views theme colors appearance brand",
   "848e3a957d60d93d": "호스트에 레이블을 지정하세요.",
   "86b5603ea9b67297": "https://gateway.example.ts.net:4700 같은 게이트웨이 원본을 입력하세요.",
   "95cd621651262be3": "한도를 표시된 범위 안으로 유지하세요.",
@@ -22055,7 +22107,6 @@
   "b9afea320e633e53": "Turn off mods for this session",
   "c8da00eb31c06e22": "This revision has no files.",
   "e57159863c7b3285": "Safety",
-  "dd80ba7038e5ae88": "Mods in this window",
   "fe0e577e0f481aa6": "Turn off to run this window without mods until it reloads. Other windows and the saved views do not change.",
   "b02129e9dd3ec313": "Run mods",
   "3b3668badd9363ff": "Turn off to stop every mod in every window connected to this machine. Your mods and views are kept.",
@@ -22196,7 +22247,6 @@
     }
   ],
   "729a81a5e6ffa010": [["status"], ", in ", ["views"]],
-  "b99a29f5b17c2379": "Mods",
   "555202f210139212": "Each mod is one change to Dynamic's interface. Mods run with full access; these settings prevent accidents, they are not a sandbox.",
   "365002b25335ecde": "Mods load from this machine's own environment. Connect to it to manage them.",
   "d8dfd6ad334e6201": "No mods yet. Ask an agent in any chat to change the interface.",

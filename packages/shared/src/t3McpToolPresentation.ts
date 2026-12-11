@@ -57,6 +57,8 @@ export type T3McpToolSummaryAction =
   | "environment-update"
   | "theme-read"
   | "theme-set"
+  | "ui-read"
+  | "ui-change"
   | "mcp-server-list"
   | "mcp-server-update"
   | "mcp-server-remove"
@@ -442,6 +444,29 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
   ),
   t3_theme_read: tool(["Read", "Reading", "Read", "themes"], "theme-read"),
   t3_theme_set: tool(["Set", "Setting", "Set", "the theme"], "theme-set"),
+  ui_guide: tool(["Read", "Reading", "Read", "the interface guide"], "ui-read"),
+  ui_mod_apply: tool(["Apply", "Applying", "Applied", "an interface mod"], "ui-change"),
+  ui_mod_remove: tool(["Remove", "Removing", "Removed", "an interface mod"], "ui-change"),
+  ui_mod_status: tool(["Check", "Checking", "Checked", "interface mods"], "ui-read"),
+  ui_inspect: tool(["Inspect", "Inspecting", "Inspected", "the interface"], "ui-read"),
+  ui_view: tool(["Manage", "Managing", "Managed", "interface views"], "ui-change"),
+  ui_view_list: tool(["List", "Listing", "Listed", "interface views"], "ui-read"),
+  ui_view_save: tool(["Save", "Saving", "Saved", "an interface view"], "ui-change"),
+  ui_view_switch: tool(["Switch", "Switching", "Switched", "the interface view"], "ui-change"),
+  ui_view_rename: tool(["Rename", "Renaming", "Renamed", "an interface view"], "ui-change"),
+  ui_view_delete: tool(["Delete", "Deleting", "Deleted", "an interface view"], "ui-change"),
+  ui_view_discard: tool(
+    ["Discard", "Discarding", "Discarded", "unsaved interface changes"],
+    "ui-change",
+  ),
+  ui_history: tool(["Manage", "Managing", "Managed", "interface history"], "ui-change"),
+  ui_history_list: tool(["List", "Listing", "Listed", "interface changes"], "ui-read"),
+  ui_history_undo: tool(["Undo", "Undoing", "Undid", "an interface change"], "ui-change"),
+  ui_history_redo: tool(["Redo", "Redoing", "Redid", "an interface change"], "ui-change"),
+  ui_history_restore: tool(
+    ["Restore", "Restoring", "Restored", "an interface mod revision"],
+    "ui-change",
+  ),
   t3_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),
   t3_mcp_server_update: tool(
     ["Set up", "Setting up", "Set up", "an MCP server"],
@@ -541,6 +566,8 @@ const asSummaryInput = (input: unknown): SummaryInput | undefined =>
 const ACTION_TOOLS: Readonly<Record<string, (action: string) => string | undefined>> = {
   preview_act: (action) => `preview_${action}`,
   t3_queue: (action) => `t3_queue_${action}`,
+  ui_view: (action) => `ui_view_${action}`,
+  ui_history: (action) => `ui_history_${action}`,
   t3_pending_request: (action) => `t3_pending_request_${action}`,
   t3_thread_transfer: (action) =>
     ({ fork: "t3_thread_fork", merge_back: "t3_thread_merge_back", status: "t3_thread_transfers" })[

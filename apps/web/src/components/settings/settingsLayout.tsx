@@ -733,6 +733,8 @@ export function SettingsPageContainer({
   const clearTargetHash = () => {
     void navigate({
       hash: "",
+      // Keep page state in the search, such as the mod a Mods detail link opened.
+      search: true,
       replace: true,
       resetScroll: false,
       hashScrollIntoView: false,

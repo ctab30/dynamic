@@ -818,6 +818,7 @@ function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction)
     case "project-clone":
     case "environment-update":
     case "theme-set":
+    case "ui-change":
     case "mcp-server-update":
     case "mcp-server-remove":
     case "attachment-prepare":

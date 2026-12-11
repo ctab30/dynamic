@@ -13,6 +13,8 @@ import {
   FlaskConicalIcon,
   BotIcon,
   PlugIcon,
+  PuzzleIcon,
+  ShapesIcon,
   createLucideIcon,
   CalendarClockIcon,
   FileDiffIcon,
@@ -122,6 +124,8 @@ const SETTINGS_SECTION_ICONS: Readonly<
   "/settings/labs": FlaskConicalIcon,
   "/settings/about": InfoIcon,
   "/settings/archived": ArchiveIcon,
+  "/settings/mods": PuzzleIcon,
+  "/settings/dynamic": ShapesIcon,
 };
 
 // Detail pages without a nav entry highlight the page that links to them.

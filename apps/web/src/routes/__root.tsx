@@ -22,6 +22,8 @@ import { AddProjectToMachineDialogHost } from "../components/AddProjectToMachine
 import { ThreadHandoffDialogHost } from "../components/chat/ThreadHandoffDialog";
 import { ThreadGroupDialogHost } from "../components/ThreadGroupDialog";
 import { ThreadPopoutHost } from "../components/ThreadPopoutHost";
+import { DynamicHost } from "../dynamic/slots/DynamicHost";
+import { DynamicSlot } from "../dynamic/slots/DynamicSlot";
 import { GuestShareDialogHost } from "../components/chat/GuestShareControls";
 import { ThreadWorkspaceDialogHost } from "../components/chat/ThreadWorkspaceDialog";
 import { ConfirmDialogHost } from "../components/ConfirmDialogHost";
@@ -226,6 +228,8 @@ function RootRouteBranch() {
       <AppSidebarLayout showSidebar={!isWelcome}>
         <Outlet />
         <ThreadPopoutHost />
+        <DynamicSlot name="app.overlay" />
+        <DynamicHost />
       </AppSidebarLayout>
     </CommandPalette>
   );

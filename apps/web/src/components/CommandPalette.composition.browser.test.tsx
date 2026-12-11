@@ -64,6 +64,9 @@ vi.mock("../hooks/useTheme", () => ({
   useTheme: () => ({ theme: "t3-chat", resolvedTheme: "light", appearanceMode: "light" }),
 }));
 vi.mock("../hooks/useCustomThemes", () => ({ useCustomThemes: () => [] }));
+// The atom mock above answers every atom with an empty list, which Dynamic's state is not.
+vi.mock("../dynamic/slots/useDynamicPaletteItems", () => ({ useDynamicPaletteItems: () => [] }));
+vi.mock("../dynamic/ux/ViewPalette", () => ({ useDynamicViewPaletteItems: () => [] }));
 vi.mock("../hooks/useEnvironmentTheme", () => ({ useEnvironmentThemeDefinitions: () => [] }));
 vi.mock("../hooks/useSettings", async (original) => ({
   ...(await original<typeof import("../hooks/useSettings")>()),

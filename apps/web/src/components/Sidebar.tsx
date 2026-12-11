@@ -273,6 +273,8 @@ import {
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
+import { DynamicSlot } from "../dynamic/slots/DynamicSlot";
+import { overridable } from "../dynamic/slots/overridable";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { SidebarThreadHeader, SidebarThreadHeaderActions } from "./sidebar/SidebarThreadHeader";
@@ -970,7 +972,7 @@ function readRouteThreadKey(router: AnyRouter): string | null {
   return ref === null ? null : scopedThreadKey(ref);
 }
 
-export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
+function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const gt = useGT();
   const messages = useMessages();
   const {
@@ -3478,6 +3480,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           />
         }
       />
+      <DynamicSlot name="sidebar.top" />
       <SidebarContent
         ref={sidebarContentRef}
         className="min-h-full"
@@ -4119,3 +4122,5 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     </SidebarFolderDrop>
   );
 }
+
+export default overridable("sidebar.root", Sidebar);

@@ -42,8 +42,12 @@ import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { DynamicWordmark } from "../DynamicWordmark";
+import { DynamicPageNavItems } from "../../dynamic/slots/DynamicPageNavItems";
+import { DynamicSlot } from "../../dynamic/slots/DynamicSlot";
+import { overridable } from "../../dynamic/slots/overridable";
+import { ViewsNavItem } from "../../dynamic/ux/ViewsNavItem";
 
-export const SidebarChromeHeader = memo(function SidebarChromeHeader({
+const SidebarChromeHeaderBase = memo(function SidebarChromeHeader({
   isElectron,
   actions,
 }: {
@@ -195,7 +199,7 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
   );
 }
 
-function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
+function SidebarBrandMarkBase({ onBackdrop }: { onBackdrop: boolean }) {
   return (
     <DynamicWordmark
       className={cn(
@@ -205,6 +209,8 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
     />
   );
 }
+
+const SidebarBrandMark = overridable("sidebar.brand", SidebarBrandMarkBase);
 
 function SidebarUtilityItem({
   icon,
@@ -320,6 +326,9 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               reveal
             />
           ) : null}
+          <ViewsNavItem />
+          <DynamicPageNavItems />
+          <DynamicSlot name="sidebar.nav" />
         </>
       )}
       <SidebarThreadUndoNotice />
@@ -328,7 +337,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   );
 });
 
-export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
+const SidebarChromeFooterBase = memo(function SidebarChromeFooter() {
   return (
     <SidebarFooter>
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
@@ -336,8 +345,12 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
         <SidebarHostPressureWarning />
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
+        <DynamicSlot name="sidebar.footer" />
       </div>
       <SidebarUtilityMenu />
     </SidebarFooter>
   );
 });
+
+export const SidebarChromeHeader = overridable("sidebar.header", SidebarChromeHeaderBase);
+export const SidebarChromeFooter = overridable("sidebar.footer", SidebarChromeFooterBase);
