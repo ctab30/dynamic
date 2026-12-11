@@ -103,6 +103,15 @@ function stripFetches(parent: RuleParent): void {
   }
 }
 
+/**
+ * Fills `sheet` with `css` minus anything that can fetch. Mod CSS goes through it too, unless the
+ * mod may use the network.
+ */
+export function sanitizeThemeCss(sheet: CSSStyleSheet, css: string): void {
+  sheet.replaceSync(withoutFetchingShorthands(css));
+  stripFetches(sheet);
+}
+
 const themeCssListeners = new Set<() => void>();
 
 /**
@@ -128,8 +137,7 @@ export function applyThemeCss(css: string | undefined): void {
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, themeSheet];
   }
   try {
-    themeSheet.replaceSync(withoutFetchingShorthands(next));
-    stripFetches(themeSheet);
+    sanitizeThemeCss(themeSheet, next);
   } catch (error) {
     // A half-cleaned sheet can still fetch; leave none applied so the next call retries.
     themeSheet.replaceSync("");
