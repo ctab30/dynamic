@@ -193,9 +193,7 @@ function ThemeColorPickerPanel({
         />
         <div className="grid grid-cols-[1fr_1.2fr] gap-2">
           <label className="grid min-w-0 gap-1">
-            <span className="px-1 text-3xs font-semibold uppercase tracking-widest text-muted-foreground">
-              HEX
-            </span>
+            <span className="px-1 text-3xs font-semibold text-muted-foreground">HEX</span>
             <span className="flex min-w-0 items-center gap-2 rounded-lg border border-input bg-background px-2 focus-within:border-ring">
               <span
                 className="size-3.5 shrink-0 rounded-full"
@@ -219,9 +217,7 @@ function ThemeColorPickerPanel({
             </span>
           </label>
           <label className="grid min-w-0 gap-1">
-            <span className="px-1 text-3xs font-semibold uppercase tracking-widest text-muted-foreground">
-              RGB
-            </span>
+            <span className="px-1 text-3xs font-semibold text-muted-foreground">RGB</span>
             <span className="flex min-w-0 items-center rounded-lg border border-input bg-background px-2 focus-within:border-ring">
               <input
                 aria-label={gt`${{ label }} picker RGB value`}
@@ -296,7 +292,7 @@ function ThemeColorPicker({
             render={
               <button
                 aria-label={gt`Choose ${{ label }} color`}
-                className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-foreground/30 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-foreground/30 transition-transform focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring"
                 onFocus={onInteract}
                 onPointerDown={onInteract}
                 type="button"

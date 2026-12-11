@@ -479,7 +479,7 @@ export function AttachmentFilePreview(props: {
     />
   ) : (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
-      <p className="text-sm font-medium">
+      <p className="text-sm font-normal">
         <T>No preview for this file</T>
       </p>
       <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
@@ -506,7 +506,7 @@ export function AttachmentFilePreview(props: {
         {props.origin ?? gt`Attachment`}
       </span>
       <ChevronRightIcon className="mx-1 size-3.5 shrink-0 text-muted-foreground/60" />
-      <span aria-current="page" className="min-w-0 truncate px-0.5 font-medium text-foreground">
+      <span aria-current="page" className="min-w-0 truncate px-0.5 font-normal text-foreground">
         {props.name}
       </span>
       {props.sizeBytes > 0 ? (

@@ -1,5 +1,5 @@
 import { T, useGT, Var } from "gt-react";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronsUpDownIcon } from "lucide-react";
 
 import { updateClientSettings, useClientSettings } from "../../hooks/useSettings";
 import { ThreadDetailsItemsMenuItems } from "../chat/ThreadDetailsItemsMenu";
@@ -40,9 +40,9 @@ export function ThreadDetailsItemsRow() {
           <MenuTrigger
             render={
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
-                className="w-full justify-between sm:w-40"
+                className="w-full justify-between sm:w-auto sm:justify-end"
                 aria-label={gt`Thread details: ${{ enabled }} of ${{ total: THREAD_DETAILS_ITEMS.length }} on`}
               />
             }
@@ -50,7 +50,7 @@ export function ThreadDetailsItemsRow() {
             <T>
               <Var>{enabled}</Var> of <Var>{THREAD_DETAILS_ITEMS.length}</Var> on
             </T>
-            <ChevronDownIcon aria-hidden />
+            <ChevronsUpDownIcon aria-hidden className="size-3 text-label-2" />
           </MenuTrigger>
           <MenuPopup align="end">
             <ThreadDetailsItemsMenuItems />

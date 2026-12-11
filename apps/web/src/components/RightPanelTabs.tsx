@@ -222,7 +222,7 @@ function shouldOpenDefaultBrowserProfileFromMenuClick(pointerType: string | unde
 }
 
 const SURFACE_DISABLED_REASONS = {
-  browser: msg("Browser previews are only available in the T3 Code desktop app."),
+  browser: msg("Browser previews are only available in the Dynamic desktop app."),
   terminal: msg("Terminal surfaces are only available from a project thread."),
   files: msg("Files are only available when a project is open."),
   diff: msg("Diff is only available for server threads in Git repositories."),
@@ -566,7 +566,7 @@ function RightPanelEmptyState(props: {
       )}
     >
       <div className="w-full max-w-xs py-6">
-        <h3 className="mb-3 text-center font-medium text-foreground text-sm">
+        <h3 className="mb-3 text-center font-semibold text-foreground text-sm">
           <T>Open a surface</T>
         </h3>
         <div className="flex flex-col gap-0.5">
@@ -848,7 +848,7 @@ function SideChatTabIcon(props: { environmentId: EnvironmentId | null; threadId:
         <span
           className={cn(
             "absolute -top-0.5 -right-0.5 size-1.5 rounded-full",
-            state === "running" ? "bg-muted-foreground" : "bg-info",
+            state === "running" ? "bg-label-2" : "bg-system-accent",
           )}
           aria-hidden
         />
@@ -908,11 +908,7 @@ function IssueSurfaceIcon({
   if (detail === null) return <CircleDotIcon className="size-3 shrink-0" />;
   const presentation = issueStatePresentation(detail.state);
   return (
-    <presentation.Icon
-      role="img"
-      aria-label={presentation.label}
-      className={cn("size-3 shrink-0", presentation.toneClassName)}
-    />
+    <presentation.Icon role="img" aria-label={presentation.label} className="size-3 shrink-0" />
   );
 }
 
@@ -971,13 +967,14 @@ function PullRequestSurfaceIcon({
   );
   const status = summary ?? seed ?? null;
   if (status === null) {
-    return <PullRequestGlyph.pullRequest className="size-3 shrink-0 text-muted-foreground" />;
+    return <PullRequestGlyph.pullRequest className="size-3 shrink-0" />;
   }
   const presentation = resolvePullRequestState({
     state: status.state,
     isDraft: status.isDraft ?? seed?.isDraft ?? false,
   });
-  return <presentation.Icon className={cn("size-3 shrink-0", presentation.toneClassName)} />;
+  // Neutral: the glyph shape carries the state (doctrine §5, no colored status).
+  return <presentation.Icon className="size-3 shrink-0" />;
 }
 
 function tabSortingStrategy(selectionStart: number, selectionLength: number): SortingStrategy {
@@ -1168,7 +1165,7 @@ function RightPanelTab(
           render={
             <button
               type="button"
-              className="cursor-pointer flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-muted"
+              className="cursor-pointer flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-fill-2"
               aria-label={audio === "muted" ? gt`Unmute ${{ title }}` : gt`Mute ${{ title }}`}
               onClick={(event) => {
                 event.stopPropagation();
@@ -1271,13 +1268,11 @@ function RightPanelTab(
       ref={setNodeRef}
       style={{ transform: translation, transition }}
       className={cn(
-        "cursor-pointer group/tab relative isolate flex h-6 max-w-36 shrink-0 items-center gap-0.5 rounded-md pr-2 pl-1.5 text-xs",
+        // A segment of the inspector's segmented control: text, label-1 on fill-1 when active.
+        "cursor-pointer group/tab relative isolate flex h-6 max-w-36 shrink-0 items-center gap-1 rounded-full pr-2.5 pl-2 text-sm",
         props.ownsDesktopTitleBar && "[-webkit-app-region:no-drag]",
-        props.active
-          ? "bg-accent text-foreground"
-          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-        props.selected &&
-          "bg-primary/15 text-foreground ring-1 ring-inset ring-primary/50 hover:bg-primary/20",
+        props.active ? "bg-fill-1 text-foreground" : "text-label-2 hover:text-foreground",
+        props.selected && "bg-fill-1 text-foreground",
         props.selected &&
           !isDragging &&
           "in-data-dragging-selection:relative in-data-dragging-selection:z-10 in-data-dragging-selection:transform-(--selected-tab-drag-transform)! in-data-dragging-selection:transition-none!",
@@ -1740,7 +1735,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     >
       <div
         className={cn(
-          "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center gap-1 pl-2",
+          "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center gap-1 pl-3",
           props.mode === "inline" && !props.layoutControls ? "pr-28" : "pr-3",
           ownsDesktopTitleBar && "drag-region",
           ownsDesktopTitleBar && "wco:pr-(--workspace-native-controls-inset)",
@@ -1766,61 +1761,64 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             }}
           >
             <div className="flex h-full w-max min-w-full items-center gap-1 in-data-dragging-selection:overflow-x-clip">
-              <SortableTabList
-                key={props.selectionScope}
-                surfaces={props.surfaces}
-                selectedIds={selectedIds}
-                onClearSelection={clearSelection}
-                onMove={props.onMoveSurfaces}
-              >
-                {props.surfaces.map((surface) => {
-                  const previewTabId = previewTabIdOf(surface, props.previewSessions);
-                  const favicon = previewFaviconOf(
-                    surface,
-                    props.previewSessions,
-                    props.desktopByTabId,
-                  );
-                  return (
-                    <RightPanelTab
-                      key={surface.id}
-                      surface={surface}
-                      dragDisabled={!props.onMoveSurfaces || renamingDevice === surface.id}
-                      active={surface.id === props.activeSurfaceId}
-                      selected={selectedIds.includes(surface.id)}
-                      tabListRef={tabListRef}
-                      pending={props.pendingSurfaceIds.has(surface.id)}
-                      title={surfaceTitle(
-                        surface,
-                        props.previewSessions,
-                        props.terminalLabelsById,
-                        messages,
-                      )}
-                      audio={tabAudioState(
-                        previewTabId ? (props.desktopByTabId[previewTabId] ?? null) : null,
-                      )}
-                      audioRuntimeTabId={
-                        previewTabId ? (props.previewRuntimeTabId?.(previewTabId) ?? null) : null
-                      }
-                      previewUrl={favicon.url}
-                      previewCapturedUrl={favicon.capturedUrl}
-                      theme={resolvedTheme}
-                      environmentId={props.environmentId}
-                      pullRequestStatusSeed={props.pullRequestStatusSeeds?.[surface.id]}
-                      subagentsStatus={props.subagentsStatus}
-                      renaming={renamingDevice === surface.id}
-                      canRename={props.onRenameDevice !== undefined}
-                      ownsDesktopTitleBar={ownsDesktopTitleBar}
-                      onActivate={onActivateTab}
-                      onKeepFile={onKeepFileTab}
-                      onClose={onCloseTab}
-                      onAuxClick={onTabAuxClick}
-                      onContextMenu={onTabContextMenu}
-                      onStartRename={onStartRenameTab}
-                      onFinishRename={onFinishRenameTab}
-                    />
-                  );
-                })}
-              </SortableTabList>
+              {/* The segmented control: one tonal track, the active tab a raised segment. */}
+              <div className="flex h-7 shrink-0 items-center gap-0.5 rounded-full bg-fill-3 p-0.5 empty:hidden">
+                <SortableTabList
+                  key={props.selectionScope}
+                  surfaces={props.surfaces}
+                  selectedIds={selectedIds}
+                  onClearSelection={clearSelection}
+                  onMove={props.onMoveSurfaces}
+                >
+                  {props.surfaces.map((surface) => {
+                    const previewTabId = previewTabIdOf(surface, props.previewSessions);
+                    const favicon = previewFaviconOf(
+                      surface,
+                      props.previewSessions,
+                      props.desktopByTabId,
+                    );
+                    return (
+                      <RightPanelTab
+                        key={surface.id}
+                        surface={surface}
+                        dragDisabled={!props.onMoveSurfaces || renamingDevice === surface.id}
+                        active={surface.id === props.activeSurfaceId}
+                        selected={selectedIds.includes(surface.id)}
+                        tabListRef={tabListRef}
+                        pending={props.pendingSurfaceIds.has(surface.id)}
+                        title={surfaceTitle(
+                          surface,
+                          props.previewSessions,
+                          props.terminalLabelsById,
+                          messages,
+                        )}
+                        audio={tabAudioState(
+                          previewTabId ? (props.desktopByTabId[previewTabId] ?? null) : null,
+                        )}
+                        audioRuntimeTabId={
+                          previewTabId ? (props.previewRuntimeTabId?.(previewTabId) ?? null) : null
+                        }
+                        previewUrl={favicon.url}
+                        previewCapturedUrl={favicon.capturedUrl}
+                        theme={resolvedTheme}
+                        environmentId={props.environmentId}
+                        pullRequestStatusSeed={props.pullRequestStatusSeeds?.[surface.id]}
+                        subagentsStatus={props.subagentsStatus}
+                        renaming={renamingDevice === surface.id}
+                        canRename={props.onRenameDevice !== undefined}
+                        ownsDesktopTitleBar={ownsDesktopTitleBar}
+                        onActivate={onActivateTab}
+                        onKeepFile={onKeepFileTab}
+                        onClose={onCloseTab}
+                        onAuxClick={onTabAuxClick}
+                        onContextMenu={onTabContextMenu}
+                        onStartRename={onStartRenameTab}
+                        onFinishRename={onFinishRenameTab}
+                      />
+                    );
+                  })}
+                </SortableTabList>
+              </div>
               {props.open !== false && canAddSurface ? (
                 <Menu open={addSurfaceMenuOpen} onOpenChange={setAddSurfaceMenuOpen}>
                   <SharedTooltipTrigger
@@ -1830,6 +1828,8 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                         render={
                           <Button
                             aria-label={gt`Add panel surface`}
+                            // panels-popups.css reveals it with the tab bar's hover or focus.
+                            data-panel-add-surface=""
                             className="shrink-0"
                             size="icon-xs"
                             variant="ghost-muted"

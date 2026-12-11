@@ -60,7 +60,7 @@ export function PreviewEmptyState({
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <History className="size-4 shrink-0" />
-              <h2 className="font-medium">
+              <h2 className="font-semibold">
                 <T>Recently used</T>
               </h2>
             </div>
@@ -81,7 +81,7 @@ export function PreviewEmptyState({
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <RadioTower className="size-4 shrink-0" />
-              <h2 className="font-medium">
+              <h2 className="font-semibold">
                 <T>Local servers</T>
               </h2>
             </div>

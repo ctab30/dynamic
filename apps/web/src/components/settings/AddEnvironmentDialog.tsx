@@ -413,7 +413,7 @@ export function AddEnvironmentDialog({
           </span>
         ) : null}
         <span className="min-w-0">
-          <span className="block text-sm font-medium text-foreground">{input.title}</span>
+          <span className="block text-sm font-normal text-foreground">{input.title}</span>
           <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
             {input.description}
           </span>
@@ -426,7 +426,7 @@ export function AddEnvironmentDialog({
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem]">
         <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-foreground">
+          <span className="mb-1.5 block text-xs font-normal text-foreground">
             <T>Host</T>
           </span>
           <Input
@@ -438,7 +438,7 @@ export function AddEnvironmentDialog({
           />
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-foreground">
+          <span className="mb-1.5 block text-xs font-normal text-foreground">
             <T>Pairing code</T>
           </span>
           <Input
@@ -529,7 +529,7 @@ export function AddEnvironmentDialog({
         <div className="block">
           <label
             htmlFor="saved-backend-ssh-host"
-            className="mb-1.5 block text-xs font-medium text-foreground"
+            className="mb-1.5 block text-xs font-normal text-foreground"
           >
             <T>SSH host or alias</T>
           </label>
@@ -581,7 +581,7 @@ export function AddEnvironmentDialog({
                           value={target}
                           className="h-8 min-h-8 whitespace-nowrap"
                         >
-                          <span className="min-w-0 truncate text-sm font-medium">
+                          <span className="min-w-0 truncate text-sm font-normal">
                             {target.alias}
                           </span>
                           {address !== target.alias ? (
@@ -611,7 +611,7 @@ export function AddEnvironmentDialog({
         </div>
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_7rem]">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-foreground">
+            <span className="mb-1.5 block text-xs font-normal text-foreground">
               <T>Username</T>
             </span>
             <Input
@@ -624,7 +624,7 @@ export function AddEnvironmentDialog({
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-foreground">
+            <span className="mb-1.5 block text-xs font-normal text-foreground">
               <T>Port</T>
             </span>
             <Input

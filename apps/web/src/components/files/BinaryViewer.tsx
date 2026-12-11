@@ -520,7 +520,7 @@ export default function BinaryViewer(props: {
                   <th
                     key={name}
                     scope="col"
-                    className="border-r border-b border-border/60 px-3 py-2 text-left font-medium whitespace-nowrap"
+                    className="border-r border-b border-border/60 px-3 py-2 text-left font-normal whitespace-nowrap"
                   >
                     {name}
                   </th>

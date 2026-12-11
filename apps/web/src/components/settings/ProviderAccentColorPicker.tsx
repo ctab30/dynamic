@@ -227,7 +227,7 @@ export function ProviderAccentColorPicker(props: {
 
   return (
     <div className="grid gap-2">
-      <span className="text-xs font-medium text-foreground">
+      <span className="text-xs font-normal text-foreground">
         <T>Accent color</T>
       </span>
       {picker}

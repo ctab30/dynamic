@@ -187,7 +187,7 @@ const ROUTE_STYLES: Record<
   "in-use": {
     wire: "text-success",
     width: 1.75,
-    pill: "border-success/70 font-medium text-foreground",
+    pill: "border-success/70 font-normal text-foreground",
   },
   standby: { wire: "text-muted-foreground/60", width: 1, pill: "border-border" },
   trying: { wire: "text-warning", width: 1, dash: "1 4", pill: "border-warning/60" },
@@ -1603,7 +1603,7 @@ const FleetScene = memo(function FleetScene({
           key={column.id}
           aria-hidden
           style={{ left: column.x }}
-          className="absolute top-0 text-2xs font-medium whitespace-nowrap text-muted-foreground"
+          className="absolute top-0 text-2xs font-normal whitespace-nowrap text-muted-foreground"
         >
           {titles[column.id]}
         </p>
@@ -2057,7 +2057,7 @@ const FleetScene = memo(function FleetScene({
                 <span
                   className={cn(
                     "block truncate",
-                    compact ? "text-2xs leading-none" : "text-xs leading-4 font-medium",
+                    compact ? "text-2xs leading-none" : "text-xs leading-4 font-normal",
                   )}
                 >
                   {node.label}
@@ -2237,7 +2237,7 @@ const FleetScene = memo(function FleetScene({
                   }
                 }}
                 className={cn(
-                  "absolute flex size-4.5 cursor-crosshair touch-none items-center justify-center rounded-full bg-primary text-primary-foreground outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 forced-colors:border",
+                  "absolute flex size-4.5 cursor-crosshair touch-none items-center justify-center rounded-full bg-primary text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 forced-colors:border",
                   fade(nodeDimmed(node.id)),
                 )}
                 {...handleProps(node.id)}

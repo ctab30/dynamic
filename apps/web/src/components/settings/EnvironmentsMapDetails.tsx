@@ -179,7 +179,7 @@ export function FleetDetails(props: FleetDetailsProps) {
       {connectProblem ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border/60 px-3 py-2 sm:px-4">
           <p className="min-w-0 flex-1 text-muted-foreground">
-            <span className="font-medium text-destructive">
+            <span className="font-normal text-destructive">
               <T>Could not load T3 Connect environments</T>
             </span>{" "}
             {connectProblem.message}
@@ -243,7 +243,7 @@ export function FleetDetails(props: FleetDetailsProps) {
 function Heading({ children, detail }: { children: ReactNode; detail?: ReactNode }) {
   return (
     <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-      <h3 className="text-sm font-medium text-foreground">{children}</h3>
+      <h3 className="text-sm font-semibold text-foreground">{children}</h3>
       {detail ? <span className="text-muted-foreground">{detail}</span> : null}
     </div>
   );
@@ -328,7 +328,7 @@ function LinkButton({
         onClick={() => onSelect({ kind: "edge", id: edge.id })}
       >
         <AccessMeter access={edge.link.access} className="text-foreground/80" />
-        <span className="truncate font-medium text-foreground">{label}</span>
+        <span className="truncate font-normal text-foreground">{label}</span>
         <span className="truncate text-foreground/80">
           {m(accessConfig[edge.link.access].label)}
         </span>
@@ -568,7 +568,7 @@ function MemberButton({
       className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md px-1.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:grid-cols-[minmax(0,12rem)_minmax(0,10rem)_minmax(0,1fr)_auto]"
       onClick={() => onSelect({ kind: "node", id: member.id })}
     >
-      <span className="truncate font-medium text-foreground">{member.label}</span>
+      <span className="truncate font-normal text-foreground">{member.label}</span>
       <span className="truncate text-foreground/80">{member.detail}</span>
       <span className="hidden truncate font-mono text-2xs text-muted-foreground lg:block">
         {member.address}
@@ -664,7 +664,7 @@ function LinkList({
   return (
     <section>
       <div className="mb-1 flex min-h-6 items-center gap-3">
-        {title === null ? null : <h4 className="font-medium text-foreground">{title}</h4>}
+        {title === null ? null : <h4 className="font-semibold text-foreground">{title}</h4>}
         {action}
       </div>
       {edges.length > 0 ? (
@@ -856,7 +856,7 @@ function LinkDetails({
     formatAccessTimestamp(DateTime.formatIso(value), timestampFormat);
   const term = "text-muted-foreground";
   const endpoint =
-    "cursor-pointer rounded-sm font-medium text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
+    "cursor-pointer rounded-sm font-normal text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -902,7 +902,7 @@ function LinkDetails({
       <dl className="grid max-w-2xl grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
         <dt className={term}>{gt({ context: "access level" })`Access`}</dt>
         <dd>
-          <span className="flex items-center gap-2 font-medium text-foreground">
+          <span className="flex items-center gap-2 font-normal text-foreground">
             <AccessMeter access={link.access} className="text-foreground/80" />
             {m(access.label)}
           </span>

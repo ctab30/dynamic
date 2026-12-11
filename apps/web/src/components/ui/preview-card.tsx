@@ -31,7 +31,7 @@ function PreviewCardPopup({
       >
         <PreviewCardPrimitive.Popup
           className={cn(
-            "origin-(--transform-origin) rounded-lg border bg-popover text-popover-foreground shadow-lg outline-none transition-[scale,opacity] data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0",
+            "dropdown-glass origin-(--transform-origin) rounded-xl text-popover-foreground shadow-float outline-none transition-[scale,opacity] duration-(--dur-quick) ease-(--ease-spring) data-ending-style:duration-100 data-ending-style:ease-(--ease-fade) data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0",
             className,
           )}
           data-slot="preview-card-popup"

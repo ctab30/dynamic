@@ -243,7 +243,7 @@ export function LinkSeveralEnvironmentsDialog({
             ) : (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-foreground">
+                  <span className="text-xs font-normal text-foreground">
                     <T>Machines</T>
                   </span>
                   <Button
@@ -327,7 +327,7 @@ export function LinkSeveralEnvironmentsDialog({
                             className="size-4 shrink-0 text-muted-foreground"
                           />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate font-medium">{machine.label}</span>
+                            <span className="block truncate font-normal">{machine.label}</span>
                             {outcome?.kind === "failed" && outcome.detail !== null ? (
                               <span className="block text-xs text-destructive">
                                 {outcome.detail}
@@ -399,7 +399,7 @@ export function LinkSeveralEnvironmentsDialog({
                   onCheckedChange={setAlsoLinkBack}
                 />
                 <span className="min-w-0 space-y-0.5">
-                  <span className="block font-medium text-foreground">
+                  <span className="block font-normal text-foreground">
                     {gt`Also link each machine back to ${{ source: sourceLabel }}`}
                   </span>
                   <span className="block text-xs text-muted-foreground">

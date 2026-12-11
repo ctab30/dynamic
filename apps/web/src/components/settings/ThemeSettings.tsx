@@ -157,12 +157,12 @@ function ThemeLibraryCard({
       render={
         <div
           className={cn(
-            "cursor-pointer overflow-hidden rounded-xl border border-border/70 bg-card/60 transition-colors hover:bg-accent/10",
-            isActive && "bg-accent/30",
+            // A canvas tile on the settings ground; the picked one carries the accent ring.
+            "cursor-pointer overflow-hidden rounded-xl bg-background",
+            isActive && "ring-2 ring-inset ring-system-accent",
           )}
           data-theme-library-card={theme.id}
           onClick={onUse}
-          style={isActive ? { boxShadow: "inset 0 0 0 1px var(--ring)" } : undefined}
         >
           <div className="relative">
             {variantNavigation ? (
@@ -233,7 +233,7 @@ function ThemeLibraryCard({
                             />
                           ) : null}
                           {isActive ? (
-                            <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full border border-border/70 bg-background text-foreground shadow-sm">
+                            <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-background text-foreground shadow-float">
                               {mode === "light" ? (
                                 <SunIcon className="size-2.5" />
                               ) : (
@@ -244,12 +244,12 @@ function ThemeLibraryCard({
                         </button>
                       </ThemeVariantTooltip>
                       <span
-                        className="pointer-events-none absolute bottom-0 left-1/2 inline-flex max-w-24 -translate-x-1/2 items-center gap-1 text-2xs font-medium text-foreground"
+                        className="pointer-events-none absolute bottom-0 left-1/2 inline-flex max-w-24 -translate-x-1/2 items-center gap-1 text-caption text-foreground"
                         style={{ marginLeft: rootOffsetX }}
                       >
                         <span className="truncate">{selected.option.label}</span>
                         {options.length > 1 ? (
-                          <span className="shrink-0 rounded-full bg-muted px-1 text-3xs text-muted-foreground">
+                          <span className="shrink-0 text-caption text-label-2 tabular-nums">
                             +{options.length - 1}
                           </span>
                         ) : null}
@@ -339,7 +339,7 @@ function ThemeLibraryCard({
                         : gt`Use ${{ label: theme.label }} theme`
                   }
                   aria-pressed={isActive}
-                  className="min-w-0 cursor-pointer truncate rounded-sm text-left text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                  className="min-w-0 cursor-pointer truncate rounded-sm text-left text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                   type="button"
                   onClick={(event) => {
                     event.stopPropagation();
@@ -729,10 +729,8 @@ export function ThemeLibrary({
             aria-pressed={isActive}
             className={cn(
               // The accent ring marks the picked tile; focus is a neutral ring set inside it with a gap.
-              "flex cursor-pointer flex-col items-stretch gap-1.5 rounded-xl border p-2 outline-none transition-colors focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-7 focus-visible:outline-foreground/60",
-              isActive
-                ? "border-transparent bg-accent/30 ring-2 ring-inset ring-ring forced-colors:bg-[Highlight]"
-                : "border-border/70 bg-card/60 hover:bg-accent/10",
+              "flex cursor-pointer flex-col items-stretch gap-1.5 rounded-xl bg-background p-2 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-7 focus-visible:outline-ring",
+              isActive && "ring-2 ring-inset ring-system-accent forced-colors:bg-[Highlight]",
             )}
             key={mode}
             onClick={() => setMode(mode)}
@@ -741,8 +739,8 @@ export function ThemeLibrary({
             {renderWireframe(mode)}
             <span
               className={cn(
-                "flex items-center justify-center text-xs font-medium",
-                isActive ? "text-foreground" : "text-muted-foreground",
+                "flex items-center justify-center text-small",
+                isActive ? "text-foreground" : "text-label-2",
               )}
             >
               {mode === "system" ? gt`System` : mode === "light" ? gt`Light` : gt`Dark`}
@@ -876,16 +874,16 @@ export function ThemeLibrary({
 
   return (
     <div className="space-y-3">
-      <h3 className="flex min-h-7 items-center px-3 text-base font-semibold text-foreground sm:px-4">
+      <h3 className="flex min-h-7 items-center px-3 text-title3 font-semibold text-foreground sm:px-4">
         {setting("color-scheme").title}
       </h3>
       {renderModeTiles()}
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-3 px-3 pt-5 sm:px-4">
-        <h3 className="text-base font-semibold text-foreground">{setting("theme").title}</h3>
+        <h3 className="text-title3 font-semibold text-foreground">{setting("theme").title}</h3>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button
             size="xs"
-            variant="outline"
+            variant="ghost"
             onClick={() =>
               openThemeEditor({
                 editingThemeId: null,
@@ -898,7 +896,7 @@ export function ThemeLibrary({
             <PaintbrushIcon />
             <T>Create theme</T>
           </Button>
-          <Button size="xs" variant="outline" onClick={() => onImportOpenChange(true)}>
+          <Button size="xs" variant="ghost" onClick={() => onImportOpenChange(true)}>
             <PlusIcon />
             <T>Add theme</T>
           </Button>
@@ -982,7 +980,7 @@ export function ThemeLibrary({
                 const checkboxId = `remove-theme-${customTheme.id}`;
                 return (
                   <label
-                    className="group relative flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-border/70 bg-muted/25 p-3 has-checked:border-ring has-checked:bg-accent/20 hover:bg-muted/40"
+                    className="group relative flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg bg-fill-3 p-3 has-checked:ring-2 has-checked:ring-inset has-checked:ring-system-accent"
                     htmlFor={checkboxId}
                     key={customTheme.id}
                   >
@@ -1016,7 +1014,7 @@ export function ThemeLibrary({
                         </span>
                       ))}
                     </span>
-                    <p className="max-w-full truncate text-center text-base font-medium text-foreground sm:text-sm">
+                    <p className="max-w-full truncate text-center text-base text-foreground sm:text-sm">
                       {customTheme.label}
                     </p>
                   </label>

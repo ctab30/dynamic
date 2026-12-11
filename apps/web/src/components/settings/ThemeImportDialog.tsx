@@ -466,7 +466,7 @@ function ThemeImportBody({
 
       <div className="flex items-center gap-3" aria-hidden>
         <div className="h-px flex-1 bg-border" />
-        <span className="text-muted-foreground text-2xs uppercase tracking-wider">
+        <span className="text-muted-foreground text-2xs">
           <T>or import a file</T>
         </span>
         <div className="h-px flex-1 bg-border" />
@@ -508,7 +508,7 @@ function ThemeImportBody({
         const editorSection = () => (
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-3">
-              <label className="text-sm font-medium" htmlFor="theme-json-editor">
+              <label className="text-sm font-normal" htmlFor="theme-json-editor">
                 <T>Theme JSON</T>
               </label>
             </div>
@@ -518,8 +518,8 @@ function ThemeImportBody({
         if (conflicts) {
           return (
             <div className="space-y-3">
-              <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
-                <p className="text-sm font-medium">
+              <div className="rounded-xl bg-fill-3 p-3">
+                <p className="text-sm font-normal">
                   <T>Already installed</T>
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -553,11 +553,11 @@ function ThemeImportBody({
               {...dropHandlers}
             >
               <div className="min-w-0">
-                <p className="text-sm font-medium">
+                <p className="text-sm font-normal">
                   <T>Theme file</T>
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {fileName ?? gt`Drop T3 Code or VS Code .json files`}
+                  {fileName ?? gt`Drop Dynamic or VS Code .json files`}
                 </p>
               </div>
               {chooseButton()}

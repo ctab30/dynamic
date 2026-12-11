@@ -26,9 +26,9 @@ export function HostedEmptyState() {
   return (
     <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden bg-background">
-        <WorkspacePageHeader electron={isElectron} className="border-b border-border">
+        <WorkspacePageHeader electron={isElectron}>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-foreground md:text-muted-foreground/60">
+            <span className="text-sm font-semibold text-foreground md:text-label-2">
               {APP_DISPLAY_NAME}
             </span>
           </div>
@@ -45,7 +45,7 @@ export function HostedEmptyState() {
               ) : cloudEnabled ? (
                 <T>Your agents run on your computer.</T>
               ) : (
-                <T>Your agents run on your computer. Start T3 Code there first.</T>
+                <T>Your agents run on your computer. Start Dynamic there first.</T>
               )}
             </EmptyDescription>
           </EmptyHeader>
@@ -81,7 +81,7 @@ function T3ConnectSteps() {
             <T>Retry sign-in</T>
           </Button>
         ) : isSignedIn ? (
-          <p className="flex items-center gap-1.5 text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-label-2">
             <CheckIcon className="size-4" />
             <T>Signed in</T>
           </p>
@@ -110,7 +110,7 @@ function T3ConnectSteps() {
                   }),
               }}
               empty={
-                <p className="text-xs text-muted-foreground">
+                <p className="text-caption text-label-2">
                   <T>Waiting for your computer…</T>
                 </p>
               }
@@ -146,7 +146,7 @@ function SetupStep({
 }) {
   return (
     <li className="flex gap-3">
-      <span className="w-2 shrink-0 pt-1 text-muted-foreground">{number}</span>
+      <span className="w-2 shrink-0 pt-1 text-label-2 tabular-nums">{number}</span>
       <div className="min-w-0 flex-1">{children}</div>
     </li>
   );

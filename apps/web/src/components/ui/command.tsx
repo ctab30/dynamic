@@ -34,7 +34,11 @@ function CommandDialogTrigger(props: CommandDialogPrimitive.Trigger.Props) {
 function CommandDialogBackdrop({ className, ...props }: CommandDialogPrimitive.Backdrop.Props) {
   return (
     <CommandDialogPrimitive.Backdrop
-      className={cn(DIALOG_BACKDROP_CLASS, "data-ending-style:pointer-events-none", className)}
+      className={cn(
+        DIALOG_BACKDROP_CLASS,
+        "data-starting-style:opacity-100 data-ending-style:pointer-events-none data-ending-style:duration-100",
+        className,
+      )}
       data-slot="command-dialog-backdrop"
       {...props}
     />
@@ -127,7 +131,9 @@ function CommandDialogPopup({
           ref={popupRef}
           className={cn(
             DIALOG_POPUP_CLASS,
-            "pointer-events-auto max-h-105 max-w-xl text-foreground data-ending-style:pointer-events-none",
+            // The palette is the one Spotlight-like surface: thick glass, r-xl, no border. It opens
+            // at once (R10) and closes as a 100ms fade.
+            "pointer-events-auto max-h-105 max-w-xl text-foreground data-starting-style:scale-100 data-starting-style:opacity-100 data-ending-style:scale-100 data-ending-style:pointer-events-none data-ending-style:duration-100 data-ending-style:ease-(--ease-fade)",
             className,
           )}
           data-slot="command-dialog-popup"
@@ -162,16 +168,16 @@ function CommandInput({
   ...props
 }: React.ComponentProps<typeof AutocompleteInput>) {
   return (
-    <div className="px-[var(--command-shell-inset)] py-1.5 [&_[data-slot=autocomplete-start-addon]]:ps-[calc(var(--command-shell-inset)+0.0625rem)]">
+    <div className="mx-[var(--command-shell-inset)] border-b border-sep py-1.5 [&_[data-slot=autocomplete-start-addon]]:ps-[calc(var(--command-shell-inset)+0.0625rem)]">
       <AutocompleteInput
         autoFocus
         className={cn(
-          "border-transparent! bg-transparent! shadow-none before:hidden has-focus-visible:ring-0 placeholder:text-placeholder *:data-[slot=autocomplete-input]:ps-9! sm:*:data-[slot=autocomplete-input]:ps-[calc(var(--command-shell-inset)+1.5rem)]!",
+          "border-transparent! bg-transparent! shadow-none before:hidden has-focus-visible:ring-0 placeholder:text-label-2 *:data-[slot=autocomplete-input]:ps-9! *:data-[slot=autocomplete-input]:text-title2 sm:*:data-[slot=autocomplete-input]:ps-[calc(var(--command-shell-inset)+1.5rem)]!",
           className,
         )}
         placeholder={placeholder}
         size="lg"
-        startAddon={<SearchIcon className="translate-x-0.5 text-icon-muted" />}
+        startAddon={<SearchIcon className="translate-x-0.5 text-label-2" />}
         {...props}
       />
     </div>
@@ -248,12 +254,12 @@ function CommandItem({
   return (
     <AutocompleteItem
       className={cn(
-        "rounded-lg py-1.5 data-selected:bg-(--contrast-command-selected) data-highlighted:bg-(--contrast-command-highlight) data-highlighted:text-foreground [&[data-highlighted][data-selected]]:bg-(--contrast-command-highlight) [&[data-highlighted][data-selected]]:text-foreground",
+        "rounded-lg py-1.5 data-selected:bg-fill-3 data-highlighted:bg-primary data-highlighted:text-primary-foreground data-highlighted:[&_*]:text-primary-foreground [&[data-highlighted][data-selected]]:bg-primary [&[data-highlighted][data-selected]]:text-primary-foreground",
         active &&
           "forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText]! forced-colors:forced-color-adjust-none forced-colors:[&_*]:text-[HighlightText]! forced-colors:[&_[data-slot=kbd]]:bg-transparent!",
         active !== undefined &&
           "cursor-pointer hover:bg-transparent hover:text-inherit data-highlighted:bg-transparent data-highlighted:text-inherit data-selected:bg-transparent data-selected:text-inherit [&[data-highlighted][data-selected]]:bg-transparent [&[data-highlighted][data-selected]]:text-inherit",
-        active && "bg-accent! text-accent-foreground!",
+        active && "bg-primary! text-primary-foreground! [&_*]:text-primary-foreground!",
         className,
       )}
       data-active={active || undefined}
@@ -267,7 +273,15 @@ function CommandShortcut({ className, children, ...props }: React.ComponentProps
   // "Ctrl+Shift+N" and "⌘⇧N" become one key each; a trailing "+" is the plus key itself.
   const keys = typeof children === "string" ? children.split(/\+(?!$)|(?<=[⌃⌥⇧⌘])/) : null;
   return (
-    <KbdGroup className={cn("ms-auto", className)} data-slot="command-shortcut" {...props}>
+    <KbdGroup
+      // Shortcuts read as caption text beside the action, without key boxes.
+      className={cn(
+        "ms-auto gap-0 font-sans text-caption text-label-2 *:data-[slot=kbd]:h-auto *:data-[slot=kbd]:min-w-0 *:data-[slot=kbd]:bg-transparent *:data-[slot=kbd]:px-0 *:data-[slot=kbd]:text-inherit *:data-[slot=kbd]:ring-0",
+        className,
+      )}
+      data-slot="command-shortcut"
+      {...props}
+    >
       {keys
         ? keys.map((key, index) => <Kbd key={index === keys.length - 1 ? "key" : key}>{key}</Kbd>)
         : children}
@@ -279,7 +293,7 @@ function CommandFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "relative flex items-center justify-between gap-2 rounded-b-[calc(var(--radius-2xl)-1px)] border-t border-foreground/[0.07] bg-foreground/[0.025] px-[var(--command-content-inset)] py-2.5 font-medium text-sm text-muted-foreground [&_[data-slot=kbd-group]]:font-sans [&_[data-slot=kbd]]:bg-foreground/[0.08] [&_[data-slot=kbd]]:text-foreground [&_[data-slot=kbd]]:ring-0",
+        "relative flex items-center justify-between gap-2 rounded-b-[calc(var(--radius-2xl)-1px)] px-[var(--command-content-inset)] pt-1 pb-2.5 font-normal text-caption text-label-2 [&_[data-slot=kbd-group]]:font-sans [&_[data-slot=kbd]]:bg-transparent [&_[data-slot=kbd]]:px-0 [&_[data-slot=kbd]]:text-label-2 [&_[data-slot=kbd]]:ring-0",
         className,
       )}
       data-slot="command-footer"
@@ -297,7 +311,7 @@ function CommandFooterAction({
       {...props}
       variant="ghost-muted"
       size="xs"
-      className={cn("h-auto px-2 text-xs hover:bg-transparent", className)}
+      className={cn("h-auto px-2 text-caption hover:bg-transparent", className)}
     />
   );
 }

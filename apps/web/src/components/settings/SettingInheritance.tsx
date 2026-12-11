@@ -393,7 +393,7 @@ export function SettingInheritance({
                     <span
                       className={cn(
                         "min-w-0 truncate",
-                        layer.effective ? "font-medium text-foreground" : "text-muted-foreground",
+                        layer.effective ? "font-normal text-foreground" : "text-muted-foreground",
                       )}
                     >
                       {layer.key === "environment" ? gt`Environment` : layer.label}
@@ -422,7 +422,7 @@ export function SettingInheritance({
             return (
               <section key={id} className="px-3 py-2.5">
                 {!hasMultipleEnvironments ? (
-                  <h4 className="flex items-center gap-1.5 pb-1.5 text-xs font-medium text-muted-foreground">
+                  <h4 className="flex items-center gap-1.5 pb-1.5 text-xs font-semibold text-muted-foreground">
                     <EnvironmentMachineIcon
                       aria-hidden
                       kind={machine}

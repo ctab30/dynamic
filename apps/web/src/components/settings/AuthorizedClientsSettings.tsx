@@ -117,7 +117,7 @@ function AccessScopeSummary({
         tooltipStyle
         className="w-max max-w-80 whitespace-normal"
       >
-        <p className="mb-1 font-medium">
+        <p className="mb-1 font-normal">
           <T>Granted scopes</T>
         </p>
         <div className="flex flex-col gap-0.5">
@@ -293,7 +293,7 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
               tooltipText={gt`Link created at ${{ time: formatAccessTimestamp(pairingLink.createdAt, timestampFormat) }}`}
               dotClassName="bg-warning"
             />
-            <h3 className="text-sm font-medium text-foreground">{primaryLabel}</h3>
+            <h3 className="text-sm font-semibold text-foreground">{primaryLabel}</h3>
           </div>
           <p className="text-xs text-muted-foreground">
             <SharedTooltipTrigger render={<span />} label={expiresAbsolute}>
@@ -373,7 +373,7 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
                   onClick={(event) => event.currentTarget.select()}
                 />
                 {isRevealValueUrl && isRevealValueQrShareable ? (
-                  <div className="flex justify-center rounded-xl border border-border/60 bg-muted/30 p-4">
+                  <div className="flex justify-center rounded-xl bg-fill-3 p-4">
                     <QRCodeSvg
                       value={revealValue}
                       size={132}
@@ -440,7 +440,7 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
                     >
                       <span
                         className={cn(
-                          "text-xs font-medium",
+                          "text-xs font-normal",
                           isSelected ? "text-foreground" : "text-muted-foreground",
                         )}
                       >
@@ -454,7 +454,7 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
                 })}
               </div>
             ) : null}
-            <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-2.5 py-1.5">
+            <div className="flex items-center gap-2 rounded-lg bg-fill-3 px-2.5 py-1.5">
               <SharedTooltipTrigger
                 render={
                   <code className="min-w-0 flex-1 truncate font-mono text-2xs text-muted-foreground">
@@ -562,9 +562,9 @@ const ConnectedClientListRow = memo(function ConnectedClientListRow({
               dotClassName={isLive ? "bg-success" : "bg-muted-foreground/30"}
               pingClassName={isLive ? "bg-success/60 duration-2000" : null}
             />
-            <h3 className="text-sm font-medium text-foreground">{primaryLabel}</h3>
+            <h3 className="text-sm font-semibold text-foreground">{primaryLabel}</h3>
             {clientSession.current ? (
-              <span className="text-3xs text-muted-foreground/80 rounded-md border border-border/50 bg-muted/50 px-1 py-0.5">
+              <span className="text-3xs text-muted-foreground/80 rounded-md bg-fill-3 px-1 py-0.5">
                 <T>This device</T>
               </span>
             ) : null}
@@ -741,7 +741,7 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
           </DialogHeader>
           <DialogPanel>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-foreground">
+              <span className="mb-1.5 block text-xs font-normal text-foreground">
                 <T>Client label (optional)</T>
               </span>
               <Input
@@ -761,7 +761,7 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-xs font-medium text-foreground">
+                  <h3 className="text-xs font-semibold text-foreground">
                     <T>Permissions</T>
                   </h3>
                   <p className="text-xs text-muted-foreground">
@@ -802,7 +802,7 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
                   </Button>
                 </div>
               </div>
-              <div className="divide-y divide-border/60 rounded-lg border border-input bg-muted/25">
+              <div className="divide-y divide-border/60 rounded-lg bg-fill-3">
                 {PAIRING_SCOPE_OPTIONS.filter(({ scope }) => delegatableScopes.includes(scope)).map(
                   ({ scope, title, description }) => (
                     <label
@@ -816,7 +816,7 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
                         onCheckedChange={(checked) => togglePairingScope(scope, checked === true)}
                       />
                       <span className="min-w-0">
-                        <span className="block text-xs font-medium text-foreground">
+                        <span className="block text-xs font-normal text-foreground">
                           {m(title)}
                         </span>
                         <span className="block text-xs leading-snug text-muted-foreground">
@@ -973,7 +973,7 @@ export const AdvertisedEndpointListRow = memo(function AdvertisedEndpointListRow
       ) : null}
       <div className="flex min-h-7 min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <div className="flex min-h-7 min-w-0 flex-1 items-center gap-3">
-          <h3 className="shrink-0 text-sm leading-5 font-medium text-foreground">
+          <h3 className="shrink-0 text-sm leading-5 font-semibold text-foreground">
             {endpoint.label}
           </h3>
           {shouldShowEndpointUrl ? (
@@ -1053,7 +1053,7 @@ export function NetworkAccessDescription({
     <>
       <span className="min-w-0 truncate">{endpoint.httpBaseUrl}</span>
       {hiddenEndpointCount > 0 ? (
-        <span className="shrink-0 text-xs font-medium">
+        <span className="shrink-0 text-xs font-normal">
           {expanded ? gt`Hide` : `+${hiddenEndpointCount}`}
         </span>
       ) : null}

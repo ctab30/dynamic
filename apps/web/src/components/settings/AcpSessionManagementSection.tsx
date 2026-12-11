@@ -440,7 +440,7 @@ function InstanceSessionManagement(
     <div className="grid gap-3">
       <SettingsRow
         title={gt`Native sessions`}
-        description={gt`Resume agent-owned conversations as T3 threads.`}
+        description={gt`Resume agent-owned conversations as Dynamic threads.`}
         status={
           canList && props.projects.length === 0
             ? gt`Add a project before importing sessions.`
@@ -579,7 +579,7 @@ function InstanceSessionManagement(
         <div className="grid gap-3 border-t border-border/60 px-3 py-3 sm:px-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-medium text-foreground">
+              <p className="text-xs font-normal text-foreground">
                 <T>Agent providers</T>
               </p>
               <p className="text-xs text-muted-foreground">
@@ -648,7 +648,7 @@ function InstanceSessionManagement(
                   <div key={provider.providerId} className="grid gap-2 py-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-medium text-foreground">
+                        <p className="truncate text-xs font-normal text-foreground">
                           {provider.providerId}
                         </p>
                         <p className="text-3xs text-muted-foreground">

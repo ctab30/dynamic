@@ -311,7 +311,7 @@ export function ThemeSearchSection({
   return (
     <section className="space-y-3" aria-labelledby="theme-search-heading">
       <div>
-        <h3 className="text-sm font-medium" id="theme-search-heading">
+        <h3 className="text-sm font-semibold" id="theme-search-heading">
           <T>Search community themes</T>
         </h3>
         <p className="mt-0.5 text-muted-foreground text-xs">
@@ -426,7 +426,7 @@ export function ThemeSearchSection({
       {results ? (
         results.length === 0 ? (
           <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed text-center">
-            <p className="text-sm font-medium">
+            <p className="text-sm font-normal">
               <T>No supported open-source themes found</T>
             </p>
             <p className="mt-1 text-muted-foreground text-xs">
@@ -443,13 +443,13 @@ export function ThemeSearchSection({
               const action = isInstalled ? gt`Update` : gt`Install`;
               return (
                 <article
-                  className="group flex min-w-0 flex-col gap-3 rounded-xl border border-border/70 bg-card/60 p-3 transition-colors hover:bg-accent/20"
+                  className="group flex min-w-0 flex-col gap-3 rounded-xl bg-fill-3 p-3 transition-colors hover:bg-accent/20"
                   key={extension.id}
                 >
                   <div className="flex min-w-0 gap-3">
                     <ThemeExtensionIcon key={extension.iconUrl} extension={extension} />
                     <div className="min-w-0 flex-1">
-                      <h4 className="truncate text-sm font-medium">{extension.name}</h4>
+                      <h4 className="truncate text-sm font-semibold">{extension.name}</h4>
                       <p className="truncate text-muted-foreground text-xs">
                         {extension.publisher} ·{" "}
                         {gt`${plural(

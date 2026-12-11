@@ -48,7 +48,7 @@ export function SourceControlAppAccessNotice(props: {
     <div
       role="note"
       className={cn(
-        "flex items-center gap-2.5 bg-muted/40 px-4 py-2 text-xs text-muted-foreground",
+        "flex items-center gap-2.5 bg-fill-3 px-4 py-2 text-small text-label-2",
         props.className,
       )}
     >
