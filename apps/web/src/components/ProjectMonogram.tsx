@@ -1,16 +1,15 @@
 import type { ProjectIconColor } from "@t3tools/contracts";
-import { projectIconColorClassName } from "../projectIconColors";
 import { cn } from "~/lib/utils";
 
 const monogramSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 export function ProjectMonogram({
   text,
-  color,
   className,
 }: {
   readonly text: string;
-  readonly color: ProjectIconColor;
+  /** Kept for callers that still store a color; Native draws every monogram in one gray (R5). */
+  readonly color?: ProjectIconColor | undefined;
   readonly className?: string | undefined;
 }) {
   // Wrap the tile to avoid menu/button SVG margin trimming.
@@ -22,22 +21,15 @@ export function ProjectMonogram({
     >
       <svg
         viewBox="0 0 16 16"
-        className={cn(
-          "size-full overflow-hidden rounded-[25%] font-mono select-none",
-          projectIconColorClassName(color),
-        )}
-        style={{
-          backgroundColor: "color-mix(in srgb, currentColor 14%, transparent)",
-        }}
+        className="size-full overflow-hidden rounded-[25%] bg-fill-3 text-label-2 select-none"
       >
         <text
           x="8"
           y="10.8"
           textAnchor="middle"
           fill="currentColor"
-          className="font-mono"
           fontSize="8.25"
-          fontWeight="700"
+          fontWeight="600"
           textLength={Array.from(monogramSegmenter.segment(text)).length === 1 ? 6 : 12}
           lengthAdjust="spacingAndGlyphs"
           textRendering="geometricPrecision"

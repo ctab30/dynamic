@@ -19,7 +19,7 @@ export type DynamicStatusGlyphKind =
 function Shape({ kind }: { readonly kind: DynamicStatusGlyphKind }) {
   switch (kind) {
     case "pending":
-      return <circle cx="8" cy="8" r="3" className="fill-primary" />;
+      return <circle cx="8" cy="8" r="3" className="fill-system-accent" />;
     case "kept":
       return (
         <path

@@ -726,15 +726,15 @@ function overflowingParts(card: HTMLElement) {
 describe("sidebar thread card layout", () => {
   const states = ["plain", "long", "linked", "working", "pinned"] as const;
   const RUNNING_TERMINALS = ["term-1"];
-  // Heights per thread state, in the order above, including the li's py-0.5.
+  // Heights per thread state, in the order above. The item has no padding of its own.
   it.each([
-    { name: "default", layout: {}, heights: [82, 82, 82, 82, 82] },
+    { name: "default", layout: {}, heights: [50, 50, 50, 50, 50] },
     // Heights are measured back at the 16px default, so the card must scale with its contents.
     {
       name: "default, 20px interface font",
       layout: {},
       fontSize: 20,
-      heights: [82, 82, 82, 82, 82],
+      heights: [50, 50, 50, 50, 50],
     },
     {
       name: "title beside the project icon",
@@ -743,7 +743,7 @@ describe("sidebar thread card layout", () => {
         middle: ["projectName"],
         bottom: ["branch", "spacer", "terminals", "pullRequest", "issues", "agents"],
       },
-      heights: [82, 82, 82, 82, 82],
+      heights: [74, 74, 74, 74, 74],
     },
     {
       name: "everything on one line",
@@ -764,7 +764,7 @@ describe("sidebar thread card layout", () => {
         bottom: [],
         hidden: ["environment"],
       },
-      heights: [40, 40, 40, 40, 40],
+      heights: [32, 32, 32, 32, 32],
     },
     {
       name: "fixed height",
@@ -775,7 +775,7 @@ describe("sidebar thread card layout", () => {
         // An older layout that kept only one line still means a fixed height.
         keep: ["bottom"],
       },
-      heights: [82, 82, 82, 82, 82],
+      heights: [74, 74, 74, 74, 74],
     },
     {
       // A kept line with nothing on it still folds.
@@ -787,7 +787,7 @@ describe("sidebar thread card layout", () => {
         hidden: ["projectName", "terminals", "issues"],
         keep: ["middle", "bottom"],
       },
-      heights: [58, 58, 58, 58, 58],
+      heights: [50, 50, 50, 50, 50],
     },
     {
       name: "fixed height with only the title",
@@ -808,7 +808,7 @@ describe("sidebar thread card layout", () => {
         ],
         keep: ["middle", "bottom"],
       },
-      heights: [64, 64, 64, 64, 64],
+      heights: [56, 56, 56, 56, 56],
     },
     {
       name: "fixed height with only agents under the title",
@@ -819,7 +819,7 @@ describe("sidebar thread card layout", () => {
         hidden: ["branch", "terminals", "pullRequest", "issues", "time"],
         keep: ["middle", "bottom"],
       },
-      heights: [82, 82, 82, 82, 82],
+      heights: [74, 74, 74, 74, 74],
     },
     {
       // The time keeps a sparse card's last line, so that line never folds.
@@ -829,20 +829,20 @@ describe("sidebar thread card layout", () => {
         middle: ["title"],
         bottom: ["branch", "spacer", "time"],
       },
-      heights: [82, 82, 82, 82, 82],
+      heights: [74, 74, 74, 74, 74],
     },
     {
       // Under Fit, only the long title takes a second line; the hint stays at one line.
       name: "title wrapping onto two lines",
       layout: { middle: ["title:wrap"] },
-      heights: [82, 102, 82, 82, 82],
-      reserved: [82, 82, 82, 82, 82],
+      heights: [74, 94, 74, 74, 74],
+      reserved: [74, 74, 74, 74, 74],
     },
     {
       // Same height reserves the second line on every card.
       name: "title wrapping, same height",
       layout: { middle: ["title:wrap"], keep: ["middle", "bottom"] },
-      heights: [102, 102, 102, 102, 102],
+      heights: [94, 94, 94, 94, 94],
     },
     {
       // On the top line hover controls narrow the title, so it reserves both lines to not jump.
@@ -853,7 +853,7 @@ describe("sidebar thread card layout", () => {
         bottom: ["environment:wide", "spacer", "pullRequest", "agents"],
         hidden: ["projectName"],
       },
-      heights: [78, 78, 78, 78, 78],
+      heights: [70, 70, 70, 70, 70],
     },
     {
       // With the time hidden, a status still shows, at the end of the top line.
@@ -864,7 +864,7 @@ describe("sidebar thread card layout", () => {
         bottom: ["branch", "spacer", "terminals", "pullRequest", "issues", "agents"],
         hidden: ["time"],
       },
-      heights: [82, 82, 82, 82, 82],
+      heights: [74, 74, 74, 74, 74],
     },
     {
       // A time that ends the top line sits in the status slot, even after agents fold into it.
@@ -875,7 +875,7 @@ describe("sidebar thread card layout", () => {
         bottom: ["branch", "agents"],
         hidden: ["projectName", "terminals", "pullRequest", "issues", "environment"],
       },
-      heights: [40, 58, 58, 58, 58],
+      heights: [32, 50, 50, 50, 50],
     },
     {
       name: "compact forms",
@@ -884,7 +884,7 @@ describe("sidebar thread card layout", () => {
         middle: ["title", "environment:compact"],
         bottom: ["terminals", "pullRequest", "issues", "spacer", "agents"],
       },
-      heights: [64, 64, 82, 64, 64],
+      heights: [56, 56, 74, 56, 56],
     },
     {
       name: "spacers in odd places",
@@ -893,7 +893,7 @@ describe("sidebar thread card layout", () => {
         middle: ["spacer", "title", "spacer", "agents"],
         bottom: ["spacer", "projectName", "spacer", "branch", "spacer"],
       },
-      heights: [82, 82, 82, 82, 82],
+      heights: [74, 74, 74, 74, 74],
     },
     {
       name: "empty middle, title on the bottom line",
@@ -902,13 +902,13 @@ describe("sidebar thread card layout", () => {
         middle: [],
         bottom: ["title", "branch", "pullRequest", "issues", "agents"],
       },
-      heights: [62, 62, 62, 62, 62],
+      heights: [54, 54, 54, 54, 54],
     },
     // Threads on two machines show the environment; the long thread lives on the second one.
     {
       name: "two environments, default layout",
       layout: {},
-      heights: [82, 82, 82, 82, 82],
+      heights: [50, 50, 50, 50, 50],
       environments: 2,
     },
     {
@@ -918,7 +918,7 @@ describe("sidebar thread card layout", () => {
         middle: ["title"],
         bottom: ["environment:wide", "branch", "spacer", "pullRequest", "issues", "agents"],
       },
-      heights: [82, 82, 82, 82, 82],
+      heights: [74, 74, 74, 74, 74],
       environments: 2,
     },
     {
@@ -928,7 +928,7 @@ describe("sidebar thread card layout", () => {
         middle: [],
         bottom: ["branch", "spacer", "pullRequest", "agents"],
       },
-      heights: [40, 58, 58, 58, 58],
+      heights: [50, 50, 50, 50, 50],
       environments: 2,
     },
   ])("$name: every card fits the height it reserves", async (row) => {
@@ -1070,7 +1070,7 @@ describe("sidebar thread card layout", () => {
       const reserved =
         Number.parseFloat(getComputedStyle(item).containIntrinsicSize.replace("auto ", "")) / scale;
       expect(Math.round(item.getBoundingClientRect().height / scale), state).toBe(heights[index]);
-      expect(reserved + 4, `${state} reserved`).toBe(
+      expect(reserved, `${state} reserved`).toBe(
         ("reserved" in row ? row.reserved : heights)[index],
       );
       expect(overflowingParts(card), state).toEqual([]);
@@ -1107,22 +1107,12 @@ describe("sidebar thread card layout", () => {
         expect(inlineTime, `${state}: time outside the status slot`).toBeNull();
       }
       if (state === "working") {
-        // The status takes the time's place: on its line, or the top line when the time is hidden.
-        const timeLine =
-          (["middle", "bottom"] as const).find(
-            (line) =>
-              line in layout && (layout as Record<string, string[]>)[line]!.includes("time"),
-          ) ?? "top";
-        const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
-        let working: Node | null = null;
-        while (working === null && walker.nextNode()) {
-          if (walker.currentNode.textContent === "Working") working = walker.currentNode;
-        }
+        // The status is a glyph in the reserved leading slot of the top line, wherever the time is.
+        const working = card.querySelector('[data-sidebar-status-glyph][data-kind="working"]');
+        expect(working?.getAttribute("aria-label"), "working: glyph named").toBe("Working");
         const lines = [...card.children];
         const statusLine = lines.findIndex((line) => line.contains(working));
-        expect(statusLine, "working: line holding the status").toBe(
-          timeLine === "top" ? 0 : timeLine === "bottom" ? lines.length - 1 : 1,
-        );
+        expect(statusLine, "working: line holding the status").toBe(0);
       }
       // The environment shows wherever the layout places it, as on main, even with one machine.
       const resolved = resolveSidebarRowLayout(layout);

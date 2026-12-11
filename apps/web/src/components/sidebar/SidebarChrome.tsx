@@ -16,11 +16,8 @@ import {
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { cn } from "../../lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
-import { T3Wordmark } from "../T3Wordmark";
 import {
   resolveEnvironmentIdentificationPillLabel,
-  resolveSidebarStageBackdropVariant,
-  SidebarStageBackdrop,
   useEnvironmentStageLabel,
 } from "../SidebarStageBackdrop";
 import { Badge } from "../ui/badge";
@@ -53,14 +50,16 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   const stageLabel = useEnvironmentStageLabel();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
   const gt = useGT();
-  const backdropVariant = resolveSidebarStageBackdropVariant(
-    stageLabel,
-    environmentIdentificationMode,
-  );
+  // Native draws no stage art in the sidebar (doctrine R2). Every mode that identifies the build,
+  // artwork included, shows the quiet Dev or Nightly badge instead.
   const pillLabel =
-    environmentIdentificationMode === "pill"
-      ? resolveEnvironmentIdentificationPillLabel(stageLabel)
-      : null;
+    environmentIdentificationMode === "none"
+      ? null
+      : environmentIdentificationMode === "nightly-artwork"
+        ? resolveEnvironmentIdentificationPillLabel("nightly")
+        : environmentIdentificationMode === "dev-artwork"
+          ? resolveEnvironmentIdentificationPillLabel("dev")
+          : resolveEnvironmentIdentificationPillLabel(stageLabel);
 
   return (
     <div
@@ -69,21 +68,20 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
         isElectron && "drag-region",
       )}
     >
-      {backdropVariant ? <SidebarStageBackdrop variant={backdropVariant} /> : null}
       <div className="relative top-[calc(var(--workspace-controls-top)-env(safe-area-inset-top))] z-10 ml-[calc(var(--workspace-controls-left)-env(safe-area-inset-left))] flex shrink-0 items-center md:hidden">
         <SidebarTrigger
-          variant={backdropVariant ? "media-navigation" : "ghost"}
+          variant="ghost"
           className="relative top-auto translate-y-0"
           aria-label={gt`Toggle main sidebar`}
         />
       </div>
       <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5">
         <div className="flex shrink-0 items-center gap-1">
-          <SidebarBrand onBackdrop={backdropVariant !== null} />
+          <SidebarBrand onBackdrop={false} />
           {isElectron ? (
             <div className="hidden items-center md:flex">
-              <HistoryNavigationButton direction="back" onBackdrop={backdropVariant !== null} />
-              <HistoryNavigationButton direction="forward" onBackdrop={backdropVariant !== null} />
+              <HistoryNavigationButton direction="back" onBackdrop={false} />
+              <HistoryNavigationButton direction="forward" onBackdrop={false} />
             </div>
           ) : null}
         </div>
@@ -174,10 +172,10 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
   const gt = useGT();
   return (
     <Link
-      aria-label={gt`T3 Code home`}
+      aria-label={gt`Dynamic home`}
       className={cn(
         "relative z-10 ml-[var(--workspace-titlebar-content-left)] hidden h-7 w-fit min-w-0 shrink-0 items-center overflow-hidden rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex",
-        onBackdrop ? "text-white" : "text-foreground",
+        onBackdrop ? "text-white" : "text-sidebar-muted-foreground",
       )}
       to="/"
     >
@@ -186,19 +184,17 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
   );
 }
 
+// The one quiet home link (plan D3): the product name as text, body 600 in label-2, no tracking.
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
-    <span className="inline-flex min-w-0 items-baseline gap-1 text-sm font-medium tracking-tight">
-      <T3Wordmark aria-label="T3" className="h-[1cap] w-auto shrink-0" />
-      <span
-        className={cn(
-          "truncate [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1",
-          onBackdrop ? "text-white/70" : "text-muted-foreground",
-        )}
-      >
-        {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-        {"Code"}
-      </span>
+    <span
+      className={cn(
+        "inline-flex min-w-0 items-center truncate text-body font-semibold",
+        onBackdrop && "text-white/80",
+      )}
+    >
+      {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
+      {"Dynamic"}
     </span>
   );
 }
@@ -207,13 +203,16 @@ function SidebarUtilityItem({
   icon,
   label,
   onClick,
+  reveal = false,
 }: {
   icon: ReactNode;
   label: string;
   onClick: () => void;
+  /** Hidden at rest; shows with the footer's hover or focus, in a slot that stays reserved. */
+  reveal?: boolean;
 }) {
   return (
-    <SidebarMenuItem className="shrink-0">
+    <SidebarMenuItem className="shrink-0" {...(reveal ? { "data-sidebar-reveal": "" } : {})}>
       <SharedTooltipTrigger
         render={
           <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
@@ -271,7 +270,9 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   };
 
   return (
-    <SidebarMenu className="flex-row items-center">
+    // Settings shows at rest; Pull requests, Issues and Usage fade in on hover or focus
+    // (doctrine §6), and stay in the palette and on their keyboard shortcuts.
+    <SidebarMenu className="flex-row items-center" data-sidebar-utilities="">
       {isOnUtilityPage ? (
         <SidebarMenuItem className="min-w-0 flex-1">
           <SidebarMenuButton onClick={handleBackClick}>
@@ -293,6 +294,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               icon={<PullRequestGlyph.pullRequest />}
               label={gt`Pull requests`}
               onClick={handlePullRequestsClick}
+              reveal
             />
           ) : null}
           {issuesSupported && !hiddenEntries.includes("issues") ? (
@@ -300,6 +302,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               icon={<IssueGlyph.issue />}
               label={gt({ context: "sidebar link to the list of issues" })`Issues`}
               onClick={handleIssuesClick}
+              reveal
             />
           ) : null}
           {!hiddenEntries.includes("usage") ? (
@@ -307,6 +310,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               icon={<ChartNoAxesColumnIcon />}
               label={gt`Usage`}
               onClick={handleUsageClick}
+              reveal
             />
           ) : null}
         </>

@@ -19,11 +19,8 @@ html[data-theme-id] [data-app-sidebar] {
   --sidebar-row-selected: var(--app-theme-sidebar-row-selected);
   --sidebar-border: var(--app-theme-sidebar-border);
   --sidebar-stage-fade: var(--app-theme-sidebar);
-  border-color: color-mix(in srgb, var(--contrast-sidebar-foreground) 10%, transparent);
-
-  @variant dark {
-    border-color: color-mix(in srgb, var(--contrast-sidebar-foreground) 8%, transparent);
-  }
+  /* No right border in any theme: the sidebar's tone is the seam (doctrine §9). */
+  border-color: transparent;
 }
 
 /* T3 Chat's panel divider is deliberately pink, and its resize affordance

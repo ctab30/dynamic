@@ -33,13 +33,7 @@ import {
   type ThreadPullRequestBadge,
 } from "@t3tools/client-runtime/thread-pull-requests";
 import { useRender } from "@base-ui/react/use-render";
-import {
-  type ComponentType,
-  type ReactNode,
-  type AnimationEvent,
-  type MouseEvent,
-  type ReactElement,
-} from "react";
+import { type ComponentType, type ReactNode, type MouseEvent, type ReactElement } from "react";
 import { cn } from "../lib/utils";
 import {
   preloadPullRequestDetailPanel,
@@ -63,13 +57,13 @@ import { sourceControlClients } from "@t3tools/client-runtime/source-control-cli
 import {
   pullRequestMatchesSearchQuery,
   resolveThreadLastVisitedAt,
-  resolveThreadStatusPill,
-  type ThreadStatusPill,
   useRetainedValue,
   useSidebarRowSubscriptionLease,
 } from "./Sidebar.logic";
 
 import type { SidebarThreadSummary } from "../types";
+import { resolveThreadStatusOf } from "./thread-status/resolveThreadStatus";
+import { ThreadStatusGlyph } from "./thread-status/ThreadStatusGlyph";
 import { formatWorktreePathForDisplay } from "../worktreeCleanup";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import {
@@ -876,7 +870,7 @@ function LinkedPullRequestMiniListItem({
       onOpenPullRequest={onOpenPullRequest}
     >
       {line.stack ? (
-        <span className="ml-auto shrink-0 pl-1 text-3xs">
+        <span className="ml-auto shrink-0 pl-1 text-caption">
           {line.stack.kind === "native" ? (
             <T context="a native stack of pull requests">stack</T>
           ) : (
@@ -980,7 +974,7 @@ export function ChangeRequestStatusIcon({
 function PrStatusTooltipContent({ status }: { status: PrStatusIndicator }) {
   return (
     <span className="flex max-w-[min(34rem,calc(100vw-2rem))] items-stretch overflow-hidden whitespace-nowrap">
-      <span className="shrink-0 pr-2 font-medium">{status.tooltipLead}</span>
+      <span className="shrink-0 pr-2 font-semibold">{status.tooltipLead}</span>
       <span className="min-h-4 shrink-0 border-border/70 border-l" aria-hidden="true" />
       <span className="min-w-0 truncate pl-2">{status.tooltipTitle}</span>
     </span>
@@ -1037,19 +1031,9 @@ export function terminalStatusFromRunningIds(
   }
   return {
     label: resolve(msg("Terminal process running")),
-    colorClass: "text-teal-600 dark:text-teal-300/90",
-    pulse: true,
+    colorClass: "text-muted-foreground",
+    pulse: false,
   };
-}
-
-function synchronizeTerminalPulse(event: AnimationEvent<SVGSVGElement>) {
-  if (event.animationName !== "status-pulse") return;
-
-  for (const animation of event.currentTarget.getAnimations()) {
-    if ("animationName" in animation && animation.animationName === "status-pulse") {
-      animation.startTime = 0;
-    }
-  }
 }
 
 export function ThreadTerminalStatusButton({
@@ -1098,10 +1082,7 @@ export function ThreadTerminalStatusButton({
       }
       label={label}
     >
-      <TerminalIcon
-        className="size-3.5 motion-safe:animate-status-pulse"
-        onAnimationStart={synchronizeTerminalPulse}
-      />
+      <TerminalIcon className="size-3.5" />
     </SharedTooltipTrigger>
   );
 }
@@ -1136,57 +1117,6 @@ export function ThreadWorktreeIndicator({
       label={tooltip}
     >
       <FolderGit2Icon className="size-3.5 shrink-0 text-icon-muted" />
-    </SharedTooltipTrigger>
-  );
-}
-
-function ThreadStatusLabel({
-  status,
-  compact = false,
-}: {
-  status: ThreadStatusPill;
-  compact?: boolean;
-}) {
-  const m = useMessages();
-  const label = m(status.label);
-  if (compact) {
-    return (
-      <SharedTooltipTrigger
-        render={
-          <span
-            role="img"
-            aria-label={label}
-            className={`inline-flex size-3.5 shrink-0 items-center justify-center ${status.colorClass}`}
-          />
-        }
-        label={label}
-      >
-        <span
-          className={`size-[9px] rounded-full ${status.dotClass} ${
-            status.pulse ? "motion-safe:animate-status-pulse" : ""
-          }`}
-        />
-      </SharedTooltipTrigger>
-    );
-  }
-
-  return (
-    <SharedTooltipTrigger
-      render={
-        <span
-          role="img"
-          aria-label={label}
-          className={`inline-flex items-center gap-1 text-3xs ${status.colorClass}`}
-        />
-      }
-      label={label}
-    >
-      <span
-        className={`h-1.5 w-1.5 rounded-full ${status.dotClass} ${
-          status.pulse ? "motion-safe:animate-status-pulse" : ""
-        }`}
-      />
-      <span className="hidden md:inline">{label}</span>
     </SharedTooltipTrigger>
   );
 }
@@ -1243,12 +1173,8 @@ export function ThreadRowLeadingStatus({ thread }: { thread: SidebarThreadSummar
     linkedPullRequest?.sourceControlProvider ?? resolveDisplayedThreadPrProvider(displayedPrInput),
     m,
   );
-  const threadStatus = resolveThreadStatusPill({
-    thread: {
-      ...thread,
-      lastVisitedAt,
-    },
-  });
+  const threadStatus = resolveThreadStatusOf({ ...thread, lastVisitedAt });
+  const hasThreadStatus = threadStatus.kind !== "idle" && threadStatus.kind !== "woke";
 
   const supportsMultiplePullRequests = useSupportsMultiplePullRequests(thread.environmentId);
   const pendingLink =
@@ -1260,7 +1186,7 @@ export function ThreadRowLeadingStatus({ thread }: { thread: SidebarThreadSummar
     <span
       ref={statusRef}
       className={
-        prStatus || threadStatus ? "inline-flex shrink-0 items-center gap-1.5" : "contents"
+        prStatus || hasThreadStatus ? "inline-flex shrink-0 items-center gap-1.5" : "contents"
       }
     >
       {prStatus && pr ? (
@@ -1293,7 +1219,12 @@ export function ThreadRowLeadingStatus({ thread }: { thread: SidebarThreadSummar
           )} #${{ number: pendingLink.number }}, status pending`}
         />
       ) : null}
-      {threadStatus ? <ThreadStatusLabel status={threadStatus} /> : null}
+      {hasThreadStatus ? (
+        <SharedTooltipTrigger
+          render={<ThreadStatusGlyph kind={threadStatus.kind} label={m(threadStatus.words)} />}
+          label={m(threadStatus.words)}
+        />
+      ) : null}
     </span>
   );
 }
@@ -1332,10 +1263,7 @@ export function ThreadRowTrailingStatus({ thread }: { thread: SidebarThreadSumma
           }
           label={terminalStatus.label}
         >
-          <TerminalIcon
-            className={`size-3 ${terminalStatus.pulse ? "motion-safe:animate-status-pulse" : ""}`}
-            onAnimationStart={synchronizeTerminalPulse}
-          />
+          <TerminalIcon className="size-3" />
         </SharedTooltipTrigger>
       ) : null}
       {isRemoteThread ? (
@@ -1358,17 +1286,9 @@ export function ThreadRowTrailingStatus({ thread }: { thread: SidebarThreadSumma
   );
 }
 
-function settledPrHoverColorClass(state: ThreadPullRequestBadge["state"]): string {
-  switch (state) {
-    case "draft":
-      return "group-hover/sidebar-row:text-zinc-500 dark:group-hover/sidebar-row:text-zinc-400/80";
-    case "open":
-      return "group-hover/sidebar-row:text-emerald-600 dark:group-hover/sidebar-row:text-emerald-300/90";
-    case "merged":
-      return "group-hover/sidebar-row:text-violet-600 dark:group-hover/sidebar-row:text-violet-300/90";
-    case "closed":
-      return "group-hover/sidebar-row:text-red-600 dark:group-hover/sidebar-row:text-red-300/90";
-  }
+// The settled number only deepens on hover; its state color lives on the icon, not the digits.
+function settledPrHoverColorClass(_state: ThreadPullRequestBadge["state"]): string {
+  return "group-hover/sidebar-row:text-sidebar-foreground";
 }
 
 // Search rows are already buttons, so this renders the sidebar badge's look without its controls.

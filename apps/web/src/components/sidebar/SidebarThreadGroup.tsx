@@ -32,10 +32,11 @@ import {
   UngroupIcon,
 } from "lucide-react";
 import { cn } from "~/lib/utils";
+import { resolveThreadStatusOf, strongestThreadStatus } from "../thread-status/resolveThreadStatus";
+import { ThreadStatusGlyph } from "../thread-status/ThreadStatusGlyph";
 import { textDirection } from "~/textDirection";
 import {
   animateSidebarLayoutChanges,
-  resolveSidebarFolderDot,
   type SidebarSection,
   type ThreadGroupDestination,
 } from "../Sidebar.logic";
@@ -222,7 +223,9 @@ export function SidebarThreadGroup(props: {
   const sharedWake = props.outline.sharedWakeAt
     ? snoozeWakeLabel(props.outline.sharedWakeAt, { now: props.snoozeNow }, m)
     : null;
-  const dot = collapsed ? resolveSidebarFolderDot(members) : null;
+  const hiddenStatus = collapsed
+    ? strongestThreadStatus(members.map((thread) => resolveThreadStatusOf(thread)))
+    : null;
   const pullRequestCount = members.filter(hasVisiblePullRequest).length;
   const pullRequestLabel = `${pullRequestCount}${props.outline.partial ? "+" : ""}`;
   const { listeners, node, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -287,7 +290,7 @@ export function SidebarThreadGroup(props: {
         onClick={props.onToggle}
         className={cn(
           // The count ends where the rows' status icons end. A touch screen shows the menu button beside it.
-          "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md ps-1.5 pe-2.5 any-pointer-coarse:pe-9 text-left text-sm font-medium outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md ps-1.5 pe-2.5 any-pointer-coarse:pe-9 text-left text-body font-semibold outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           active
             ? "text-sidebar-foreground"
             : "text-sidebar-foreground/75 hover:text-sidebar-foreground",
@@ -299,28 +302,17 @@ export function SidebarThreadGroup(props: {
         <span className="min-w-0 flex-1 truncate" dir={textDirection(group.name)}>
           {group.name}
         </span>
-        {dot ? (
-          <span
-            className={cn(
-              "size-1.5 rounded-full",
-              dot === "attention"
-                ? "bg-warning"
-                : dot === "failed"
-                  ? "bg-error"
-                  : dot === "unread"
-                    ? "bg-success"
-                    : "bg-info",
-            )}
-          />
+        {hiddenStatus && hiddenStatus.kind !== "idle" && hiddenStatus.kind !== "woke" ? (
+          <ThreadStatusGlyph kind={hiddenStatus.kind} label={m(hiddenStatus.words)} />
         ) : null}
         {sharedWake ? (
-          <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-info-foreground">
+          <span className="flex shrink-0 items-center gap-1 text-small font-normal text-sidebar-muted-foreground">
             <ClockIcon className="size-3" />
             {sharedWake}
           </span>
         ) : null}
         {pullRequestCount > 0 ? (
-          <span className="flex shrink-0 items-center gap-0.5 text-xs font-normal text-secondary-label tabular-nums">
+          <span className="flex shrink-0 items-center gap-0.5 text-small font-normal text-secondary-label tabular-nums">
             <PullRequestGlyph.pullRequest aria-hidden className="size-3" />
             <span aria-hidden>{pullRequestLabel}</span>
             <span className="sr-only">

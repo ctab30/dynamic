@@ -240,7 +240,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
               />
             ) : null}
             <span
-              className="min-w-0 flex-1 truncate text-xs font-medium text-secondary-label"
+              className="min-w-0 flex-1 truncate text-small text-secondary-label"
               dir={props.projectDisplayName ? textDirection(props.projectDisplayName) : undefined}
             >
               {props.projectDisplayName}
@@ -272,7 +272,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
             </span>
           </div>
           <div
-            className="mt-0.5 truncate text-start text-sm font-medium text-foreground/90"
+            className="mt-0.5 truncate text-start text-body font-semibold text-foreground"
             dir={markdownProseDirection(preview)}
           >
             {preview}
