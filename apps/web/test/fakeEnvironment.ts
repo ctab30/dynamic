@@ -30,6 +30,10 @@ import {
   type OrchestrationV2ThreadStreamItem,
   type OrchestrationV2TurnItem,
   type TerminalMetadataStreamEvent,
+  type DynamicUiIndex,
+  type DynamicUiStreamEvent,
+  DYNAMIC_EMPTY_POLICIES,
+  DYNAMIC_ORIGINAL_VIEW_ID,
   type ResolvedKeybindingsConfig,
 } from "@t3tools/contracts";
 import type {
@@ -442,6 +446,29 @@ const subscribeConfig = () =>
   });
 let vcsStatusSubscriber: Queue.Queue<VcsStatusStreamEvent> | null = null;
 
+// The stock interface: no mods, only the built-in Original view.
+const ORIGINAL_DYNAMIC_INDEX: DynamicUiIndex = {
+  seq: 0,
+  modsEnabled: true,
+  agentsMayChangeUi: true,
+  activeViewId: DYNAMIC_ORIGINAL_VIEW_ID,
+  views: [
+    {
+      id: DYNAMIC_ORIGINAL_VIEW_ID,
+      name: "Original",
+      builtIn: "original",
+      modCount: 0,
+      updatedAt: "1970-01-01T00:00:00.000Z",
+    },
+  ],
+  live: [],
+  draft: [],
+  library: [],
+  policies: DYNAMIC_EMPTY_POLICIES,
+};
+let dynamicIndex = ORIGINAL_DYNAMIC_INDEX;
+const dynamicUiSubscribers = new Set<Queue.Queue<DynamicUiStreamEvent>>();
+
 const subscribe = <A>(first: ReadonlyArray<A>, register?: (queue: Queue.Queue<A>) => () => void) =>
   Stream.unwrap(
     Effect.gen(function* () {
@@ -537,6 +564,13 @@ const handlers: Record<string, (input: never) => unknown> = {
       };
     }),
   [WS_METHODS.subscribeServerConfig]: subscribeConfig,
+  [WS_METHODS.subscribeDynamicUi]: () =>
+    subscribe<DynamicUiStreamEvent>([{ type: "index", index: dynamicIndex }], (queue) => {
+      dynamicUiSubscribers.add(queue);
+      return () => {
+        dynamicUiSubscribers.delete(queue);
+      };
+    }),
 };
 
 // Unanswered calls stay pending, like a server that has not replied yet.
@@ -663,6 +697,7 @@ export function installFakeEnvironment(
       projects = [project];
       holdCommand = () => false;
       pendingDispatches = [];
+      dynamicIndex = ORIGINAL_DYNAMIC_INDEX;
       publishSnapshots();
     },
   };
@@ -699,4 +734,15 @@ export function answerRpc(method: string, handler: (input: never) => unknown): D
       else delete handlers[method];
     },
   };
+}
+
+/**
+ * Pushes a Dynamic index to subscribed clients, as the server does after every change.
+ * @public
+ */
+export function publishDynamicIndex(index: DynamicUiIndex): void {
+  dynamicIndex = index;
+  for (const subscriber of dynamicUiSubscribers) {
+    Effect.runSync(Queue.offer(subscriber, { type: "index", index }));
+  }
 }

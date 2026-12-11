@@ -1,9 +1,5 @@
 import {
   AgentToolsListError,
-  DYNAMIC_EMPTY_POLICIES,
-  DYNAMIC_ORIGINAL_VIEW_ID,
-  DynamicUiError,
-  type DynamicUiStreamEvent,
   GitCommandError,
   OrchestrationDispatchCommandError,
 } from "@t3tools/contracts";
@@ -52,6 +48,7 @@ import {
   AuthOrchestrationOperateScope,
   AuthTerminalOperateScope,
   AuthProvidersManageScope,
+  AuthSettingsWriteScope,
   type AuthEnvironmentScope,
   ProviderDriverKind,
   type ScheduledTaskListResult,
@@ -154,6 +151,7 @@ import { RpcGroup, RpcSerialization, RpcServer } from "effect/rpc";
 import * as CheckpointDiffQuery from "./checkpointing/CheckpointDiffQuery.ts";
 import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.ts";
 import * as ServerConfig from "./config.ts";
+import * as DynamicUi from "./dynamic/DynamicUi.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as Keybindings from "./keybindings.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
@@ -1205,35 +1203,6 @@ function projectFileFailureContext(
 const PROVIDER_STATUS_DEBOUNCE_MS = 200;
 
 // Middleware added later wraps middleware added earlier, so instrumentation wraps authorization.
-const DYNAMIC_UI_PLACEHOLDER_INDEX: DynamicUiStreamEvent = {
-  type: "index",
-  index: {
-    seq: 0,
-    modsEnabled: true,
-    agentsMayChangeUi: true,
-    activeViewId: DYNAMIC_ORIGINAL_VIEW_ID,
-    views: [
-      {
-        id: DYNAMIC_ORIGINAL_VIEW_ID,
-        name: "Original",
-        builtIn: "original",
-        modCount: 0,
-        updatedAt: "1970-01-01T00:00:00.000Z",
-      },
-    ],
-    live: [],
-    draft: [],
-    library: [],
-    policies: DYNAMIC_EMPTY_POLICIES,
-  },
-};
-const dynamicUiUnavailable = Effect.fail(
-  new DynamicUiError({
-    code: "E_UNAVAILABLE",
-    message: "The Dynamic mod engine is not running on this server.",
-  }),
-);
-
 const ServerWsRpcGroup = WsRpcGroup.middleware(RpcInstrumentation);
 
 // RpcGroup.toLayer derives each handler's requirements by scanning every RPC in
@@ -2151,6 +2120,9 @@ export const layerWsRpc = (
       const keybindings = yield* Keybindings.Keybindings;
       const featureFlags = yield* FeatureFlags.FeatureFlags;
       const environmentTheme = yield* EnvironmentTheme.EnvironmentThemeService;
+      const dynamicUi = yield* DynamicUi.DynamicUi;
+      // Only sessions that may change the live set count toward quarantining a mod.
+      const dynamicUiCanWrite = currentSession.scopes.includes(AuthSettingsWriteScope);
       const externalLauncher = yield* ExternalLauncher.ExternalLauncher;
       const remoteOpenTargets = yield* RemoteOpenTargets.RemoteOpenTargets;
       const directEndpoints = yield* DirectEndpoints.DirectEndpoints;
@@ -4401,15 +4373,17 @@ export const layerWsRpc = (
         [WS_METHODS.subscribePreviewEvents]: (_input) => previewManager.events,
         [WS_METHODS.subscribeHtmlPreviewTheme]: ({ threadId, theme }) =>
           threadViewers.watchPreviewTheme(threadId, theme),
-        // Placeholders until DynamicUiService lands: no mods, the stock Original view.
-        [WS_METHODS.subscribeDynamicUi]: (_input) =>
-          Stream.concat(Stream.make(DYNAMIC_UI_PLACEHOLDER_INDEX), Stream.never),
-        [WS_METHODS.dynamicUiCommand]: (_input) => dynamicUiUnavailable,
-        [WS_METHODS.dynamicUiGetBundle]: (_input) => dynamicUiUnavailable,
-        [WS_METHODS.dynamicUiGetSource]: (_input) => dynamicUiUnavailable,
-        [WS_METHODS.dynamicUiReport]: (_input) => Effect.succeed({}),
-        [WS_METHODS.dynamicUiStorageGet]: (_input) => dynamicUiUnavailable,
-        [WS_METHODS.dynamicUiStorageSet]: (_input) => dynamicUiUnavailable,
+        [WS_METHODS.subscribeDynamicUi]: (input) =>
+          dynamicUi.streamIndex({ ...input, canWrite: dynamicUiCanWrite }),
+        [WS_METHODS.dynamicUiCommand]: (input) => dynamicUi.command(input, { kind: "user" }),
+        [WS_METHODS.dynamicUiGetBundle]: (input) => dynamicUi.getBundle(input.hash),
+        [WS_METHODS.dynamicUiGetSource]: (input) =>
+          dynamicUi.getSource(input.modId, input.revision),
+        [WS_METHODS.dynamicUiReport]: (input) =>
+          dynamicUi.recordReport({ ...input, canWrite: dynamicUiCanWrite }).pipe(Effect.as({})),
+        [WS_METHODS.dynamicUiStorageGet]: (input) => dynamicUi.storageGet(input.modId),
+        [WS_METHODS.dynamicUiStorageSet]: (input) =>
+          dynamicUi.storageSet(input).pipe(Effect.as({})),
         [WS_METHODS.deviceConfigure]: (input) => deviceService.configure(input),
         [WS_METHODS.deviceTestHost]: (input) => deviceService.testHost(input),
         [WS_METHODS.deviceEasAccount]: (input) => deviceService.easAccount(input),
