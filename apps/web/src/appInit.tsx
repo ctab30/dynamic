@@ -11,6 +11,7 @@ import { msg, onCurrentMessagesChange } from "gt-react";
 
 import { applyAppearanceContrast } from "./appearanceContrast";
 import { applyAppearanceFontVariables, TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "./appearanceFonts";
+import { startDynamicUi } from "./dynamic/startDynamicUi";
 import { startElectronBrowserHost } from "./browser/ElectronBrowserHost";
 import { startBrowserProfileReporting } from "./browser/BrowserProfileReporter";
 import { startPreviewTitleRecording } from "./browserHistoryStore";
@@ -286,6 +287,7 @@ export function startAppServices(): AppRouter {
     immediate: true,
   });
   startEnvironmentThemeRepaint();
+  startDynamicUi(router);
   startThemeBackground();
   startBrowserChromeThemeSync(router);
   startDefaultThemeAdoption();
