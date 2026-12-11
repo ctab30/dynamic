@@ -4,11 +4,13 @@ Scope: read-only audit of /Users/connor/repos/t3code/apps/web/src (plus packages
 Paths below are relative to apps/web/src unless noted. Counts come from grep over the tree (scratch script count.sh).
 
 Tag legend:
+
 - [TOKEN] achievable by editing CSS variables / index.css tokens, or by a built-in theme's `css` field.
 - [CONFIG] achievable by changing a settings default (no code beyond a default value).
 - [COMPONENT] needs TSX / logic edits.
 
----------------------------------------------------------------------------
+---
+
 ## 0. Headline
 
 1. Most of the zen shift (by surface area, my judgment, not measured) is token + theme CSS + settings defaults. The theme pipeline (58 color roles + a sandboxed `css` field per theme) is the right lever; nothing needs to be rebuilt.
@@ -16,7 +18,8 @@ Tag legend:
 3. Several zen levers already exist as features: `toolCallVisibility: "zen"`, `boringSidebarEnabled`, `sidebarRowLayout`, `threadDetailsItems`, `environmentIdentificationMode`, permission chip auto-hide. Use them as defaults or as the base for the zen mode.
 4. The font stack already resolves to SF Pro / SF Mono on macOS. Typography work is tracking, scale, and weight, not font swapping.
 
----------------------------------------------------------------------------
+---
+
 ## 1. Theme pipeline (how any redesign is delivered)
 
 - Color roles: `THEME_COLOR_ROLES` (about 58) at packages/shared/src/themePalettes.ts:30-92. `ThemeDefinition` (104-116) has optional `css` ("Custom styles for web and desktop"), `syntax`, `variants`, `sidebarArtwork`.
@@ -27,34 +30,35 @@ Tag legend:
 - Specificity trap: themed overrides sit behind `html[data-theme-id]:not([data-theme-id=""])`, so zen overrides in index.css `:root` lose to a theme. Ship zen as a built-in theme (palette roles + `css`) or raise specificity deliberately. Also respect `@variant dark` and the custom `light:` variant when overriding.
 - Contrast layer: `--contrast-*` tokens (index.css:1701-1848) derive from base tokens with `--appearance-contrast-*` boosts and components consume them. Changing base tokens carries through; do not hand-edit contrast tokens.
 
----------------------------------------------------------------------------
+---
+
 ## 2. Noise inventory by category
 
 ### 2.1 Borders and hairlines
 
 Counts: plain `border` 318, `border-b` 138, `border-t` 144, `ring-1` 60. Buttons by variant: outline 422, ghost 302, ghost-muted 164, destructive 26.
 
-| Source | Where | Zen treatment | Tag |
-|---|---|---|---|
-| Outline button (422 uses) with `border-input bg-popover shadow-xs/5` plus before: 1px shadows | ui/button.tsx:8-70 | Make `outline` a borderless tinted fill (`bg-foreground/5`), no shadow; keep the variant name so call sites do not change | COMPONENT (one file, variant maps) |
-| Default button glossy: `inset-shadow [0_1px white/16%] border-primary bg-primary shadow-xs shadow-primary/24` | ui/button.tsx (default variant) | Flat filled pill, no inset highlight, no colored shadow | COMPONENT (one file) |
-| Input `rounded-lg border border-input shadow-xs/5` plus before: pseudo | ui/input.tsx | Fill-only field (`bg-foreground/5`), 1px ring only on focus | COMPONENT (one file) |
-| Switch / checkbox `shadow-xs/5` + `border-input` | ui/switch.tsx, ui/checkbox.tsx | Remove shadow; keep border at low alpha | COMPONENT (small) |
-| Sidebar container `border-r` on `variant="sidebar"` | ui/sidebar.tsx:417 | Remove; separate sidebar from canvas by tone, not line | TOKEN (`--sidebar-border` transparent) or one-class edit |
-| Sidebar rail hover line | ui/sidebar.tsx ~716 | Keep (affordance for resize), make it appear on hover only | TOKEN |
-| Sidebar empty-state buttons `border border-sidebar-border` | Sidebar.tsx:3593, 3613 | Borderless text buttons | COMPONENT (2 lines) |
-| Active/selected sidebar row `light:ring-1 ring-inset ring-sidebar-border/70` | sidebar/SidebarThreadRow.tsx:1179-1200 | Fill only, no ring | COMPONENT (1 class) or TOKEN (`--sidebar-border` alpha 0) |
-| Sidebar outline-variant menu button `bg-sidebar-control-surface ring-1 ring-sidebar-border` | ui/sidebar.tsx:886-912 | Fill only | COMPONENT (1 line) |
-| Right panel shell `border-l border-border` | preview/PreviewPanelShell.tsx:191-196 | Remove line; rely on tonal separation | COMPONENT (1 class) or TOKEN (`--border` alpha) |
-| Panel subheaders `[data-surface-subheader]` `border-b border-border/60` | files/fileSurfaceChrome.tsx:19-20, DiffPanelShell.tsx:10-19 | Hairline only on scroll, or none. index.css:1044-1049 already hides them in inline mode | TOKEN via `[data-surface-subheader]{border-color:transparent}` in theme css |
-| Work-group header `border-b border-border/60` | chat/TimelineWorkGroupRows.tsx:369 | Remove; spacing separates | COMPONENT (1 class) or theme css |
-| Tab chip selected `bg-primary/15 ring-1 ring-inset ring-primary/50` | chat/RightPanelTabs.tsx:1273-1285 | Selected = subtle fill + stronger label; no ring, no primary tint | COMPONENT (1 class string) |
-| Settings group `rounded-xl border border-border/60 bg-card/40 shadow-xs/5`, row dividers `border-t border-border/50` | settings/SettingsGroup.tsx:19-26 | Inset-grouped list (iOS Settings style): fill only, inset hairlines between rows at 0.5 alpha | TOKEN via `[data-slot="settings-group"]` / `[data-slot="settings-row"]` in theme css (index.css:1415 already shows the precedent) |
-| Composer `--chat-composer-outline` 1px after: border plus dark inset highlight | chat/ComposerSurface.tsx:1-79 | Keep one soft surface: tonal fill and a very low shadow; outline alpha near 0 at rest, visible on focus | TOKEN (`--chat-composer-outline`, `--shadow-composer*` at index.css:213-236) |
-| Command palette footer `border-t border-foreground/[0.07] bg-foreground/[0.025]` | ui/command.tsx ~282 | Keep; this is already restrained | none |
-| Code block (pre) border + radius 0.5rem + muted bg | index.css:2347 | Fill only, radius 12px | TOKEN / theme css |
-| Table styles | index.css:2460-2500 | Remove vertical rules, keep one hairline under header | TOKEN / theme css |
-| t3-chat pink sidebar border special case | index.css:1694 | Not relevant once a new theme replaces T3_CHAT | TOKEN |
+| Source                                                                                                               | Where                                                       | Zen treatment                                                                                                             | Tag                                                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Outline button (422 uses) with `border-input bg-popover shadow-xs/5` plus before: 1px shadows                        | ui/button.tsx:8-70                                          | Make `outline` a borderless tinted fill (`bg-foreground/5`), no shadow; keep the variant name so call sites do not change | COMPONENT (one file, variant maps)                                                                                                |
+| Default button glossy: `inset-shadow [0_1px white/16%] border-primary bg-primary shadow-xs shadow-primary/24`        | ui/button.tsx (default variant)                             | Flat filled pill, no inset highlight, no colored shadow                                                                   | COMPONENT (one file)                                                                                                              |
+| Input `rounded-lg border border-input shadow-xs/5` plus before: pseudo                                               | ui/input.tsx                                                | Fill-only field (`bg-foreground/5`), 1px ring only on focus                                                               | COMPONENT (one file)                                                                                                              |
+| Switch / checkbox `shadow-xs/5` + `border-input`                                                                     | ui/switch.tsx, ui/checkbox.tsx                              | Remove shadow; keep border at low alpha                                                                                   | COMPONENT (small)                                                                                                                 |
+| Sidebar container `border-r` on `variant="sidebar"`                                                                  | ui/sidebar.tsx:417                                          | Remove; separate sidebar from canvas by tone, not line                                                                    | TOKEN (`--sidebar-border` transparent) or one-class edit                                                                          |
+| Sidebar rail hover line                                                                                              | ui/sidebar.tsx ~716                                         | Keep (affordance for resize), make it appear on hover only                                                                | TOKEN                                                                                                                             |
+| Sidebar empty-state buttons `border border-sidebar-border`                                                           | Sidebar.tsx:3593, 3613                                      | Borderless text buttons                                                                                                   | COMPONENT (2 lines)                                                                                                               |
+| Active/selected sidebar row `light:ring-1 ring-inset ring-sidebar-border/70`                                         | sidebar/SidebarThreadRow.tsx:1179-1200                      | Fill only, no ring                                                                                                        | COMPONENT (1 class) or TOKEN (`--sidebar-border` alpha 0)                                                                         |
+| Sidebar outline-variant menu button `bg-sidebar-control-surface ring-1 ring-sidebar-border`                          | ui/sidebar.tsx:886-912                                      | Fill only                                                                                                                 | COMPONENT (1 line)                                                                                                                |
+| Right panel shell `border-l border-border`                                                                           | preview/PreviewPanelShell.tsx:191-196                       | Remove line; rely on tonal separation                                                                                     | COMPONENT (1 class) or TOKEN (`--border` alpha)                                                                                   |
+| Panel subheaders `[data-surface-subheader]` `border-b border-border/60`                                              | files/fileSurfaceChrome.tsx:19-20, DiffPanelShell.tsx:10-19 | Hairline only on scroll, or none. index.css:1044-1049 already hides them in inline mode                                   | TOKEN via `[data-surface-subheader]{border-color:transparent}` in theme css                                                       |
+| Work-group header `border-b border-border/60`                                                                        | chat/TimelineWorkGroupRows.tsx:369                          | Remove; spacing separates                                                                                                 | COMPONENT (1 class) or theme css                                                                                                  |
+| Tab chip selected `bg-primary/15 ring-1 ring-inset ring-primary/50`                                                  | chat/RightPanelTabs.tsx:1273-1285                           | Selected = subtle fill + stronger label; no ring, no primary tint                                                         | COMPONENT (1 class string)                                                                                                        |
+| Settings group `rounded-xl border border-border/60 bg-card/40 shadow-xs/5`, row dividers `border-t border-border/50` | settings/SettingsGroup.tsx:19-26                            | Inset-grouped list (iOS Settings style): fill only, inset hairlines between rows at 0.5 alpha                             | TOKEN via `[data-slot="settings-group"]` / `[data-slot="settings-row"]` in theme css (index.css:1415 already shows the precedent) |
+| Composer `--chat-composer-outline` 1px after: border plus dark inset highlight                                       | chat/ComposerSurface.tsx:1-79                               | Keep one soft surface: tonal fill and a very low shadow; outline alpha near 0 at rest, visible on focus                   | TOKEN (`--chat-composer-outline`, `--shadow-composer*` at index.css:213-236)                                                      |
+| Command palette footer `border-t border-foreground/[0.07] bg-foreground/[0.025]`                                     | ui/command.tsx ~282                                         | Keep; this is already restrained                                                                                          | none                                                                                                                              |
+| Code block (pre) border + radius 0.5rem + muted bg                                                                   | index.css:2347                                              | Fill only, radius 12px                                                                                                    | TOKEN / theme css                                                                                                                 |
+| Table styles                                                                                                         | index.css:2460-2500                                         | Remove vertical rules, keep one hairline under header                                                                     | TOKEN / theme css                                                                                                                 |
+| t3-chat pink sidebar border special case                                                                             | index.css:1694                                              | Not relevant once a new theme replaces T3_CHAT                                                                            | TOKEN                                                                                                                             |
 
 ### 2.2 Pills, badges, chips
 
@@ -94,6 +98,7 @@ Counts: plain `border` 318, `border-b` 138, `border-t` 144, `ring-1` 60. Buttons
 ### 2.6 Shadows
 
 Counts: shadow-sm 23, shadow-xs/5 21, shadow-xs 14, shadow-lg 13, shadow-md 8, shadow-xl 5, shadow-2xl 5.
+
 - Popups: `dropdown-glass rounded-lg shadow-[0_16px_40px_-18px_rgb(0_0_0/55%)]` (dark `0_18px_44px_-18px/80%`) in ui/menu.tsx:69, popover, select, combobox. Dialog `0 24px 64px -24px rgb(0 0 0/65%)` (index.css:501-526). Toast `shadow-xl shadow-black/25` (ui/toast.tsx). Zen: one soft two-layer shadow token, low alpha (about 12 to 18 percent), plus a 0.5px hairline ring; define `--shadow-popup` and reuse. TOKEN for dialog/dropdown-glass (they live in index.css:404-560), COMPONENT for the inline arbitrary-value shadows in menu.tsx.
 - Composer: `--shadow-composer` (index.css:213-214) and seam gradients (221-236). Zen: single diffuse shadow, no seam gradient. TOKEN.
 - Row drag state `shadow-lg` (SidebarThreadRow.tsx:1179-1200). Keep (functional feedback), soften. COMPONENT (1 class).
@@ -130,10 +135,12 @@ Counts: shadow-sm 23, shadow-xs/5 21, shadow-xs 14, shadow-lg 13, shadow-md 8, s
 - Chat width: `chatWidth` comfortable / wide / full (index.css:2535-2551). Zen default = comfortable (about 720px column), which already matches Apple Notes/Messages readability. CONFIG.
 - Messages: user bubble `rounded-2xl max-w-[80%] bg-message p-3`, right aligned, with grouped corners (chat/TimelineUserMessageRow.tsx:1079-1091). Assistant text is un-bubbled (TimelineAssistantRows.tsx, `px-1 py-0.5`), which is already the right zen pattern. Keep both. Bubble could drop to a tonal fill without color (token `--message`). TOKEN.
 
----------------------------------------------------------------------------
+---
+
 ## 3. Persistent controls that can become progressive disclosure
 
 Already progressive (keep as is, document as the pattern):
+
 - Sidebar row Settle / Snooze / Unsettle on hover (SidebarThreadRow.tsx ~1984-2058, `group-any-hover/sidebar-row:opacity-100`).
 - Assistant and user message actions on hover (TimelineAssistantRows.tsx:240-250; TimelineUserMessageRow.tsx ~461).
 - Work-row chevron on hover (TimelineWorkEntryRow.tsx), header title chevron on hover (ChatHeader.tsx; `data-thread-title-chevron`).
@@ -142,20 +149,21 @@ Already progressive (keep as is, document as the pattern):
 
 Candidates to convert:
 
-| Control | Where | Proposal | Tag |
-|---|---|---|---|
-| Thread Details card (Commit & push, PR rows, Changes, details) | chat/ThreadDetailsCard.tsx:120-135; GitActionsControl.tsx:1614-1820; chat/ThreadDetailsControl.tsx:34-110; chat/threadDetailsPanelStyles.ts | This is the densest persistent surface (split button + Changes row + PR rows in a `dropdown-glass rounded-2xl` card). Zen: collapse to one quiet header chip (branch / diff stat) that expands on click or hover; Commit & push only when there is something to push. Pare via `threadDetailsItems` / `threadDetailsOrder` first (CONFIG), then restyle rows (COMPONENT) | CONFIG + COMPONENT |
-| Header toolbar toggles (thread panel, terminal, right panel, maximize) | chat/PanelLayoutControls.tsx (`data-panel-layout-controls`) | Two at rest, others on hover or in the menu | COMPONENT |
-| Composer resting controls row | ChatComposer.tsx:4985 (`text-muted-foreground/70`), ComposerControlsBar.tsx | Already has a resting block and overflow menu. Zen: show model name text only at rest; effort / mode / permission appear on focus or hover. Needs component logic for "rest vs active" | COMPONENT |
-| Attach and mic | ChatComposer.tsx:4420 (`composerAttachButton`) | Keep icon-only, 28px, no chrome; fine | TOKEN |
-| Sidebar header: search field, scope menu, new-thread button | sidebar/SidebarThreadHeader.tsx:62-155 | Search field to a single row with no border, scope menu inside the field; new thread as the single accent icon. Already compact | COMPONENT (small) |
-| Sidebar footer icons (Settings, PRs, Issues, Usage) | sidebar/SidebarChrome.tsx | Settings only; the rest via palette | COMPONENT |
-| Section headers with counts (pinned, working shelf, snoozed, settled) | Sidebar.tsx (`SidebarSectionHeader`) | Counts shown on hover; headers in small caps-free sentence case, muted | COMPONENT (1 component) |
-| Right panel tab strip: chips, "+", scroll chevrons | chat/RightPanelTabs.tsx:1273-1285, 1831-1848, 1912-1959 | Text tabs with an underline-free selected state, "+" on hover | COMPONENT |
-| Tool-call stream | chat/WorkLog.tsx | `toolCallVisibility` = `zen` exists (settings.ts:380; MessagesTimeline.logic.ts:1730-1775) but it hides live work (only final answers plus pending approvals; folds off). Not the right default. Better default: `hideSuccessful`, and make work groups collapsed to one line "Worked for 12s, 4 steps" that expands | CONFIG for `hideSuccessful`; COMPONENT for the one-line fold if wanted |
-| Environment pill in sidebar header | sidebar/SidebarChrome.tsx:92 | Hide unless non-local | COMPONENT |
+| Control                                                                | Where                                                                                                                                       | Proposal                                                                                                                                                                                                                                                                                                                                                                 | Tag                                                                    |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Thread Details card (Commit & push, PR rows, Changes, details)         | chat/ThreadDetailsCard.tsx:120-135; GitActionsControl.tsx:1614-1820; chat/ThreadDetailsControl.tsx:34-110; chat/threadDetailsPanelStyles.ts | This is the densest persistent surface (split button + Changes row + PR rows in a `dropdown-glass rounded-2xl` card). Zen: collapse to one quiet header chip (branch / diff stat) that expands on click or hover; Commit & push only when there is something to push. Pare via `threadDetailsItems` / `threadDetailsOrder` first (CONFIG), then restyle rows (COMPONENT) | CONFIG + COMPONENT                                                     |
+| Header toolbar toggles (thread panel, terminal, right panel, maximize) | chat/PanelLayoutControls.tsx (`data-panel-layout-controls`)                                                                                 | Two at rest, others on hover or in the menu                                                                                                                                                                                                                                                                                                                              | COMPONENT                                                              |
+| Composer resting controls row                                          | ChatComposer.tsx:4985 (`text-muted-foreground/70`), ComposerControlsBar.tsx                                                                 | Already has a resting block and overflow menu. Zen: show model name text only at rest; effort / mode / permission appear on focus or hover. Needs component logic for "rest vs active"                                                                                                                                                                                   | COMPONENT                                                              |
+| Attach and mic                                                         | ChatComposer.tsx:4420 (`composerAttachButton`)                                                                                              | Keep icon-only, 28px, no chrome; fine                                                                                                                                                                                                                                                                                                                                    | TOKEN                                                                  |
+| Sidebar header: search field, scope menu, new-thread button            | sidebar/SidebarThreadHeader.tsx:62-155                                                                                                      | Search field to a single row with no border, scope menu inside the field; new thread as the single accent icon. Already compact                                                                                                                                                                                                                                          | COMPONENT (small)                                                      |
+| Sidebar footer icons (Settings, PRs, Issues, Usage)                    | sidebar/SidebarChrome.tsx                                                                                                                   | Settings only; the rest via palette                                                                                                                                                                                                                                                                                                                                      | COMPONENT                                                              |
+| Section headers with counts (pinned, working shelf, snoozed, settled)  | Sidebar.tsx (`SidebarSectionHeader`)                                                                                                        | Counts shown on hover; headers in small caps-free sentence case, muted                                                                                                                                                                                                                                                                                                   | COMPONENT (1 component)                                                |
+| Right panel tab strip: chips, "+", scroll chevrons                     | chat/RightPanelTabs.tsx:1273-1285, 1831-1848, 1912-1959                                                                                     | Text tabs with an underline-free selected state, "+" on hover                                                                                                                                                                                                                                                                                                            | COMPONENT                                                              |
+| Tool-call stream                                                       | chat/WorkLog.tsx                                                                                                                            | `toolCallVisibility` = `zen` exists (settings.ts:380; MessagesTimeline.logic.ts:1730-1775) but it hides live work (only final answers plus pending approvals; folds off). Not the right default. Better default: `hideSuccessful`, and make work groups collapsed to one line "Worked for 12s, 4 steps" that expands                                                     | CONFIG for `hideSuccessful`; COMPONENT for the one-line fold if wanted |
+| Environment pill in sidebar header                                     | sidebar/SidebarChrome.tsx:92                                                                                                                | Hide unless non-local                                                                                                                                                                                                                                                                                                                                                    | COMPONENT                                                              |
 
----------------------------------------------------------------------------
+---
+
 ## 4. Per-surface summary (what zen looks like, how to get it)
 
 Sidebar (data-slot=sidebar): ground tone one step darker than the canvas, no right border, no grain, no stage art. Rows: 32px, status dot at left, title, time at right on hover or when idle; selection fill only. Projects as quiet section labels (boring-sidebar folders give projects > threads). Tags: TOKEN (surface, border, grain, artwork), CONFIG (`boringSidebarEnabled`: true, `environmentIdentificationMode`: off, `sidebarRowLayout`), COMPONENT (status presentation, brand mark, footer icons).
@@ -174,10 +182,12 @@ Command palette: already Spotlight-like (borderless input, `rounded-lg` items, f
 
 Draft hero (chat/DraftHeroHeadline.tsx:51-68): `text-3xl tracking-tight font-normal` over a centered composer is already keynote-like. Keep.
 
----------------------------------------------------------------------------
+---
+
 ## 5. Change list by delivery mechanism
 
 ### 5.1 TOKEN / theme-CSS only (no component edits)
+
 - Radius scale: `--radius`, `--control-radius` (index.css:1220, 110).
 - Neutral ramp, off-black dark, desaturated `--primary`, flattened `--info / --success / --warning` tokens (index.css:1218-1339).
 - Border alpha: `--border`, `--sidebar-border`, `--input` toward transparent; hide `[data-surface-subheader]` borders.
@@ -192,6 +202,7 @@ Draft hero (chat/DraftHeroHeadline.tsx:51-68): `text-3xl tracking-tight font-nor
 - Hover and active fills for rows and tab chips via `--sidebar-row-*`, `--contrast-*`.
 
 ### 5.2 CONFIG (settings defaults in packages/contracts/src/settings.ts)
+
 - `toolCallVisibility`: `hideSuccessful` (not `zen`; see 3).
 - `boringSidebarEnabled`: true (line 567), `boringSidebarMultilineRows`, `sidebarRowLayout` (595).
 - `environmentIdentificationMode`: off. `sidebarWorkingShelfEnabled` as desired.
@@ -201,6 +212,7 @@ Draft hero (chat/DraftHeroHeadline.tsx:51-68): `text-3xl tracking-tight font-nor
 - `diffColorScheme`: muted.
 
 ### 5.3 COMPONENT (ordered by leverage)
+
 1. ui/button.tsx:8-70: variant maps (default, outline, ghost, ghost-muted, destructive; 21 variants/sizes). One file affects about 900 call sites.
 2. ui/badge.tsx: variants (40 call sites).
 3. Status presentation: Sidebar.logic.ts:878-883, 1272-1388; ThreadStatusIndicators.tsx:1040, 1143-1299, 1364-1370; sidebar/SidebarThreadRow.tsx:660-670, 936-1009, 964; sidebar/SidebarProjectFolderHeader.tsx:19-24. Unify to one status resolver.
@@ -213,7 +225,8 @@ Draft hero (chat/DraftHeroHeadline.tsx:51-68): `text-3xl tracking-tight font-nor
 10. ui/input.tsx, switch.tsx, checkbox.tsx, kbd.tsx, menu.tsx:69, toast.tsx shadow/border classes.
 11. Branding strings (see 6).
 
----------------------------------------------------------------------------
+---
+
 ## 6. Branding hardcodes (white-label to "Dynamic")
 
 - `APP_BASE_NAME = "T3 Code"` (branding.ts:22).
@@ -221,14 +234,16 @@ Draft hero (chat/DraftHeroHeadline.tsx:51-68): `text-3xl tracking-tight font-nor
 - `T3Wordmark` / `T3AppIcon` components; sidebar brand with the literal "Code" (sidebar/SidebarChrome.tsx:173-204); brand link `aria-label` "T3 Code home".
 - Assistant heading sr-only "T3 Code" (chat/TimelineAssistantRows.tsx:53; `MessageAuthorHeading`, TimelineRowParts.tsx:10-12); guest attribution "Sent by T3 Code" (chat/TimelineUserMessageRow.tsx:1031-1038).
 - Built-in theme names (themePalettes.ts:246 T3_CHAT, etc.).
-All COMPONENT/string edits; none affect structure.
+  All COMPONENT/string edits; none affect structure.
 
----------------------------------------------------------------------------
+---
+
 ## 7. Stable DOM structure the design must keep
 
 Selectors below were verified in the code; tests, Electron shell behavior, and the theme/CSS sandbox rely on them.
 
 Shell and sidebar
+
 - `[data-slot=sidebar-wrapper]` > `[data-slot=sidebar]` with `data-app-sidebar`, `role=navigation`, `aria-label="Threads"` (AppSidebarLayout.tsx:476-517); `data-slot=sidebar-container | sidebar-inner | sidebar-rail | sidebar-gap`; `main[data-slot=sidebar-inset]`.
 - `data-sidebar=header | content | group | footer | menu | menu-item | menu-button | trigger | rail`.
 - Thread rows: `li[data-thread-item][data-sidebar-section]` > `div[role=button][data-sidebar-row][data-sidebar-parent]`; `data-testid` = `sidebar-row-card | sidebar-row-slim | sidebar-row-folder | sidebar-row-outline`.
@@ -236,32 +251,40 @@ Shell and sidebar
 - Search: `#sidebar-thread-search-results` (`role=listbox`), input `role=combobox`.
 
 Chat column and header
+
 - `[data-chat-column]`, `header[data-chat-header]`, `[data-panel-layout-controls]`, `[data-workspace-titlebar-controls]`, `[data-thread-panel-toggle]`, `[data-thread-title-chevron]`, `[data-thread-details-card]`, `[data-thread-details-panel=inline|popover]`, `data-workspace-area`, `data-workspace-focus-key`.
 - Header height token `--workspace-topbar-height` (52px) is shared with the right-panel tab bar; keep both in sync.
 
 Timeline
+
 - `[data-timeline-root]`, `[data-timeline-row-id]`, `[data-timeline-row-kind]` (work, work-live, work-toggle, thinking, turn-fold, attempt-fold, message, assistant-meta, proposed-plan, html-render, sent-message, viewed-images, mcp-app, working, worktree-setup, event), `[data-message-id]`, `[data-message-role]`, `[data-user-message-bubble]`, `[data-user-message-attribution]`, `[data-work-entry-id]`, `[data-v2-item-type]`, `[data-thread-find-text]`, `[data-assistant-citation-source]`.
 - Row wrapper uses `.group/assistant` for hover reveal; `role="separator"` compaction row (MessagesTimeline.tsx:2124-2142).
 - Markdown classes: `.chat-markdown`, `.chat-markdown-codeblock`, `.chat-markdown-codeblock-header`, `.chat-markdown-shiki`, `.user-message-markdown`, `.composer-tiptap`.
 
 Composer
+
 - `[data-chat-composer-overlay | stack | form | main-surface | surface | body | footer | actions | controls | resting-controls | primary-actions-compact | dictation-level]`, `[data-slot=composer-shell | composer-host | composer-context-strip]`, `[data-testid=composer-editor]`, `data-composer-shortcut`, `data-composer-control-label`, `data-resting-block`.
 
 Right panel
+
 - `[data-right-panel-tabbar]`, `[data-right-panel-tab-list]`, `[data-active-tab]`, `[data-selected-tab]`, `[data-right-panel-surface-content]`, `[data-surface-subheader]`, `[data-preview-panel-mode]`, `data-surface-launcher-keys`.
 
 Settings and primitives
+
 - `[data-slot=settings-group | settings-row]`, `data-settings-page-scroll`.
 - `data-slot=button | badge | menu-popup | popover-popup | select-popup | dialog-popup | tooltip-trigger | scroll-area-viewport | command-item | command-footer`.
 
 Theme / appearance
+
 - `html[data-theme-id]`, `.dark` on html, `:root[data-chat-width]`.
 
 Accessibility and Electron
+
 - Status elements keep `role=status` / `role=img` with aria-labels (status redesign must not drop them).
 - `.drag-region` and `[-webkit-app-region:no-drag]`; `data-drag-region-clipped-no-drag`. The frameless titlebar relies on these; do not wrap or reparent header controls.
 
----------------------------------------------------------------------------
+---
+
 ## 8. Risks and open questions
 
 - `boringSidebarEnabled` is a Labs / beta flag (default false, settings.ts:567); making it the default needs a decision and a QA pass. It provides the projects > threads structure the brief wants.
