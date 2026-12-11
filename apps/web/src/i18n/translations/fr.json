@@ -6347,7 +6347,7 @@
   "6d29eb163aa86dc7": ["Expire dans ", ["duration"]],
   "33097b99f6ffff3b": "Le fichier n’est pas disponible sur cet ordinateur.",
   "5e082ee6394012c0": "Impossible de faire glisser le fichier",
-  "e053282fe38fdc95": "Versions incompatibles. Essayez d’aligner le client et le serveur sur la même version de T3 Code.",
+  "5c17df34b2dce7dd": "Versions incompatibles. Essayez d’aligner le client et le serveur sur la même version de Dynamic.",
   "5a9071da109c45cb": "Ce fichier de thème n’est pas un JSON valide.",
   "891e0ec4c7b45484": "Thème VS Code",
   "a7bcc4ed3e4e3383": "Ce thème VS Code n’a pas de couleur « editor.background » ; impossible d’en dériver une palette.",
@@ -6422,8 +6422,8 @@
   "71ef516a6e88d519": "Impossible de charger la clé de preuve DPoP.",
   "3f9563182b529c14": "Impossible de signer la preuve DPoP.",
   "ff1dd4ea3170126c": "Impossible de vérifier la disponibilité du client relais.",
-  "a70625f38285bc8f": [
-    "T3 Code ne peut pas installer automatiquement le client relais sur ",
+  "5b84181283ca6256": [
+    "Dynamic ne peut pas installer automatiquement le client relais sur ",
     ["platform"],
     "-",
     ["arch"],
@@ -7479,9 +7479,9 @@
   "809d74fd98dd8b0f": "Basculer sur une branche de fonctionnalité et continuer",
   "cfb1a85746fe42a4": "Ajout de l’étoile…",
   "567b7f461cf778d0": "Merci pour l’étoile !",
-  "db949852ac5b4c41": "Ça aide vraiment T3 Code à grandir.",
+  "542f7337ae77cb98": "Ça aide vraiment Dynamic à grandir.",
   "3c5be802ccc64b05": "Ouvrir GitHub",
-  "dd3a8796f47ecdb8": "Vous aimez T3 Code ?",
+  "1b9cb81c79bc481d": "Vous aimez Dynamic ?",
   "99020a2649fd8ba8": "Donnez-nous une étoile sur GitHub pour nous le faire savoir !",
   "0bd1b8f50cb4b363": "Mettre une étoile sur GitHub",
   "a9c009ddc444e832": "Ignorer",
@@ -7958,8 +7958,8 @@
   "a44c52a5872e5f6a": "Impossible de copier la commande de mise à jour dans le presse-papiers.",
   "d301890d58e8e79d": "L’API Presse-papiers n’est pas disponible pour copier la commande de relance.",
   "2bf4d5fc40e2f0fa": "Impossible de copier la commande de relance dans le presse-papiers.",
-  "5212684812814585": [
-    "Mettre à jour les apps desktop T3 Code sur ",
+  "a95bd5dd3ce0833a": [
+    "Mettre à jour les apps desktop Dynamic sur ",
     ["servers"],
     " ? Elles vont se fermer et se relancer sur ces machines."
   ],
@@ -7981,8 +7981,8 @@
     "` en utilisant la même sous-commande et les mêmes options. Cela ne met pas à jour une commande t3 installée."
   ],
   "bb3c0629dd10fa7b": "Impossible de copier la commande de mise à jour",
-  "1b9a7ec8537ef018": [
-    "Mettre à jour l’app desktop T3 Code qui fait tourner ",
+  "f010da40b8751ff3": [
+    "Mettre à jour l’app desktop Dynamic qui fait tourner ",
     ["serverLabel"],
     " ? Elle va se fermer et se relancer sur cette machine."
   ],
@@ -8664,9 +8664,9 @@
   "d8b012879dd4aea8": ["Image jointe, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Contexte indisponible, ", ["label"]],
   "37f1cbba3275d771": "Cette installation utilise la bonne architecture.",
-  "0a9ab095e055f9f1": "Ce Mac est équipé d’Apple Silicon, mais T3 Code exécute encore la version Intel sous Rosetta. Téléchargez la mise à jour disponible pour passer à la version native Apple Silicon.",
-  "f7fa423b8e364a86": "Ce Mac est équipé d’Apple Silicon, mais T3 Code exécute encore la version Intel sous Rosetta. Redémarrez pour installer la version Apple Silicon téléchargée.",
-  "8f474b265b1c1c18": "Ce Mac est équipé d’Apple Silicon, mais T3 Code exécute encore la version Intel sous Rosetta. La prochaine mise à jour de l’app la remplacera par la version native Apple Silicon.",
+  "53e5750adb3c1627": "Ce Mac est équipé d’Apple Silicon, mais Dynamic exécute encore la version Intel sous Rosetta. Téléchargez la mise à jour disponible pour passer à la version native Apple Silicon.",
+  "d7b917cdca264259": "Ce Mac est équipé d’Apple Silicon, mais Dynamic exécute encore la version Intel sous Rosetta. Redémarrez pour installer la version Apple Silicon téléchargée.",
+  "9d3c601728af4d8e": "Ce Mac est équipé d’Apple Silicon, mais Dynamic exécute encore la version Intel sous Rosetta. La prochaine mise à jour de l’app la remplacera par la version native Apple Silicon.",
   "58403ab5a809153d": [
     "La mise à jour ",
     ["version"],
@@ -8695,12 +8695,12 @@
   "da7dbb06eb0521bc": "À jour",
   "1d45e88138b4a837": "Mise à jour prête à être téléchargée",
   "f44a122983fb1952": "Mise à jour prête à être installée",
-  "3ac5c5f3a546423a": [
+  "65ce3280bb802568": [
     "Installer la mise à jour ",
     ["version"],
-    " et redémarrer T3 Code ?\n\nToutes les tâches en cours seront interrompues. Assurez-vous d’être prêt avant de continuer."
+    " et redémarrer Dynamic ?\n\nToutes les tâches en cours seront interrompues. Assurez-vous d’être prêt avant de continuer."
   ],
-  "3675d866837f3ca0": "Installer la mise à jour et redémarrer T3 Code ?\n\nToutes les tâches en cours seront interrompues. Assurez-vous d’être prêt avant de continuer.",
+  "accc7c800986ecc3": "Installer la mise à jour et redémarrer Dynamic ?\n\nToutes les tâches en cours seront interrompues. Assurez-vous d’être prêt avant de continuer.",
   "592fa6b64e637926": "Les mises à jour automatiques ne sont pas disponibles dans cette version.",
   "21f3082feec7a4a3": "Mises à jour indisponibles",
   "785d723afe13e35d": "Rechercher des mises à jour",
@@ -8844,9 +8844,9 @@
     ["label"],
     ", une autre machine. Ajoutez-la plutôt comme environnement à part entière."
   ],
-  "5931f5f876e1383d": [
+  "818580587fa81b14": [
     ["label"],
-    " exécute T3 Code ",
+    " exécute Dynamic ",
     ["serverVersion"],
     ", mais cette app desktop est en ",
     ["appVersion"],
@@ -9033,7 +9033,7 @@
     ["error"],
     " Il apparaîtra dans la barre latérale une fois ce client synchronisé."
   ],
-  "d2c9a067a5175e4c": "T3 Code n’a pas pu ajouter le projet.",
+  "72471fe0cf00df25": "Dynamic n’a pas pu ajouter le projet.",
   "fb68ae7ea4686b5e": "Connectez l’environnement sélectionné et réessayez.",
   "12c17fc60b42a941": ["Connectez ", ["environment"], " et réessayez."],
   "03a98c96b3759e56": [["title"], " sur l’environnement actuel"],
@@ -9076,7 +9076,7 @@
     ["command"],
     " dans un terminal sur cette machine."
   ],
-  "540d71acaee1e158": "T3 Code n’a pas pu ouvrir de nouveau fil.",
+  "9af9bafd0d24fe0d": "Dynamic n’a pas pu ouvrir de nouveau fil.",
   "6e01e12de3f3f856": "Cette machine ne peut pas démarrer de fils sans projet.",
   "2154e532c4f5d9e7": "Lancement du tri…",
   "d8110806b37e275e": "Impossible de créer le fil",
@@ -9400,7 +9400,7 @@
     " pour modifier ses paramètres."
   ],
   "886648d451e3a22e": "L’aperçu est réservé à l’app desktop",
-  "5941315e5a7107f4": "Ouvrez T3 Code dans l’app desktop pour utiliser l’aperçu intégré.",
+  "c571197c84b3b61d": "Ouvrez Dynamic dans l’app desktop pour utiliser l’aperçu intégré.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -9573,8 +9573,8 @@
   ],
   "c54cc9c75db9dc58": "N’approuvez qu’une connexion que vous venez de lancer.",
   "e9f4b93c4ec30453": "Code de connexion",
-  "33194f3e1b80f838": [
-    "Obtenez-en un via Utiliser T3 Code dans une autre app (MCP), Paramètres → Partage et accès, ou",
+  "416ef104027e2756": [
+    "Obtenez-en un via Utiliser Dynamic dans une autre app (MCP), Paramètres → Partage et accès, ou",
     " ",
     {
       "t": "code",
@@ -12212,7 +12212,7 @@
   "8b883c038d6b98a6": "Impossible de refuser la machine",
   "d87189f4efe88d9a": "Réessayez dans un instant.",
   "cd54512f1e4f9f95": "Machines en attente d'ajout",
-  "d0f0ffdbc8828415": [
+  "6214c194ffa1ecee": [
     "Indiqué : ",
     {
       "i": 1,
@@ -12223,7 +12223,7 @@
       "i": 2,
       "v": "v"
     },
-    ", T3 Code ",
+    ", Dynamic ",
     {
       "i": 3,
       "v": "v"
@@ -12256,14 +12256,14 @@
   "cc1b93a186ef9ecd": "Validation de l’exécutable",
   "3d8d39f959fa89d0": "Activation de l’installation",
   "3b60fb128c3c1e17": "Installer le client relais ?",
-  "cf6558acffa20924": "T3 Code prépare cet environnement pour un accès sécurisé via T3 Connect.",
-  "c9916e8ceda11dc2": "T3 Code a besoin du client relais pour rendre cet environnement disponible via T3 Connect.",
+  "9850386a9e195a3a": "Dynamic prépare cet environnement pour un accès sécurisé via T3 Connect.",
+  "2e7282cf2547fce4": "Dynamic a besoin du client relais pour rendre cet environnement disponible via T3 Connect.",
   "6ea64dac7a097177": [["step"], " sur ", ["total"]],
   "8ad71d41ce8a808e": "Progression de l’installation du client relais",
-  "2eadb8e0944eeee6": "Gardez T3 Code ouvert pendant l’installation du client relais.",
+  "89989b35ef39651c": "Gardez Dynamic ouvert pendant l’installation du client relais.",
   "0932e0330e2f409d": "Client relais géré",
-  "09e245b0d699fee4": [
-    "T3 Code va télécharger et installer la version",
+  "9d93efc16c473f74": [
+    "Dynamic va télécharger et installer la version",
     " ",
     {
       "i": 1,
@@ -12315,7 +12315,7 @@
   "be40f211fbbc30c2": "Échec de la demande de vérification SSH.",
   "525b4957642458df": "Cette demande de vérification SSH a expiré. Essayez de vous reconnecter.",
   "f76ea65218a25f9f": "Vérification SSH requise",
-  "cfbb06329c48922a": [
+  "be4332612faa3c48": [
     "Saisissez le mot de passe ou le code de vérification demandé par",
     " ",
     {
@@ -12326,7 +12326,7 @@
         "v": "v"
       }
     },
-    ". T3 Code transmet votre réponse au processus SSH local et la garde en mémoire pour la réutiliser avec cet hôte. T3 Code ne l’écrit pas sur le disque."
+    ". Dynamic transmet votre réponse au processus SSH local et la garde en mémoire pour la réutiliser avec cet hôte. Dynamic ne l’écrit pas sur le disque."
   ],
   "1c26f62937f27d39": "Des clés SSH peuvent remplacer un mot de passe, mais votre serveur peut toujours exiger un code de vérification.",
   "542ef10ed251b050": "Délai dépassé pour la commande de pliage.",
@@ -13196,6 +13196,7 @@
   "29d8b88c443dab1f": "Mises à jour récemment",
   "b09ad1ea73a1d76c": "Plus récents",
   "ee07a37a7d4fa36f": "Le chargement de la page suivante a échoué.",
+  "6d03cec5c773c6fe": "Mettez à jour le serveur Dynamic de cet environnement pour parcourir les tickets.",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -13232,6 +13233,7 @@
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Accès",
   "11940688ec3a7047": "Connexion",
+  "a39762628081f311": "Utiliser Dynamic dans une autre app (MCP)",
   "f5ccb1b5c018dcf4": "Connectez-vous d’abord à un environnement.",
   "035b7343f23df8b2": "T3 Connect n’est pas disponible dans cette version.",
   "3086b6040d9dca6a": "Que peut faire l’app ?",
@@ -13257,7 +13259,7 @@
     ". Chaque app nécessite toujours votre approbation."
   ],
   "0433d09e488ada99": ["Connectez-vous d’abord à ", ["environment"], "."],
-  "dfeb121b3d5b58c6": ["Mettez à jour T3 Code sur ", ["environment"]],
+  "0d014a37ee1bfb27": ["Mettez à jour Dynamic sur ", ["environment"]],
   "77270e69fabec88c": [
     "Cet appareil a besoin de l’autorisation Voir le relais sur ",
     ["environment"],
@@ -13299,8 +13301,8 @@
   "9ec433045537acfc": "Vérifier à nouveau",
   "88f60e3d23ebcdd8": "Vérification de T3 Connect…",
   "5492129175e04f8d": "Votre compte T3 Connect n’a plus de tunnels.",
-  "303d2bfe3f92dfd1": [
-    "Redémarrez T3 Code sur ",
+  "283c6858ac307ae0": [
+    "Redémarrez Dynamic sur ",
     {
       "i": 1,
       "v": "v"
@@ -13868,23 +13870,23 @@
   "38227f5b6b4c543f": "Ouvrir ce prompt",
   "167cf684e9d85641": "Il s’ouvre en brouillon. Rien ne s’exécute tant que vous n’appuyez pas sur Envoyer.",
   "7c0f0bd5e505a698": "Ouvrir ce fil",
-  "f66c1ed8d17e4dd5": "Il s’ouvre dans T3 Code si vous êtes connecté à la machine sur laquelle il tourne.",
+  "2a3e47d9ffe7cbb0": "Il s’ouvre dans Dynamic si vous êtes connecté à la machine sur laquelle il tourne.",
   "cbc73ea0c2e9b6cb": "Ouvre l’un de vos fils.",
   "368639f5fb5b6e49": ["Pull request ", ["pullRequest"]],
   "b70691c3397cbb6f": ["Dépôt ", ["repository"]],
   "cd186c9e57ca07aa": ["Modèle ", ["model"]],
-  "69ece49dd9a80d0f": [
+  "d4d33bee2bbff160": [
     [
       "count",
       "plural",
       {
         "one": [
-          "T3 Code a supprimé ",
+          "Dynamic a supprimé ",
           ["count"],
           " caractère caché. Lisez le prompt avant de l’envoyer."
         ],
         "other": [
-          "T3 Code a supprimé ",
+          "Dynamic a supprimé ",
           ["count"],
           " caractères cachés. Lisez le prompt avant de l’envoyer."
         ]
@@ -13895,7 +13897,7 @@
   "60abb7032bfcfda5": "Ouvrir dans l’app desktop",
   "74da45ffb53c3ab1": "Ce prompt contenait des caractères cachés, il est peut-être malveillant",
   "2053d7c11214c657": "Continuer ici",
-  "5765f408ae142259": "Obtenir T3 Code",
+  "eb0c77b14c5e6207": "Obtenir Dynamic",
   "d2e48075c05360e5": "Mémoriser mon choix",
   "f3498c9e655a4498": [
     "Le lien demandait ",
@@ -13910,7 +13912,7 @@
     " ne propose pas ici ; son modèle par défaut est donc utilisé."
   ],
   "4b20f4873b1cf837": "Aucune de vos machines ne peut démarrer de fil sans projet pour le moment.",
-  "fb8af8e37b486a3b": "Cette machine ne peut pas cloner depuis un lien. Mettez-y T3 Code à jour, ou clonez le dépôt depuis la palette de commandes.",
+  "c2cf0a04ea85d530": "Cette machine ne peut pas cloner depuis un lien. Mettez-y Dynamic à jour, ou clonez le dépôt depuis la palette de commandes.",
   "d15324f768b3e25e": "Le clonage a démarré, mais son projet n’est pas apparu.",
   "59be9c259fa76f57": ["Clonage de ", ["repository"]],
   "1fe57bd1a1dcff23": "Ouvrez à nouveau ce lien une fois le clonage terminé.",
@@ -15569,7 +15571,7 @@
   "a29603c0eaad2794": "Rechercher des pull requests, ou label:bug",
   "15ee8bc75c1646fe": "Sélectionnez d’abord une pull request",
   "73b5306b70c02abc": "Chargement des pull requests…",
-  "7b70b87449bbc2ac": "Mettez à jour vos serveurs T3 Code pour parcourir les pull requests.",
+  "bddee924f6c1d792": "Mettez à jour vos serveurs Dynamic pour parcourir les pull requests.",
   "afacf4f25b6a2a2a": [["error"], " Affichage des dernières pull requests chargées."],
   "0dbb6316a2cd3f42": "Mise à jour des pull requests",
   "46980a32845968e2": "Chargement d’autres éléments",
@@ -22531,13 +22533,13 @@
   "e7bc1ae8c3cc7ad1": [["step"], ", étape ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", étape ", ["number"]],
   "8d802467f2a7f93b": "Afficher l’utilisation des agents ?",
-  "7722abfa18e471c0": "T3 Code lit ces données pour chaque agent, sur tout le système. Choisissez les agents à autoriser.",
+  "5b0e4d9a1e154150": "Dynamic lit ces données pour chaque agent, sur tout le système. Choisissez les agents à autoriser.",
   "d0eb90f0a42166b7": "Ne pas autoriser",
   "c23c1f8ee3808edb": "Autoriser",
   "bdce0ad68690fdc1": "Lit son historique de sessions, ainsi que sa connexion pour rattacher les limites à votre compte et demander à Anthropic vos crédits de réinitialisation.",
   "693a46777fff9c2c": "Lit sa base de données d’utilisation, ainsi que sa clé Go pour demander à OpenCode vos limites Go.",
   "642b2fc0473884a4": "Lit son historique de conversations, ainsi que sa connexion pour demander à Google vos limites.",
-  "c28218a21b0c1bc4": "Demande à Grok Build l’utilisation de votre compte, avec la clé d’API fournie à T3 Code.",
+  "6bf5e6773e823a0e": "Demande à Grok Build l’utilisation de votre compte, avec la clé d’API fournie à Dynamic.",
   "dd05e52097323d6a": "Lit son historique de sessions.",
   "7c9ec5cf59c9dbda": "En avance : consommation plus rapide que l’écoulement de la fenêtre",
   "5c8b7faca2aff2b3": "Au rythme de la fenêtre",
@@ -22631,7 +22633,7 @@
       "v": "v"
     }
   ],
-  "2bebb2c9c65ced7b": "T3 Code ne peut pas afficher les limites des connexions ChatGPT. Consultez votre utilisation dans ChatGPT ou utilisez une connexion par abonnement Codex CLI pour voir les limites ici.",
+  "bb29e90818e96d65": "Dynamic ne peut pas afficher les limites des connexions ChatGPT. Consultez votre utilisation dans ChatGPT ou utilisez une connexion par abonnement Codex CLI pour voir les limites ici.",
   "8bd6f07136317c8f": "Aucun fournisseur des environnements sélectionnés ne signale de limites d’abonnement.",
   "d57eef71f53204b9": "Coût",
   "794c799ae95f95cd": "Sans prix",
@@ -23283,7 +23285,7 @@
   "16f1a3f1b6ae2035": "Ce fil n’existe plus.",
   "4963c6955bddfb92": "Chargement du fil…",
   "11dd359b78813cb2": "Fil d’Ariane des workflows",
-  "6dee991a67aeabcf": "Environnement",
+  "a25d3e293e4052f7": "Environnement",
   "1cc2901cea59419c": "Affichage des workflows",
   "5a91caa9e89d9378": "Définitions",
   "97c2f81dfd3f97c7": "Les workflows sont désactivés",
