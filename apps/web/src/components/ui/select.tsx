@@ -30,9 +30,9 @@ const selectTriggerVariants = cva(
     variants: {
       variant: {
         default:
-          "w-full min-w-36 border-transparent bg-fill-3 text-foreground pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 hover:bg-fill-2 data-pressed:bg-fill-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 aria-invalid:border-destructive/64 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='text-'])]:text-label-2",
+          "w-full min-w-36 border-transparent bg-fill-3 text-foreground pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 hover:bg-fill-2 data-pressed:bg-fill-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive/64 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='text-'])]:text-label-2",
         ghost:
-          "border-transparent text-label-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 data-pressed:bg-fill-2 [:hover,[data-pressed]]:bg-fill-3 [:hover,[data-pressed]]:text-foreground",
+          "border-transparent text-label-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-pressed:bg-fill-2 [:hover,[data-pressed]]:bg-fill-3 [:hover,[data-pressed]]:text-foreground",
       },
       size: {
         compact:

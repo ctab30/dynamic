@@ -38,6 +38,13 @@ html:not([data-window-active="false"])
   }
 }
 
+/* The quiet dark selection (#464646) dims label-2 below 4.5:1, so secondary text lifts to 70%. */
+.dark [data-sidebar-selected] {
+  --label-2: rgb(255 255 255 / 70%);
+  --muted-foreground: rgb(255 255 255 / 70%);
+  --sidebar-muted-foreground: rgb(255 255 255 / 70%);
+}
+
 /* Footer utilities: Settings stays at rest; the rest fade in, in slots that stay reserved, while
    the footer is hovered or holds focus. Touch screens have no hover, so they always show. */
 [data-sidebar-utilities] [data-sidebar-reveal] {

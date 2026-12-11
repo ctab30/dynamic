@@ -143,7 +143,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --workspace-controls-right: calc(env(safe-area-inset-right) + 0.75rem);
   --workspace-native-controls-inset: 0px;
   --workspace-titlebar-scroll-fade-height: 1.5rem;
-  --chat-content-max-width: 46rem;
+  /* The doctrine's 46em measure of 13px read text (598px), rounded to the F1 frame's 624px. */
+  --chat-content-max-width: 39rem;
   --html-preview-max-width: var(--chat-content-max-width);
   --thread-details-panel-width: 17.5rem;
   /* The prompt on phones: iOS zooms into any input under 16px on focus. */
@@ -338,6 +339,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-caution: var(--caution);
   --shadow-float: var(--elevation-float);
   --shadow-glass: var(--elevation-glass);
+  /* Small glass controls: the specular rim plus the glass lift. */
+  --shadow-glass-control: var(--glass-rim), var(--elevation-glass);
   --shadow-drag: var(--elevation-drag);
   /* The macOS type ramp in rem, so the interface font size setting still scales it.
      Registered with tailwind-merge in lib/utils.ts. */
@@ -1101,7 +1104,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --destructive: var(--error);
   --border: var(--sep);
   --input: var(--sep);
-  /* Opaque, so ring-ring/50 gives the doctrine's 50% focus ring. */
+  /* Solid, so a 2px focus ring clears 3:1 on every surface (R3). */
   --ring: rgb(0 103 244);
   --destructive-foreground: var(--error-foreground);
   --info: #0068da;
@@ -1109,10 +1112,11 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   /* Read aloud: a soft wash on the block being read and a strong one on the spoken word. */
   --read-aloud-block: color-mix(in srgb, var(--info) 9%, transparent);
   --read-aloud-word: color-mix(in srgb, var(--info) 32%, transparent);
-  /* Messages from a guest link, and the sidebar Request status. */
-  --guest: var(--color-fuchsia-500);
-  --guest-foreground: var(--color-fuchsia-600);
-  --guest-surface: color-mix(in srgb, var(--guest) 14%, var(--message-surface));
+  /* Messages from a guest link, and the sidebar Request status: neutral, their glyph tells them
+     apart (R1 hue budget). */
+  --guest: var(--label-2);
+  --guest-foreground: var(--label-2);
+  --guest-surface: var(--message-surface);
   --success: #008932;
   --success-foreground: #008932;
   --warning: var(--caution);
@@ -1155,7 +1159,6 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --info-foreground: #419cff;
     --read-aloud-block: color-mix(in srgb, var(--info) 22%, transparent);
     --read-aloud-word: color-mix(in srgb, var(--info) 55%, transparent);
-    --guest-foreground: var(--color-fuchsia-300);
     --success: #30d158;
     --success-foreground: #30d158;
     --warning-surface: color-mix(in srgb, var(--warning) 16%, transparent);
@@ -1268,10 +1271,22 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --sep: rgb(0 0 0 / 30%);
     --system-accent: #1e6ef4;
 
+    /* Glass turns opaque with a rim, so controls never sit on blurred content. */
+    --glass-fill: var(--glass-opaque-fill);
+    --glass-thick-fill: var(--glass-opaque-fill);
+    --glass-filter: none;
+    --glass-thick-filter: none;
+    --glass-blur: 0px;
+    --glass-rim: 0 0 0 1px var(--label-2);
+    --elevation-glass: 0 0 0 1px var(--label-2);
+
     @variant dark {
       --label-2: rgb(255 255 255 / 70%);
       --sep: rgb(255 255 255 / 35%);
       --system-accent: #5cb8ff;
+      --glass-thick-fill: var(--glass-opaque-fill);
+      --glass-rim: 0 0 0 1px var(--label-2);
+      --elevation-glass: 0 0 0 1px var(--label-2);
     }
   }
 }
@@ -1280,6 +1295,23 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 @supports (color: AccentColor) {
   :root.electron {
     --system-accent: AccentColor;
+  }
+}
+
+/* Every accent role follows the user's macOS accent: lightness moves until text and the white
+   label pass 4.5:1, hue and chroma stay (doctrine §3.4). */
+@supports (color: oklch(from AccentColor l c h)) {
+  :root.electron {
+    --accent-fill: oklch(from AccentColor min(l, 0.55) c h);
+    --accent-text: oklch(from AccentColor min(l, 0.52) c h);
+    --ring: oklch(from AccentColor min(l, 0.6) c h);
+    --focus-ring: oklch(from AccentColor l c h / 50%);
+
+    @variant dark {
+      --accent-fill: oklch(from AccentColor min(l, 0.52) c h);
+      --accent-text: oklch(from AccentColor max(l, 0.72) c h);
+      --ring: oklch(from AccentColor max(l, 0.7) c h);
+    }
   }
 }
 

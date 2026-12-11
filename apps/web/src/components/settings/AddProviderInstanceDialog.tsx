@@ -117,7 +117,7 @@ function ProviderOptionGrid({
         <RadioPrimitive.Root
           key={option.driverKind}
           value={option.driverKind}
-          className="relative flex cursor-pointer items-center gap-3 rounded-lg bg-fill-3 px-3 py-3 text-left text-muted-foreground outline-none hover:bg-fill-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 data-checked:text-foreground data-checked:ring-2 data-checked:ring-inset data-checked:ring-system-accent"
+          className="relative flex cursor-pointer items-center gap-3 rounded-lg bg-fill-3 px-3 py-3 text-left text-muted-foreground outline-none hover:bg-fill-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-checked:text-foreground data-checked:ring-2 data-checked:ring-inset data-checked:ring-system-accent"
         >
           <ProviderInstanceIcon
             driverKind={option.driverKind}

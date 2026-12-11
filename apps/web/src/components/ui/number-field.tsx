@@ -31,7 +31,7 @@ export function NumberFieldGroup({
   return (
     <NumberFieldPrimitive.Group
       className={cn(
-        "relative flex w-full justify-between rounded-md border border-sep bg-background not-dark:bg-clip-padding text-base text-foreground focus-within:ring-[3px] focus-within:ring-inset focus-within:ring-ring/50 has-aria-invalid:border-destructive/60 has-autofill:bg-foreground/4 focus-within:has-aria-invalid:ring-destructive/24 data-disabled:pointer-events-none data-disabled:opacity-64 sm:text-sm dark:bg-fill-4 dark:has-autofill:bg-foreground/8 contrast-more:border-label-2 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "relative flex w-full justify-between rounded-md border border-sep bg-background not-dark:bg-clip-padding text-base text-foreground focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring has-aria-invalid:border-destructive/60 has-autofill:bg-foreground/4 focus-within:has-aria-invalid:ring-destructive/24 data-disabled:pointer-events-none data-disabled:opacity-64 sm:text-sm dark:bg-fill-4 dark:has-autofill:bg-foreground/8 contrast-more:border-label-2 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       data-slot="number-field-group"

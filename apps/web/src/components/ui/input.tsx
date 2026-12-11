@@ -62,7 +62,7 @@ function Input({
         cn(
           !unstyled &&
             // An unfilled field with the one hairline (doctrine R8) and the system focus ring.
-            "relative inline-flex w-full rounded-md border border-sep bg-background not-dark:bg-clip-padding text-base text-foreground has-focus-visible:has-aria-invalid:ring-destructive/24 has-aria-invalid:border-destructive/60 has-autofill:bg-foreground/4 has-disabled:opacity-64 has-focus-visible:ring-[3px] has-focus-visible:ring-inset has-focus-visible:ring-ring/50 sm:text-sm dark:bg-fill-4 dark:has-autofill:bg-foreground/8 contrast-more:border-label-2",
+            "relative inline-flex w-full rounded-md border border-sep bg-background not-dark:bg-clip-padding text-base text-foreground has-focus-visible:has-aria-invalid:ring-destructive/24 has-aria-invalid:border-destructive/60 has-autofill:bg-foreground/4 has-disabled:opacity-64 has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-ring sm:text-sm dark:bg-fill-4 dark:has-autofill:bg-foreground/8 contrast-more:border-label-2",
           font === "mono" && "font-mono tabular-nums",
           className,
         ) || undefined

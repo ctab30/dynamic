@@ -6,7 +6,7 @@ import type * as React from "react";
 import { cn } from "~/lib/utils";
 
 const buttonVariants = cva(
-  "[--control-icon-color:currentColor] [&_svg]:-mx-0.5 relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[var(--control-radius)] border font-normal text-base outline-none before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--control-radius)-1px)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-64 aria-disabled:cursor-not-allowed aria-disabled:opacity-64 sm:text-sm [&_svg:not([class*='text-'])]:text-[var(--control-icon-color)] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "[--control-icon-color:currentColor] [&_svg]:-mx-0.5 relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[var(--control-radius)] border font-normal text-base outline-none before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--control-radius)-1px)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 aria-disabled:cursor-not-allowed aria-disabled:opacity-64 sm:text-sm [&_svg:not([class*='text-'])]:text-[var(--control-icon-color)] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     defaultVariants: {
       size: "default",
@@ -49,9 +49,9 @@ const buttonVariants = cva(
       },
       variant: {
         // The region's one prominent action: a flat accent fill, darker while pressed, and a plain
-        // fill in a window that is not key.
+        // fill in a window that is not key or while it cannot act (never a washed-out accent).
         default:
-          "border-transparent bg-primary text-primary-foreground [:active,[data-pressed]]:bg-[color-mix(in_srgb,var(--primary)_86%,black)] in-data-[window-active=false]:bg-fill-1 in-data-[window-active=false]:text-foreground",
+          "border-transparent bg-primary text-primary-foreground [:active,[data-pressed]]:bg-[color-mix(in_srgb,var(--primary)_86%,black)] in-data-[window-active=false]:bg-fill-1 in-data-[window-active=false]:text-foreground disabled:bg-fill-1 disabled:text-label-2 disabled:opacity-100",
         // An alert fill is for destructive confirmations only.
         destructive:
           "border-transparent bg-destructive text-white [:active,[data-pressed]]:bg-[color-mix(in_srgb,var(--destructive)_86%,black)]",
