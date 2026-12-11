@@ -254,7 +254,10 @@ function CommandItem({
   return (
     <AutocompleteItem
       className={cn(
-        "rounded-lg py-1.5 data-selected:bg-fill-3 data-highlighted:bg-primary data-highlighted:text-primary-foreground data-highlighted:[&_*]:text-primary-foreground [&[data-highlighted][data-selected]]:bg-primary [&[data-highlighted][data-selected]]:text-primary-foreground",
+        "rounded-lg py-1.5 data-selected:bg-fill-3",
+        // A row the palette tracks itself ignores the primitive's highlight, its descendants included.
+        active === undefined &&
+          "data-highlighted:bg-primary data-highlighted:text-primary-foreground data-highlighted:[&_*]:text-primary-foreground [&[data-highlighted][data-selected]]:bg-primary [&[data-highlighted][data-selected]]:text-primary-foreground",
         active &&
           "forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText]! forced-colors:forced-color-adjust-none forced-colors:[&_*]:text-[HighlightText]! forced-colors:[&_[data-slot=kbd]]:bg-transparent!",
         active !== undefined &&
@@ -263,6 +266,8 @@ function CommandItem({
         className,
       )}
       data-active={active || undefined}
+      // Read by AutocompleteItem: a tracked row keeps its own text colors under the primitive's highlight.
+      data-tracked={active !== undefined || undefined}
       data-slot="command-item"
       {...props}
     />

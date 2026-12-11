@@ -125,7 +125,7 @@ function AutocompleteItem({ className, children, ...props }: AutocompletePrimiti
   return (
     <AutocompletePrimitive.Item
       className={cn(
-        "flex min-h-8 cursor-default select-none items-center gap-2 rounded-md px-2.5 py-0.5 text-base outline-none data-disabled:pointer-events-none data-selected:bg-fill-3 data-selected:text-foreground data-highlighted:bg-primary data-highlighted:text-primary-foreground data-highlighted:[&_*]:text-primary-foreground data-disabled:opacity-64 sm:min-h-6 sm:text-sm [&_svg:not([class*='text-'])]:text-label-2",
+        "flex min-h-8 cursor-default select-none items-center gap-2 rounded-md px-2.5 py-0.5 text-base outline-none data-disabled:pointer-events-none data-selected:bg-fill-3 data-selected:text-foreground data-highlighted:bg-primary data-highlighted:text-primary-foreground [&[data-highlighted]:not([data-tracked])_*]:text-primary-foreground data-disabled:opacity-64 sm:min-h-6 sm:text-sm [&_svg:not([class*='text-'])]:text-label-2",
         className,
       )}
       data-slot="autocomplete-item"
