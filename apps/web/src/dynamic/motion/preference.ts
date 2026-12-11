@@ -1,7 +1,10 @@
 import * as Schema from "effect/Schema";
 
-import { readLocalStorageValue, useLocalStorage } from "../../hooks/useLocalStorage";
-import { getClientSettings } from "../../hooks/useSettings";
+import {
+  readLocalStorageValue,
+  useLocalStorage,
+  writeLocalStorageValue,
+} from "../../hooks/useLocalStorage";
 
 /** The user's choice in Settings, Dynamic, Motion. Saved on this device. */
 export const DynamicMotionSetting = Schema.Literals(["on", "reduced", "off"]);
@@ -15,21 +18,31 @@ const DEFAULT_DYNAMIC_MOTION_SETTING: DynamicMotionSetting = "on";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const REDUCED_TRANSPARENCY_QUERY = "(prefers-reduced-transparency: reduce)";
 
+/**
+ * The system's Reduce Motion always wins over a "Full" choice. The panel animation setting does
+ * not count: it is off by default to save layout work on panel resizes, not as a motion choice.
+ */
 function resolveDynamicMotionLevel(input: {
   readonly setting: DynamicMotionSetting;
   readonly prefersReducedMotion: boolean;
-  readonly panelAnimationsOn: boolean;
 }): DynamicMotionLevel {
   if (input.setting === "off") return "off";
-  if (input.setting === "reduced" || input.prefersReducedMotion || !input.panelAnimationsOn) {
-    return "reduced";
-  }
+  if (input.setting === "reduced" || input.prefersReducedMotion) return "reduced";
   return "full";
 }
 
 function readDynamicMotionSetting(): DynamicMotionSetting {
   return readLocalStorageValue(
     DYNAMIC_MOTION_STORAGE_KEY,
+    DEFAULT_DYNAMIC_MOTION_SETTING,
+    DynamicMotionSetting,
+  );
+}
+
+export function writeDynamicMotionSetting(setting: DynamicMotionSetting): void {
+  writeLocalStorageValue(
+    DYNAMIC_MOTION_STORAGE_KEY,
+    setting,
     DEFAULT_DYNAMIC_MOTION_SETTING,
     DynamicMotionSetting,
   );
@@ -52,7 +65,6 @@ export function readDynamicMotionLevel(): DynamicMotionLevel {
   return resolveDynamicMotionLevel({
     setting: readDynamicMotionSetting(),
     prefersReducedMotion: matches(REDUCED_MOTION_QUERY),
-    panelAnimationsOn: getClientSettings().panelAnimationDurationMs > 0,
   });
 }
 
