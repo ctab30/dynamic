@@ -2,6 +2,7 @@ import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { create } from "zustand";
 
+import { readDynamicSheetsCss, subscribeDynamicSheets } from "./dynamic/runtime/css";
 import { isElectron } from "./env";
 import { readAppliedThemeCss, subscribeThemeCss } from "./themeCss";
 
@@ -107,12 +108,25 @@ function mirrorDocumentStyles(child: Document): () => void {
   syncHead();
   syncRoot();
   // A theme's own CSS is a constructed sheet, which only the document that made it can use.
+  // Mod sheets follow it, as in the main window.
   const view = child.defaultView;
   const themeCopy = view ? new view.CSSStyleSheet() : null;
   const syncThemeCss = () => themeCopy?.replaceSync(readAppliedThemeCss());
-  if (themeCopy) child.adoptedStyleSheets = [themeCopy];
+  const syncDynamicCss = () => {
+    if (!view || !themeCopy) return;
+    child.adoptedStyleSheets = [
+      themeCopy,
+      ...readDynamicSheetsCss().map((css) => {
+        const copy = new view.CSSStyleSheet();
+        copy.replaceSync(css);
+        return copy;
+      }),
+    ];
+  };
+  syncDynamicCss();
   syncThemeCss();
   const stopThemeCss = subscribeThemeCss(syncThemeCss);
+  const stopDynamicCss = subscribeDynamicSheets(syncDynamicCss);
   const headObserver = new MutationObserver(syncHead);
   headObserver.observe(document.head, { childList: true, subtree: true, characterData: true });
   const rootObserver = new MutationObserver(syncRoot);
@@ -121,6 +135,7 @@ function mirrorDocumentStyles(child: Document): () => void {
     headObserver.disconnect();
     rootObserver.disconnect();
     stopThemeCss();
+    stopDynamicCss();
   };
 }
 
