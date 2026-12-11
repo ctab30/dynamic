@@ -41,6 +41,7 @@ import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUp
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { DynamicWordmark } from "../DynamicWordmark";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -187,15 +188,12 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 // The one quiet home link (plan D3): the product name as text, body 600 in label-2, no tracking.
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
-    <span
+    <DynamicWordmark
       className={cn(
-        "inline-flex min-w-0 items-center truncate text-body font-semibold",
+        "inline-flex min-w-0 items-center truncate text-body",
         onBackdrop && "text-white/80",
       )}
-    >
-      {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-      {"Dynamic"}
-    </span>
+    />
   );
 }
 

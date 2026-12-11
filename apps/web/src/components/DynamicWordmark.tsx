@@ -7,7 +7,6 @@ import { cn } from "~/lib/utils";
 export function DynamicWordmark(props: { readonly className?: string }) {
   return (
     <span className={cn("font-sans text-sm leading-none font-semibold", props.className)}>
-      {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name */}
       Dynamic
     </span>
   );
