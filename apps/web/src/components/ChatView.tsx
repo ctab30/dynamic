@@ -88,6 +88,7 @@ import { canMoveThreadWorkspaceAtom } from "../state/threadWorkspace";
 import { MissingWorkspaceWarning } from "./chat/ThreadWorkspaceDialog";
 import { ChatBannerLane } from "./chat/ChatBannerLane";
 import { DynamicSlot } from "../dynamic/slots/DynamicSlot";
+import { registerDynamicPanelHost, surfacesAtom } from "../dynamic/store";
 import { DynamicComposerPendingBar } from "../dynamic/ux/DynamicUxHost";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -219,7 +220,7 @@ import {
   selectActiveRightPanel,
   selectActiveRightPanelSurface,
   selectThreadPanelOpen,
-  registerDynamicPanelHostFor,
+  dynamicPanelSurface,
   selectThreadRightPanelState,
   useRightPanelStore,
 } from "../rightPanelStore";
@@ -1267,7 +1268,18 @@ export default function ChatView(props: ChatViewProps) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mods' panels open beside the thread on screen
   useEffect(() => {
     const ref = dynamicPanelHostKey === null ? null : parseScopedThreadKey(dynamicPanelHostKey);
-    return ref === null ? undefined : registerDynamicPanelHostFor(ref);
+    if (ref === null) return;
+    const panels = () => useRightPanelStore.getState();
+    return registerDynamicPanelHost({
+      open: (modId, panelId) => {
+        const entry = appAtomRegistry
+          .get(surfacesAtom)
+          .panels.find((panel) => panel.modId === modId && panel.panelId === panelId);
+        panels().openDynamicPanel(ref, { modId, panelId, title: entry?.title ?? panelId });
+      },
+      close: (modId, panelId) =>
+        panels().closeSurface(ref, dynamicPanelSurface({ modId, panelId, title: "" }).id),
+    });
   }, [dynamicPanelHostKey]);
   const activeEnvironmentServerBrowser = useEnvironmentSupportsServerBrowser(
     activeThreadRef?.environmentId ?? null,

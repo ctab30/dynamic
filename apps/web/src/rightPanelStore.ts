@@ -9,10 +9,8 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { useClosedViewStore } from "./closedViewStore";
-import { registerDynamicPanelHost, surfacesAtom } from "./dynamic/store";
 import { m } from "./i18n/messages";
 import { resolveStorage } from "./lib/storage";
-import { appAtomRegistry } from "./rpc/atomRegistry";
 import type { LinkedThreadTarget } from "@t3tools/client-runtime/linked-thread";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import {
@@ -141,7 +139,7 @@ export type ModPanelSurface = {
 
 export type ThreadSurface = { id: `thread:${string}`; kind: "thread"; threadId: ThreadId };
 
-const dynamicPanelSurface = (target: {
+export const dynamicPanelSurface = (target: {
   modId: string;
   panelId: string;
   title: string;
@@ -1912,22 +1910,4 @@ export function selectSelectedRightPanelSurface(
 ): RightPanelSurface | null {
   const state = selectThreadRightPanelState(byThreadKey, ref);
   return state.surfaces.find((surface) => surface.id === state.activeSurfaceId) ?? null;
-}
-
-/** Opens mods' panels in `ref`'s panel until the returned cleanup runs (ENGINE_SPEC §6.1). */
-export function registerDynamicPanelHostFor(ref: ScopedThreadRef): () => void {
-  return registerDynamicPanelHost({
-    open: (modId, panelId) => {
-      const entry = appAtomRegistry
-        .get(surfacesAtom)
-        .panels.find((panel) => panel.modId === modId && panel.panelId === panelId);
-      useRightPanelStore
-        .getState()
-        .openDynamicPanel(ref, { modId, panelId, title: entry?.title ?? panelId });
-    },
-    close: (modId, panelId) =>
-      useRightPanelStore
-        .getState()
-        .closeSurface(ref, dynamicPanelSurface({ modId, panelId, title: "" }).id),
-  });
 }
