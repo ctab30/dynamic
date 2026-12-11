@@ -61,7 +61,7 @@ function WorkLogLine({ icon, label, trailing, wrapLabel, ...lineProps }: RowCont
     <div
       {...lineProps}
       className={cn(
-        "flex min-h-6 min-w-0 gap-1.5 text-sm leading-relaxed select-none [&_*]:select-none",
+        "flex min-h-6 min-w-0 gap-1.5 text-small select-none [&_*]:select-none",
         wrapLabel ? "items-start" : "items-center",
         lineProps.role === "button" && focusRingClassName,
       )}
@@ -76,7 +76,7 @@ function WorkLogLine({ icon, label, trailing, wrapLabel, ...lineProps }: RowCont
         ) : null}
         <div
           className={cn(
-            "min-w-0 flex-1 text-secondary-label",
+            "min-w-0 flex-1 text-label-2",
             !wrapLabel && "truncate [&_*]:whitespace-nowrap",
           )}
         >
@@ -91,7 +91,7 @@ function WorkLogLine({ icon, label, trailing, wrapLabel, ...lineProps }: RowCont
 function useRowClassName(interactive: boolean, focusable = interactive) {
   const grouped = use(GroupedRows);
   return cn(
-    "group/timeline-row relative w-full min-w-0 rounded-md px-0.5 text-left transition-colors",
+    "group/timeline-row relative w-full min-w-0 rounded-md px-0.5 text-left",
     grouped ? "py-0" : "py-0.5",
     interactive && "cursor-pointer",
     focusable && focusRingClassName,

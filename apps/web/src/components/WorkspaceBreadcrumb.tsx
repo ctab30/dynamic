@@ -11,9 +11,7 @@ interface WorkspaceBreadcrumbProps {
 export function WorkspaceBreadcrumb({ ariaLabel, children, className }: WorkspaceBreadcrumbProps) {
   return (
     <nav aria-label={ariaLabel} className={cn("min-w-0", className)}>
-      <ol className="m-0 flex min-w-0 list-none items-center gap-2 p-0 text-sm sm:gap-3">
-        {children}
-      </ol>
+      <ol className="m-0 flex min-w-0 list-none items-center gap-1.5 p-0 text-body">{children}</ol>
     </nav>
   );
 }
@@ -48,8 +46,8 @@ export function WorkspaceBreadcrumbItem({
     <li
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex min-w-0 items-center font-medium",
-        current ? "text-foreground" : "shrink-0 text-muted-foreground",
+        "flex min-w-0 items-center",
+        current ? "font-semibold text-label-1" : "shrink-0 font-normal text-label-2",
         className,
       )}
     >
@@ -66,7 +64,7 @@ export function WorkspaceBreadcrumbSeparator({
   readonly children?: ReactNode;
 }) {
   return (
-    <li aria-hidden="true" className={cn("flex shrink-0 items-center text-icon-muted", className)}>
+    <li aria-hidden="true" className={cn("flex shrink-0 items-center text-label-3", className)}>
       {children}
     </li>
   );

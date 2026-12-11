@@ -182,12 +182,15 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
   };
 
   return (
-    <div className="rounded-2xl border border-border/80 bg-card/70 p-4 sm:p-5">
+    <div className="rounded-xl bg-fill-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <Badge variant="secondary">{gt({ context: "badge, noun" })`Plan`}</Badge>
           {}
-          <h3 data-thread-find-text="true" className="truncate text-sm font-medium text-foreground">
+          <h3
+            data-thread-find-text="true"
+            className="truncate text-body font-semibold text-label-1"
+          >
             {title}
           </h3>
         </div>
@@ -216,7 +219,11 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
       <div className="mt-4">
         <div
           ref={revealRef}
-          className={cn("relative", isCollapsed && "max-h-104 overflow-hidden")}
+          className={cn(
+            "relative",
+            isCollapsed &&
+              "max-h-104 overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-6rem),transparent)]",
+          )}
           data-thread-find-text="true"
           data-thread-find-fold={isCollapsed ? "" : undefined}
         >
@@ -250,9 +257,6 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
               headingLevelOffset={3}
             />
           )}
-          {isCollapsed ? (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-card/95 via-card/80 to-transparent" />
-          ) : null}
         </div>
         {canCollapse ? (
           <div className="mt-4 flex justify-center">

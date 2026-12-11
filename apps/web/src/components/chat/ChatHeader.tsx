@@ -38,7 +38,6 @@ import { canShareWithGuestAtom } from "./guestShareAvailability";
 import { useAtomValue } from "@effect/atom-react";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
-import { ProjectFavicon } from "../ProjectFavicon";
 import {
   WorkspaceBreadcrumb,
   WorkspaceBreadcrumbItem,
@@ -272,10 +271,7 @@ export const ChatHeader = memo(function ChatHeader({
   return (
     <div
       ref={breadcrumbContainerRef}
-      className={cn(
-        "flex min-w-0 flex-1 items-center gap-2 sm:gap-3",
-        rightPanelOpen ? "pr-10" : "pr-24",
-      )}
+      className={cn("flex min-w-0 flex-1 items-center gap-2", rightPanelOpen ? "pr-10" : "pr-24")}
       onContextMenu={handleHeaderContextMenu}
     >
       <WorkspaceBreadcrumb
@@ -291,7 +287,7 @@ export const ChatHeader = memo(function ChatHeader({
                     type="button"
                     aria-label={gt`New thread in ${{ project: activeProjectName }}`}
                     onClick={onNewThreadInProject}
-                    className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    className="inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-sm text-label-2 hover:text-label-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   />
                 }
                 label={
@@ -302,7 +298,6 @@ export const ChatHeader = memo(function ChatHeader({
                   </>
                 }
               >
-                <ProjectFavicon project={activeProject} className="size-3.5" />
                 <MiddleTruncate
                   data-slot="workspace-breadcrumb-text"
                   value={activeProjectName ?? ""}
@@ -325,7 +320,7 @@ export const ChatHeader = memo(function ChatHeader({
                     type="button"
                     aria-label={gt`Open parent thread: ${{ title: parentThreadLink.title }}`}
                     onClick={() => onOpenThread(parentThreadLink.threadId)}
-                    className="inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    className="inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-sm text-label-2 hover:text-label-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   />
                 }
                 label={parentThreadLink.title}
@@ -354,7 +349,7 @@ export const ChatHeader = memo(function ChatHeader({
               autoFocus
               dir="auto"
               aria-label={gt`Thread title`}
-              className="min-w-0 flex-1 rounded-sm bg-transparent text-sm font-medium text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
+              className="min-w-0 flex-1 rounded-sm bg-transparent text-body font-semibold text-label-1 outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
               defaultValue={renamingTitle}
               onBlur={(event) => {
                 if (renameCommittedRef.current) return;
@@ -391,7 +386,7 @@ export const ChatHeader = memo(function ChatHeader({
               <ChevronDownIcon
                 aria-hidden
                 data-thread-title-chevron
-                className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/thread-title:opacity-100 group-focus-visible/thread-title:opacity-100"
+                className="size-3.5 shrink-0 text-label-2 opacity-0 transition-opacity duration-150 ease-(--ease-fade) group-hover/thread-title:opacity-100 group-hover/thread-title:duration-100 group-focus-visible/thread-title:opacity-100"
               />
             </SharedTooltipTrigger>
           ) : (

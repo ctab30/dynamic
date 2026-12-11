@@ -216,15 +216,15 @@ export function SnapShotAttachmentDetails({
   return (
     <div
       className={cn(
-        "pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-1.5 bg-linear-to-t from-black/85 via-black/55 to-transparent px-2.5 pb-2 pt-6",
+        "pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-1.5 bg-black/60 px-2.5 py-2",
         className,
       )}
     >
       {source.appIconDataUrl ? (
         <img src={source.appIconDataUrl} alt="" className="size-7 shrink-0 rounded-md" />
       ) : (
-        <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-white/20 text-3xs font-medium text-white uppercase">
-          {source.appName.slice(0, 1)}
+        <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-white/20 text-3xs font-medium text-white">
+          {source.appName.slice(0, 1).toLocaleUpperCase()}
         </div>
       )}
       <div className="min-w-0 flex-1">

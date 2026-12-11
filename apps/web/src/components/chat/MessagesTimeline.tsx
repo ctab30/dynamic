@@ -133,7 +133,7 @@ import {
   type TimelineRow,
 } from "./timelineRowContext";
 import { McpServerIconsProvider } from "./McpServerIconsContext";
-import { TimelineRowTimestamp, ActivityShimmerOverlay } from "./TimelineRowParts";
+import { TimelineRowTimestamp, WorkingArc } from "./TimelineRowParts";
 import {
   WorkGroupSection,
   WorkingTimelineRow,
@@ -1782,10 +1782,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
               data-workspace-focus-default
               // LegendList defaults this to true and writes inline overflowX: "auto", overriding overflow-x-hidden.
               showsHorizontalScrollIndicator={false}
-              className={cn(
-                "messages-timeline-scroll scrollbar-gutter-both h-full min-h-0 overflow-x-hidden overscroll-y-contain [overflow-anchor:none]",
-                topFadeEnabled && "topbar-scroll-fade",
-              )}
+              // Native: the opaque toolbar is a hard scroll edge, so content is not faded under it.
+              className="messages-timeline-scroll scrollbar-gutter-both h-full min-h-0 overflow-x-hidden overscroll-y-contain [overflow-anchor:none]"
               ListHeaderComponent={listHeader}
               ListFooterComponent={timelineListFooter}
             />
@@ -2125,19 +2123,20 @@ function ContextCompactionTimelineRow({
       role="separator"
       aria-label={row.failure ? `${label}: ${row.failure}` : label}
       className={cn(
-        "mx-auto flex w-full max-w-(--chat-content-max-width) items-center gap-3 py-1 text-xs",
-        row.failed ? "text-destructive" : "text-muted-foreground",
+        "mx-auto flex w-full max-w-(--chat-content-max-width) items-center gap-3 py-1 text-caption",
+        row.failed ? "text-destructive" : "text-label-2",
       )}
     >
-      <span className={cn("h-px flex-1", row.failed ? "bg-destructive/30" : "bg-border/70")} />
-      <span
-        ref={row.active ? observeVisibleAnimation : undefined}
-        className="relative min-w-0 overflow-hidden"
-      >
+      <span className={cn("h-px flex-1", row.failed ? "bg-destructive/30" : "bg-sep")} />
+      <span className="relative flex min-w-0 items-center gap-1.5 overflow-hidden">
+        {row.active ? (
+          <span ref={observeVisibleAnimation} className="flex shrink-0">
+            <WorkingArc className="size-3.5" />
+          </span>
+        ) : null}
         {content}
-        {row.active ? <ActivityShimmerOverlay>{content}</ActivityShimmerOverlay> : null}
       </span>
-      <span className={cn("h-px flex-1", row.failed ? "bg-destructive/30" : "bg-border/70")} />
+      <span className={cn("h-px flex-1", row.failed ? "bg-destructive/30" : "bg-sep")} />
     </div>
   );
 }
@@ -2206,7 +2205,7 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
   );
 
   return (
-    <div className="group/timeline-row border-b border-border/60 pb-2 pe-0.5 pt-1">
+    <div className="group/timeline-row pb-2 pe-0.5 pt-1">
       <div className="relative flex items-center gap-1">
         <button
           type="button"
@@ -2214,17 +2213,17 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
           data-scroll-anchor-ignore
           onClick={toggle}
           aria-busy={loading}
-          className="flex cursor-pointer select-none items-center gap-1 rounded-md px-1 text-sm leading-relaxed text-muted-foreground tabular-nums transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+          className="flex cursor-pointer select-none items-center gap-1.5 rounded-md px-1 text-small text-label-2 tabular-nums hover:text-label-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
         >
-          <span>
-            {row.label}
-            {error ? ` · ${error}` : ""}
-          </span>
           {row.expanded ? (
             <ChevronDownIcon className="size-3.5" />
           ) : (
             <ChevronRightIcon className="size-3.5" />
           )}
+          <span>
+            {row.label}
+            {error ? ` · ${error}` : ""}
+          </span>
         </button>
         <TimelineRowTimestamp
           createdAt={row.createdAt}
@@ -2252,18 +2251,18 @@ function AttemptFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "at
         data-superseded-attempt-id={row.attemptId}
         onClick={toggle}
         aria-busy={loading}
-        className="flex w-full cursor-pointer select-none items-center gap-2 rounded-md border border-border/60 bg-muted/20 px-2.5 py-2 text-left transition-colors hover:bg-muted/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+        className="flex w-full cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-fill-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
       >
         {row.expanded ? (
-          <ChevronDownIcon className="size-3.5 shrink-0 text-muted-foreground" />
+          <ChevronDownIcon className="size-3.5 shrink-0 text-label-2" />
         ) : (
-          <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground" />
+          <ChevronRightIcon className="size-3.5 shrink-0 text-label-2" />
         )}
-        <span className="text-xs font-medium text-foreground/80">
+        <span className="text-small text-label-1">
           {row.label}
           {error ? ` · ${error}` : ""}
         </span>
-        <span className="text-2xs text-muted-foreground">
+        <span className="text-caption text-label-2">
           <T>Cut off by a steer</T>
         </span>
       </button>

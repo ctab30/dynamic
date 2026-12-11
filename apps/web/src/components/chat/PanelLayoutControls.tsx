@@ -94,75 +94,88 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
 
   return (
     <div
-      className="flex h-full shrink-0 items-center gap-1 [-webkit-app-region:no-drag]"
+      className="flex h-full shrink-0 items-center [-webkit-app-region:no-drag]"
       data-panel-layout-controls
     >
-      {showThreadPanelControl ? threadPanelControl : null}
-      {showTerminalControl ? (
-        <SharedTooltipTrigger
-          render={<span className="flex shrink-0" />}
-          label={
-            terminalAvailable
-              ? terminalShortcutLabel
-                ? gt`Toggle terminal drawer (${{ shortcut: terminalShortcutLabel }})`
-                : gt`Toggle terminal drawer`
-              : gt`Terminal drawer is unavailable`
-          }
-          side="bottom"
-        >
-          <Toggle
-            className="shrink-0 [-webkit-app-region:no-drag]"
-            pressed={terminalOpen}
-            onPointerEnter={terminalAvailable ? preloadThreadTerminalDrawer : undefined}
-            onFocus={terminalAvailable ? preloadThreadTerminalDrawer : undefined}
-            onPressedChange={onToggleTerminal}
-            aria-label={gt`Toggle terminal drawer`}
-            variant="ghost"
-            size="sm"
-            disabled={!terminalAvailable}
+      {/* Native: one small-glass capsule holds the toolbar symbols. */}
+      <div className="group/panel-capsule surface-glass flex h-8 items-center gap-0.5 rounded-full px-0.5 shadow-glass">
+        {showTerminalControl ? (
+          <SharedTooltipTrigger
+            // The terminal toggle waits behind a hover or focus of the capsule. It leads, so its
+            // reserved slot reads as the capsule's edge rather than a hole between symbols.
+            render={
+              <span
+                className={cn(
+                  "flex shrink-0",
+                  !terminalOpen &&
+                    "opacity-0 transition-opacity duration-150 ease-(--ease-fade) group-focus-within/panel-capsule:opacity-100 group-focus-within/panel-capsule:duration-100 group-hover/panel-capsule:opacity-100 group-hover/panel-capsule:duration-100",
+                )}
+              />
+            }
+            label={
+              terminalAvailable
+                ? terminalShortcutLabel
+                  ? gt`Toggle terminal drawer (${{ shortcut: terminalShortcutLabel }})`
+                  : gt`Toggle terminal drawer`
+                : gt`Terminal drawer is unavailable`
+            }
+            side="bottom"
           >
-            <PanelBottomIcon className="size-4" />
-          </Toggle>
-        </SharedTooltipTrigger>
-      ) : null}
-      {showRightPanelControl ? (
-        <SharedTooltipTrigger
-          render={<span className="flex shrink-0" />}
-          label={
-            rightPanelAvailable
-              ? rightPanelShortcutLabel
-                ? gt`Toggle right panel (${{ shortcut: rightPanelShortcutLabel }})`
-                : gt`Toggle right panel`
-              : (rightPanelUnavailableLabel ?? gt`Right panel is unavailable`)
-          }
-          side="bottom"
-        >
-          <Toggle
-            className="shrink-0 [-webkit-app-region:no-drag]"
-            pressed={rightPanelOpen}
-            onPointerDown={() => {
-              // The press moves focus onto this button, so read where it was first.
-              closeFromPanelByPointer.current =
-                rightPanelOpen &&
-                document.activeElement?.closest('[data-workspace-area="panel"]') != null;
-            }}
-            onPressedChange={(_pressed, { event }) => {
-              const isPointerClick = event instanceof MouseEvent && event.detail > 0;
-              const shouldFocusChat = isPointerClick && closeFromPanelByPointer.current;
-              closeFromPanelByPointer.current = false;
-              onToggleRightPanel();
-              if (shouldFocusChat) requestWorkspaceContentFocus();
-            }}
-            aria-label={gt`Toggle right panel`}
-            data-right-panel-toggle
-            variant="ghost"
-            size="sm"
-            disabled={!rightPanelAvailable}
+            <Toggle
+              className="shrink-0 [-webkit-app-region:no-drag]"
+              pressed={terminalOpen}
+              onPointerEnter={terminalAvailable ? preloadThreadTerminalDrawer : undefined}
+              onFocus={terminalAvailable ? preloadThreadTerminalDrawer : undefined}
+              onPressedChange={onToggleTerminal}
+              aria-label={gt`Toggle terminal drawer`}
+              variant="ghost"
+              size="sm"
+              disabled={!terminalAvailable}
+            >
+              <PanelBottomIcon className="size-4" />
+            </Toggle>
+          </SharedTooltipTrigger>
+        ) : null}
+        {showThreadPanelControl ? threadPanelControl : null}
+        {showRightPanelControl ? (
+          <SharedTooltipTrigger
+            render={<span className="flex shrink-0" />}
+            label={
+              rightPanelAvailable
+                ? rightPanelShortcutLabel
+                  ? gt`Toggle right panel (${{ shortcut: rightPanelShortcutLabel }})`
+                  : gt`Toggle right panel`
+                : (rightPanelUnavailableLabel ?? gt`Right panel is unavailable`)
+            }
+            side="bottom"
           >
-            <PanelRightIcon className="size-4" />
-          </Toggle>
-        </SharedTooltipTrigger>
-      ) : null}
+            <Toggle
+              className="shrink-0 [-webkit-app-region:no-drag]"
+              pressed={rightPanelOpen}
+              onPointerDown={() => {
+                // The press moves focus onto this button, so read where it was first.
+                closeFromPanelByPointer.current =
+                  rightPanelOpen &&
+                  document.activeElement?.closest('[data-workspace-area="panel"]') != null;
+              }}
+              onPressedChange={(_pressed, { event }) => {
+                const isPointerClick = event instanceof MouseEvent && event.detail > 0;
+                const shouldFocusChat = isPointerClick && closeFromPanelByPointer.current;
+                closeFromPanelByPointer.current = false;
+                onToggleRightPanel();
+                if (shouldFocusChat) requestWorkspaceContentFocus();
+              }}
+              aria-label={gt`Toggle right panel`}
+              data-right-panel-toggle
+              variant="ghost"
+              size="sm"
+              disabled={!rightPanelAvailable}
+            >
+              <PanelRightIcon className="size-4" />
+            </Toggle>
+          </SharedTooltipTrigger>
+        ) : null}
+      </div>
     </div>
   );
 });
@@ -256,7 +269,7 @@ export function WorkspaceTitlebarControls(props: {
     <div
       ref={controlsRef}
       className={cn(
-        "pointer-events-none fixed top-[var(--workspace-controls-top)] right-[var(--workspace-controls-right)] z-50 mr-px flex h-[var(--workspace-topbar-height)] items-center gap-1 [-webkit-app-region:no-drag]",
+        "group/titlebar-controls pointer-events-none fixed top-[var(--workspace-controls-top)] right-[var(--workspace-controls-right)] z-50 mr-px flex h-[var(--workspace-topbar-height)] items-center gap-1 [-webkit-app-region:no-drag]",
         mobileSidebarSheetMounted && "hidden",
       )}
       data-workspace-titlebar-controls
@@ -271,7 +284,12 @@ export function WorkspaceTitlebarControls(props: {
               props.animationsActive &&
               "motion-safe:transition-opacity motion-safe:duration-(--panel-animation-duration) motion-safe:ease-out",
             props.rightPanelOpen
-              ? "pointer-events-auto opacity-100"
+              ? // Native: maximize waits behind a hover or focus of the toolbar group, unless it is on.
+                cn(
+                  "pointer-events-auto",
+                  !props.maximized &&
+                    "opacity-0 transition-opacity duration-150 ease-(--ease-fade) group-focus-within/titlebar-controls:opacity-100 group-focus-within/titlebar-controls:duration-100 group-hover/titlebar-controls:opacity-100 group-hover/titlebar-controls:duration-100",
+                )
               : "pointer-events-none absolute right-full mr-1 opacity-0",
           )}
           inert={!props.rightPanelOpen}

@@ -27,13 +27,13 @@ export function CommandBlock({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/50 font-mono",
-        prominent ? "px-4 py-3.5 text-base" : "px-3 py-2.5 text-sm",
+        "flex items-center justify-between gap-3 rounded-lg bg-fill-3 font-mono",
+        prominent ? "px-4 py-3 text-body" : "px-3 py-2 text-mono",
         className,
       )}
     >
       <span className="min-w-0 truncate">
-        <span className="mr-2 text-muted-foreground">$</span>
+        <span className="mr-2 text-label-3">$</span>
         {command}
       </span>
       <Button

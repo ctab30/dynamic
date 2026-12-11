@@ -23,16 +23,16 @@ export function TriageDraftHero(props: {
   });
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
-      <h1 className="w-full text-center font-normal text-2xl text-foreground tracking-tight sm:text-3xl">
+      <h1 className="w-full text-center font-normal text-large-title text-label-1">
         <T>What went wrong?</T>
       </h1>
-      <p className="mt-2 flex h-6 w-full items-center justify-center gap-1.5 text-sm">
+      <p className="mt-2 flex h-6 w-full items-center justify-center gap-1.5 text-small text-label-2">
         <SharedTooltipTrigger
           render={<span tabIndex={0} className="min-w-0 truncate font-medium text-foreground" />}
           label={
             <>
               <T>
-                The agent reads T3 Code's logs and source here, and asks before it applies a fix or
+                The agent reads Dynamic's logs and source here, and asks before it applies a fix or
                 posts anything.
               </T>
             </>

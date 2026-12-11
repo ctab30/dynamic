@@ -88,10 +88,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
           </span>
         ) : null}
         {props.showNewBadge ? (
-          <span
-            className="shrink-0 rounded border border-update/35 bg-update/15 px-0.5 py-px text-3xs font-bold uppercase leading-none tracking-wide text-update-foreground"
-            aria-label={gt`New model`}
-          >
+          <span className="shrink-0 text-caption text-label-2" aria-label={gt`New model`}>
             {gt({ context: "badge on a newly added model" })`New`}
           </span>
         ) : null}
