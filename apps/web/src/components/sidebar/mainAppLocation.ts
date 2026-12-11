@@ -4,19 +4,23 @@ import { GUEST_PAGE_PATH } from "../../guestPage";
 import { withoutAssistantCitationHash } from "../../lib/assistantCitationNavigation";
 import { resolveThreadRouteTarget, type ThreadRouteTarget } from "../../threadRoutes";
 
-/** Settings and Usage open as modals over the last main-app view. */
+/** Settings, Usage and Views open as modals over the last main-app view. */
 export function isAppModalPage(pathname: string) {
   return (
     pathname === "/settings" ||
     pathname.startsWith("/settings/") ||
     pathname === "/usage" ||
-    pathname === "/usage/"
+    pathname === "/usage/" ||
+    pathname === "/views" ||
+    pathname === "/views/"
   );
 }
 
 export function isSidebarUtilityPage(pathname: string) {
   return (
-    pathname.startsWith("/projects/") || /^\/(pull-requests|issues|workflows)\/?$/.test(pathname)
+    pathname.startsWith("/projects/") ||
+    pathname.startsWith("/m/") ||
+    /^\/(pull-requests|issues|workflows)\/?$/.test(pathname)
   );
 }
 

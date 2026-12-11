@@ -10,6 +10,7 @@ import {
 import { selectThreadPanelOpen, useRightPanelStore } from "../../rightPanelStore";
 import { observeResize } from "../../lib/observeResize";
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import { overridable } from "../../dynamic/slots/overridable";
 
 function panelWidthTransitions(element: HTMLElement) {
   const panels = element
@@ -46,7 +47,7 @@ function measureTransitionWidths(element: HTMLElement, transitions: CSSTransitio
   return { transitions, narrowestWidth };
 }
 
-export function ChatCanvas({
+function ChatCanvasBase({
   store,
   threadRef,
   preview,
@@ -223,3 +224,5 @@ export function ChatCanvas({
     </ChatCanvasContext>
   );
 }
+
+export const ChatCanvas = overridable("chat.canvas", ChatCanvasBase);

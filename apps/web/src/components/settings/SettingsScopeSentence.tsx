@@ -71,6 +71,9 @@ export const SETTINGS_DEVICE_ONLY_PATHS: ReadonlySet<string> = new Set([
   "/settings/access",
   "/settings/about",
   "/settings/open-source-licenses",
+  // Dynamic's mods and views live on this machine's own environment.
+  "/settings/mods",
+  "/settings/dynamic",
 ]);
 
 interface SettingsScopeMenuProps {

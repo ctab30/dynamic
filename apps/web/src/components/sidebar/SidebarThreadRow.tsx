@@ -158,6 +158,8 @@ import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { useThreadHasUnsentDraft } from "../../composerDraftStore";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
+import { DynamicSlot } from "../../dynamic/slots/DynamicSlot";
+import { overridable } from "../../dynamic/slots/overridable";
 
 // The fields thread rows show. Provider status pushes refresh `checkedAt`,
 // status and auth on every provider; leaving those out keeps each
@@ -814,7 +816,7 @@ const NO_INTENT_PREFETCH = {
   onPointerDown: undefined,
 } as const;
 
-export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowProps) {
+const SidebarThreadRowBase = memo(function SidebarThreadRow(props: SidebarThreadRowProps) {
   const gt = useGT();
   const messages = useMessages();
   const {
@@ -2064,6 +2066,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           </div>
           {multiline ? metaLine : null}
         </ThreadHoverCardTrigger>
+        <DynamicSlot name="thread.row.trailing" context={{ threadRef }} />
       </li>
     );
   }
@@ -2256,9 +2259,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           {metaLine}
         </div>
       </ThreadHoverCardTrigger>
+      <DynamicSlot name="thread.row.trailing" context={{ threadRef }} />
     </li>
   );
 });
+
+export const SidebarThreadRow = overridable("sidebar.threadRow", SidebarThreadRowBase);
 
 const scrollHighlightedResultIntoView = (node: HTMLLIElement | null) => {
   node?.scrollIntoView({ block: "nearest" });

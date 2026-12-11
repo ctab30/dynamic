@@ -119,6 +119,13 @@ const isClosedViewEntry = (entry: unknown): entry is ClosedViewEntry => {
         typeof surface.runId === "string" &&
         typeof surface.title === "string"
       );
+    case "dynamic":
+      return (
+        typeof surface.modId === "string" &&
+        typeof surface.panelId === "string" &&
+        typeof surface.title === "string" &&
+        surface.id === `dynamic:${surface.modId}:${surface.panelId}`
+      );
     default:
       return false;
   }

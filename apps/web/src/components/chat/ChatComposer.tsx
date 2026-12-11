@@ -298,6 +298,7 @@ import { assistantCitationNavigation } from "../../lib/assistantCitationNavigati
 import { Button } from "../ui/button";
 import { closeOpenPopups } from "../ui/open-popups";
 import { Spinner } from "../ui/spinner";
+import { overridable } from "../../dynamic/slots/overridable";
 import { useManagedPolicy } from "../../state/managedPolicy";
 import { hasProviderSetup } from "./ProviderStatusBanner";
 import { type AppModelOption, getAppModelOptionsForInstance } from "../../modelSelection";
@@ -685,7 +686,7 @@ function createComposerCitationVoiceDraft(input: {
   };
 }
 
-export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps) {
+const ChatComposerBase = memo(function ChatComposer(props: ChatComposerProps) {
   const gt = useGT();
   const m = useMessages();
   const {
@@ -5013,3 +5014,5 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     </>
   );
 });
+
+export const ChatComposer = overridable("chat.composer", ChatComposerBase);

@@ -288,6 +288,7 @@ export function startAppServices(): AppRouter {
   });
   startEnvironmentThemeRepaint();
   startDynamicUi(router);
+  void import("./dynamic/ux/install").then((ux) => ux.installDynamicUx());
   startThemeBackground();
   startBrowserChromeThemeSync(router);
   startDefaultThemeAdoption();
