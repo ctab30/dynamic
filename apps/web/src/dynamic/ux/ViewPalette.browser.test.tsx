@@ -5,7 +5,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { render } from "../../../test/render";
 import { SidebarProvider } from "../../components/ui/sidebar";
-import { readDynamicHostLayers, readItemDecorators } from "./engine";
+import { readDynamicHostLayers, readItemDecorators } from "../store";
 import { installDynamicUx } from "./install";
 import { itemChromeDecorator } from "./ItemChrome";
 import {

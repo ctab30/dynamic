@@ -3,7 +3,8 @@ import { T, useGT } from "gt-react";
 import { ShieldIcon } from "lucide-react";
 
 import { Button } from "../../components/ui/button";
-import { exitDynamicSafeMode, liveIndexAtom, safeModeAtom } from "./engine";
+import { exitDynamicSafeMode } from "../startDynamicUi";
+import { liveIndexAtom, safeModeAtom } from "../store";
 import { useDynamicActions } from "./useDynamicActions";
 
 /**

@@ -1672,7 +1672,11 @@ const make = Effect.gen(function* () {
       .readBundle(location.modId, location.revision)
       .pipe(Effect.catchTags({ DynamicUiStoreError: storageError }));
     if (bundle === null || bundle.hash !== hash) return yield* notFound("No bundle has that hash.");
-    return { files: bundle.files, css: bundle.css } satisfies DynamicUiGetBundleResult;
+    return {
+      entry: bundle.entry,
+      files: bundle.files,
+      css: bundle.css,
+    } satisfies DynamicUiGetBundleResult;
   });
 
   const getSource = Effect.fn("DynamicUi.getSource")(function* (modId: string, revision: number) {

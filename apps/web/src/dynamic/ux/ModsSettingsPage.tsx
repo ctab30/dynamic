@@ -7,7 +7,8 @@ import { ChevronRightIcon } from "lucide-react";
 import { SettingsPageContainer, SettingsSection } from "../../components/settings/settingsLayout";
 import { DynamicStatusGlyph } from "../../components/ui/dynamic-status-glyph";
 import { MOD_STATUS_LABELS } from "./copy";
-import { DynamicSuppressContext, liveIndexAtom } from "./engine";
+import { DynamicSuppress } from "../slots/DynamicSuppress";
+import { liveIndexAtom } from "../store";
 import { ImportButton } from "./ImportButton";
 import { type LibraryModStatus, libraryModStatus } from "./logic";
 import { ModDetail } from "./ModDetail";
@@ -79,9 +80,9 @@ function ModRow({
  */
 export function ModsSettingsPage() {
   return (
-    <DynamicSuppressContext value={true}>
+    <DynamicSuppress>
       <ModsSettingsContent />
-    </DynamicSuppressContext>
+    </DynamicSuppress>
   );
 }
 

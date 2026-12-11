@@ -10,7 +10,7 @@ import {
   ITEM_ICON_CLASS,
 } from "../../components/CommandPalette.logic";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
-import { liveIndexAtom } from "./engine";
+import { liveIndexAtom } from "../store";
 import { orderViews, summarizeDraft } from "./logic";
 import { DYNAMIC_VIEWS_PATH, useDynamicNavigate } from "./navigation";
 import { SwitchViewDialog, type SwitchViewTarget } from "./SwitchViewDialog";

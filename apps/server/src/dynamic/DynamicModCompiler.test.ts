@@ -281,12 +281,12 @@ describe("compileMod", () => {
           },
           {
             "mod.tsx": [
-              'import { store } from "@dynamic/app/state/store";',
+              'import { localEnvironmentIdAtom } from "@dynamic/app/state/primaryEnvironment";',
               "export function setup(host: any) {",
               '  host.on("thread.status", () => undefined);',
               '  void fetch("https://example.com");',
               '  void host.actions.sendMessage(null, "hi");',
-              "  return () => store;",
+              "  return () => localEnvironmentIdAtom;",
               "}",
             ].join("\n"),
             "mod.css":

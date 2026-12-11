@@ -32,7 +32,8 @@ import { buildFixPrompt, useAskAgent } from "./askAgent";
 import { CodeViewer } from "./CodeViewer";
 import { CAPABILITY_LABELS, MOD_STATUS_LABELS, POLICY_LABELS } from "./copy";
 import { DynamicSettingsRow } from "./DynamicSettingsRow";
-import { liveIndexAtom, modSettingsHost, modStatusAtom } from "./engine";
+import { DynamicModSettings } from "../slots/DynamicModPage";
+import { liveIndexAtom, modStatusAtom, surfacesAtom } from "../store";
 import {
   keyedByContent,
   libraryModStatus,
@@ -173,6 +174,7 @@ export function ModDetail({ modId }: { readonly modId: string }) {
   const m = useMessages();
   const index = useAtomValue(liveIndexAtom);
   const clientStatus = useAtomValue(modStatusAtom(modId));
+  const { settings } = useAtomValue(surfacesAtom);
   const actions = useDynamicActions();
   const navigate = useDynamicNavigate();
   const askAgent = useAskAgent();
@@ -210,7 +212,7 @@ export function ModDetail({ modId }: { readonly modId: string }) {
   const status = libraryModStatus(mod, index);
   const errors = clientStatus.errors.slice(0, MAX_SHOWN_ERRORS);
   const disabled = !actions.canWrite;
-  const ModSettings = modSettingsHost.Host;
+  const settingsLoaded = settings.some((entry) => entry.modId === modId);
   const hasSettings =
     live?.contributes.some((contribution) => contribution.kind === "settings") ?? false;
   const viewNames = mod.inViews
@@ -365,9 +367,9 @@ export function ModDetail({ modId }: { readonly modId: string }) {
 
       {hasSettings ? (
         <SettingsSection id="settings" title={gt`Settings`}>
-          {ModSettings !== null && live !== null ? (
+          {settingsLoaded ? (
             <div className="p-3 sm:p-4">
-              <ModSettings modId={mod.id} />
+              <DynamicModSettings modId={mod.id} />
             </div>
           ) : (
             <DynamicSettingsRow

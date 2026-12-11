@@ -14,7 +14,7 @@ import {
 } from "../../components/ui/dialog";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
-import { liveIndexAtom } from "./engine";
+import { liveIndexAtom } from "../store";
 import { suggestViewName } from "./logic";
 import { useDynamicActions } from "./useDynamicActions";
 

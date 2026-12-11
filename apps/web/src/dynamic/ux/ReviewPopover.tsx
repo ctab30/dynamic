@@ -9,7 +9,7 @@ import { DynamicStatusGlyph } from "../../components/ui/dynamic-status-glyph";
 import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "../../components/ui/popover";
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
 import { BOXLESS_LABELS, DRAFT_OP_LABELS } from "./copy";
-import { liveIndexAtom } from "./engine";
+import { liveIndexAtom } from "../store";
 import { boxlessContributions, summarizeDraft } from "./logic";
 import { useDynamicActions } from "./useDynamicActions";
 

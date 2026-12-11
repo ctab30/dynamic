@@ -1,5 +1,6 @@
 import * as Schema from "effect/Schema";
 
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import {
   readLocalStorageValue,
   useLocalStorage,
@@ -54,6 +55,13 @@ export function useDynamicMotionSetting() {
     DEFAULT_DYNAMIC_MOTION_SETTING,
     DynamicMotionSetting,
   );
+}
+
+/** The same level as `readDynamicMotionLevel`, kept current for React (mods' `useReducedMotion`). */
+export function useDynamicMotionLevel(): DynamicMotionLevel {
+  const [setting] = useDynamicMotionSetting();
+  const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
+  return resolveDynamicMotionLevel({ setting, prefersReducedMotion });
 }
 
 function matches(query: string): boolean {

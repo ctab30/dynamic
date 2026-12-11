@@ -4,7 +4,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { render } from "../../../test/render";
 import { DynamicComposerPendingBar } from "./DynamicUxHost";
-import type { DynamicItem } from "./engine";
+import type { DynamicItem } from "../store";
 import { DynamicItemFrame } from "./ItemChrome";
 import { PendingBar } from "./PendingBar";
 import { fixtureIndex, fixtureLiveMod, setupDynamicUx } from "./testFixtures";

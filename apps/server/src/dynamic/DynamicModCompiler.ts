@@ -708,6 +708,7 @@ function compileModSync(input: CompileModInput): CompiledMod {
     ...(input.headSourceHash === sourceHash ? { unchanged: true as const } : {}),
     bundle: {
       hash: sha256Hex(`${sourceHash}:${input.revision}`),
+      entry: manifest.entry,
       files: compiledFiles,
       css,
       exports: [...entryExports].toSorted(),

@@ -1,7 +1,6 @@
 import {
   runAtomCommand,
   createEnvironmentRpcCommand,
-  createEnvironmentRpcQueryAtomFamily,
   createEnvironmentRpcSubscriptionAtomFamily,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
@@ -52,12 +51,10 @@ export const dynamicUiEnvironment = {
     label: "dynamic-ui:storage-set",
     tag: WS_METHODS.dynamicUiStorageSet,
   }),
-  /** A revision's source, for the code view. Revisions never change, so it stays fresh. */
-  source: createEnvironmentRpcQueryAtomFamily(connectionAtomRuntime, {
-    label: "dynamic-ui:source",
+  /** A revision's source, for the code view and history. */
+  getSource: createEnvironmentRpcCommand(connectionAtomRuntime, {
+    label: "dynamic-ui:get-source",
     tag: WS_METHODS.dynamicUiGetSource,
-    staleTimeMs: Number.POSITIVE_INFINITY,
-    idleTtlMs: 5 * 60_000,
   }),
 };
 

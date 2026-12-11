@@ -22,12 +22,12 @@ import { useTheme as useAppTheme } from "../../hooks/useTheme";
 import { m } from "../../i18n/messages";
 import { newMessageId } from "../../lib/utils";
 import { readLocalApi } from "../../localApi";
-import { usePanelAnimationSettings } from "../../panelAnimations";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
 import { focusedClipboard } from "../../threadPopoutStore";
 import { DEFAULT_INTERACTION_MODE } from "../../types";
-import { dynamicMotionSettingAtom, getDynamicMotion, getDynamicPanelHost } from "../store";
+import { useDynamicMotionLevel } from "../motion/preference";
+import { getDynamicMotion, getDynamicPanelHost } from "../store";
 import {
   readThreadSummaries,
   subscribeThreadSummaries,
@@ -257,9 +257,7 @@ export function createHostApi(handle: HostModHandle, services: HostServices) {
       };
     },
     useReducedMotion() {
-      const { active } = usePanelAnimationSettings();
-      const setting = AtomReact.useAtomValue(dynamicMotionSettingAtom);
-      return !active || setting !== "on";
+      return useDynamicMotionLevel() !== "full";
     },
     motion: {
       emerge: (el, options) => getDynamicMotion().emerge(el, options),

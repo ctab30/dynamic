@@ -4,7 +4,7 @@ import { LayersIcon } from "lucide-react";
 
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
 import { SidebarMenuButton, SidebarMenuItem, useSidebarMobile } from "../../components/ui/sidebar";
-import { liveIndexAtom } from "./engine";
+import { liveIndexAtom } from "../store";
 import { summarizeDraft } from "./logic";
 import { DYNAMIC_VIEWS_PATH, useDynamicNavigate } from "./navigation";
 

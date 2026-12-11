@@ -586,6 +586,7 @@ describe("DynamicUi persistence and packages", () => {
             assert.deepStrictEqual(after.views, before.views);
             assert.strictEqual(after.seq, before.seq);
             const bundle = yield* ui.getBundle(after.live[0]?.bundleHash ?? "");
+            assert.strictEqual(bundle.entry, "mod.tsx");
             assert.include(
               bundle.files["mod.tsx"] ?? "",
               "//# sourceURL=dynamic-mod://card/1/mod.tsx",

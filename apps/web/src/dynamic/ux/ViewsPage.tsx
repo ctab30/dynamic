@@ -11,7 +11,8 @@ import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../../com
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { WorkspacePageContainer } from "../../components/WorkspacePageContainer";
 import { DESCRIBE_VIEW_PROMPT, useAskAgent } from "./askAgent";
-import { DynamicSuppressContext, liveIndexAtom } from "./engine";
+import { DynamicSuppress } from "../slots/DynamicSuppress";
+import { liveIndexAtom } from "../store";
 import { ImportButton } from "./ImportButton";
 import {
   isOriginalView,
@@ -167,7 +168,7 @@ export function ViewsPage() {
 
   return (
     <AppRouteModal label={gt({ context: "dynamic ui views, page title" })`Views`}>
-      <DynamicSuppressContext value={true}>
+      <DynamicSuppress>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <header className="flex min-h-12 shrink-0 items-center gap-2 border-b ps-5 pe-2">
             <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">
@@ -217,7 +218,7 @@ export function ViewsPage() {
         </div>
         <SaveViewDialog mode={nameDialog} onClose={() => setNameDialog(null)} />
         <SwitchViewDialog target={switchTarget} onClose={() => setSwitchTarget(null)} />
-      </DynamicSuppressContext>
+      </DynamicSuppress>
     </AppRouteModal>
   );
 }

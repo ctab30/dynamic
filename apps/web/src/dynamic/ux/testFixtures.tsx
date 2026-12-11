@@ -9,7 +9,8 @@ import type { ReactNode } from "react";
 import { vi } from "vite-plus/test";
 
 import { AppAtomRegistryProvider, appAtomRegistry } from "../../rpc/atomRegistry";
-import { type DynamicUxEngine, DynamicUxEngineContext, liveIndexAtom } from "./engine";
+import { liveIndexAtom } from "../store";
+import { type DynamicUxEngine, DynamicUxEngineContext } from "./engine";
 import { dismissReceipt } from "./receipt";
 
 const FIXTURE_AT = "2026-12-11T00:00:00.000Z";

@@ -7,7 +7,8 @@ import { render } from "../../../test/render";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { DynamicSettingsPage } from "./DynamicSettingsPage";
 import { DynamicUxOverlay } from "./DynamicUxHost";
-import { exitDynamicSafeMode, safeModeAtom } from "./engine";
+import { exitDynamicSafeMode } from "../startDynamicUi";
+import { safeModeAtom } from "../store";
 import { fixtureIndex, fixtureLiveMod, setupDynamicUx } from "./testFixtures";
 
 /** Safe mode is session state outside React; leave it off for the next test. */

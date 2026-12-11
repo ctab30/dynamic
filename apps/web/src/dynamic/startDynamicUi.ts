@@ -73,20 +73,28 @@ function readClientId(session: SafeModeStorage["session"]): string {
 }
 
 interface DynamicUiController {
-  readonly enterSafeMode: (reason: DynamicSafeModeReason) => void;
-  readonly exitSafeMode: () => void;
+  /** Persists the new mode for reloads, then unloads every mod or loads the live set again. */
+  readonly safeModeChanged: (mode: DynamicSafeMode) => void;
 }
 
 let controller: DynamicUiController | null = null;
 
 /** Turns mods off for this session at once, unloading every mod without a reload. */
 export function enterDynamicSafeMode(reason: DynamicSafeModeReason = "user"): void {
-  controller?.enterSafeMode(reason);
+  const index = appAtomRegistry.get(liveIndexAtom);
+  const next: DynamicSafeMode = {
+    active: true,
+    reason,
+    pausedModIds: index?.live.map((mod) => mod.id) ?? [],
+  };
+  appAtomRegistry.set(safeModeAtom, next);
+  controller?.safeModeChanged(next);
 }
 
 /** Turns mods back on and loads the live set again. */
 export function exitDynamicSafeMode(): void {
-  controller?.exitSafeMode();
+  appAtomRegistry.set(safeModeAtom, SAFE_MODE_OFF);
+  controller?.safeModeChanged(SAFE_MODE_OFF);
 }
 
 export function startDynamicUi(router: AppRouter): void {
@@ -168,29 +176,16 @@ export function startDynamicUi(router: AppRouter): void {
     });
   };
 
-  const setSafeMode = (next: DynamicSafeMode) => {
-    appAtomRegistry.set(safeModeAtom, next);
-    persistSafeMode(storage, next);
-  };
-
   controller = {
-    enterSafeMode: (reason) => {
-      const index = appAtomRegistry.get(liveIndexAtom);
-      setSafeMode({
-        active: true,
-        reason,
-        pausedModIds: index?.live.map((mod) => mod.id) ?? [],
-      });
-      runtime?.unloadAll();
-    },
-    exitSafeMode: () => {
-      setSafeMode(SAFE_MODE_OFF);
-      sync();
+    safeModeChanged: (mode) => {
+      persistSafeMode(storage, mode);
+      if (mode.active) runtime?.unloadAll();
+      else sync();
     },
   };
 
   // Registered before any mod code exists, in the capture phase.
-  installPanicKey(window, () => controller?.enterSafeMode("panic"));
+  installPanicKey(window, () => enterDynamicSafeMode("panic"));
   installWindowErrorAttribution(window, (attributed) => runtime?.reportWindowError(attributed));
 
   onDynamicUiStreamEvent((event) => {

@@ -28,13 +28,9 @@ import {
   POLICY_LABELS,
 } from "./copy";
 import { DynamicSettingsRow } from "./DynamicSettingsRow";
-import {
-  DynamicSuppressContext,
-  enterDynamicSafeMode,
-  exitDynamicSafeMode,
-  liveIndexAtom,
-  safeModeAtom,
-} from "./engine";
+import { DynamicSuppress } from "../slots/DynamicSuppress";
+import { enterDynamicSafeMode, exitDynamicSafeMode } from "../startDynamicUi";
+import { liveIndexAtom, safeModeAtom } from "../store";
 import { orderViews } from "./logic";
 import {
   APPEARANCE_SETTINGS_PATH,
@@ -280,13 +276,13 @@ function ThemeSection() {
 /** Settings, Dynamic: safety switches, permissions, motion and per-view themes (ENGINE_SPEC §11). */
 export function DynamicSettingsPage() {
   return (
-    <DynamicSuppressContext value={true}>
+    <DynamicSuppress>
       <SettingsPageContainer>
         <SafetySection />
         <PermissionsSection />
         <MotionSection />
         <ThemeSection />
       </SettingsPageContainer>
-    </DynamicSuppressContext>
+    </DynamicSuppress>
   );
 }

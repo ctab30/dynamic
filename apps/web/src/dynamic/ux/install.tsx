@@ -9,7 +9,7 @@ import {
   registerDynamicMotion,
   registerItemDecorator,
   registerSwapTransition,
-} from "./engine";
+} from "../store";
 import { itemChromeDecorator } from "./ItemChrome";
 
 /**

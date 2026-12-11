@@ -260,14 +260,6 @@ export const draftSummaryAtom = Atom.make((get): DynamicDraftSummary => {
   };
 }).pipe(Atom.withLabel("dynamic-draft-summary"));
 
-export type DynamicMotionSetting = "on" | "reduced" | "off";
-
-/** Settings, Dynamic, Motion. Session state until the settings page persists it. */
-export const dynamicMotionSettingAtom = Atom.make<DynamicMotionSetting>("on").pipe(
-  Atom.keepAlive,
-  Atom.withLabel("dynamic-motion-setting"),
-);
-
 // ── Extension points for UX (WP-E) and touchpoints (WP-D) ─────────────────────────
 
 function createExtensionList<T>() {
@@ -345,6 +337,10 @@ const hostLayers = createExtensionList<ComponentType>();
  */
 export function registerDynamicHostLayer(layer: ComponentType): () => void {
   return hostLayers.add(layer);
+}
+
+export function readDynamicHostLayers(): ReadonlyArray<ComponentType> {
+  return hostLayers.read();
 }
 
 export function useDynamicHostLayers(): ReadonlyArray<ComponentType> {

@@ -12,7 +12,7 @@ import {
 import { Group, GroupSeparator } from "../../components/ui/group";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../../components/ui/menu";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
-import { liveIndexAtom, safeModeAtom } from "./engine";
+import { liveIndexAtom, safeModeAtom } from "../store";
 import { summarizeDraft } from "./logic";
 import { dismissReceipt, receiptAtom } from "./receipt";
 import { ReviewPopover } from "./ReviewPopover";

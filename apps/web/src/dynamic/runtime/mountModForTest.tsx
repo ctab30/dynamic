@@ -45,6 +45,8 @@ export interface TestMod {
   readonly capabilities?: ReadonlyArray<DynamicCapability>;
   /** Compiled files by path, as `dynamicUi.getBundle` returns them. See `compiledModule`. */
   readonly files: Readonly<Record<string, string>>;
+  /** The file evaluated first, as the manifest names it; defaults to `mod.tsx`. */
+  readonly entry?: string;
   readonly css?: string | null;
   readonly state?: DynamicModState;
   readonly origin?: DynamicModOrigin["kind"];
@@ -206,7 +208,11 @@ export async function mountModForTest(
     for (const mod of next) {
       const revision = mod.revision ?? 1;
       const hash = await bundleHash(mod, revision);
-      bundles.set(hash, { files: { ...mod.files }, css: mod.css ?? null });
+      bundles.set(hash, {
+        entry: mod.entry ?? "mod.tsx",
+        files: { ...mod.files },
+        css: mod.css ?? null,
+      });
       live.push({
         id: mod.id,
         name: mod.name ?? mod.id,

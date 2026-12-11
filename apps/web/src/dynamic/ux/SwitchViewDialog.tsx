@@ -11,7 +11,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../../components/ui/dialog";
-import { liveIndexAtom } from "./engine";
+import { liveIndexAtom } from "../store";
 import { summarizeDraft } from "./logic";
 import { useDynamicActions } from "./useDynamicActions";
 

@@ -342,6 +342,8 @@ export type DynamicCompileSummary = typeof DynamicCompileSummary.Type;
 /** Compiled output, fetched by `hash`. Files are CJS-wrapped blob modules keyed by source path. */
 export const DynamicModBundle = Schema.Struct({
   hash: DynamicBundleHash,
+  /** The manifest's entry file; the client evaluates it first. */
+  entry: DynamicModFilePath,
   files: Schema.Record(DynamicModFilePath, Schema.String),
   css: Schema.NullOr(Schema.String),
   /** Export names of the entry file. */
@@ -840,6 +842,7 @@ export type DynamicUiCommandResult = typeof DynamicUiCommandResult.Type;
 
 export const DynamicUiGetBundleInput = Schema.Struct({ hash: DynamicBundleHash });
 export const DynamicUiGetBundleResult = Schema.Struct({
+  entry: DynamicModFilePath,
   files: Schema.Record(DynamicModFilePath, Schema.String),
   css: Schema.NullOr(Schema.String),
 });

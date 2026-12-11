@@ -122,17 +122,6 @@ const REPORT_FLUSH_MS = 150;
 
 const itemKeyOf = (modId: string, contributionKey: string) => `${modId}:${contributionKey}`;
 
-/**
- * The entry file of a bundle. Neither the bundle reply nor the index names it, so: the manifest
- * default `mod.tsx` (or `.ts`), else the first file, which the compiler writes first.
- */
-function resolveBundleEntry(files: Readonly<Record<string, string>>): string | null {
-  for (const candidate of ["mod.tsx", "mod.ts"]) {
-    if (Object.hasOwn(files, candidate)) return candidate;
-  }
-  return Object.keys(files)[0] ?? null;
-}
-
 const sameList = <T>(a: ReadonlyArray<T>, b: ReadonlyArray<T>) =>
   a.length === b.length && a.every((value, index) => value === b[index]);
 
@@ -651,11 +640,11 @@ export function createDynamicRuntime(options: DynamicRuntimeOptions) {
       }
       bundles.set(live.bundleHash, bundle);
     }
-    const entry = resolveBundleEntry(bundle.files);
-    if (entry === null)
+    const { entry } = bundle;
+    if (!Object.hasOwn(bundle.files, entry))
       throw new DynamicLoadError({
         phase: "load",
-        message: "The bundle has no files.",
+        message: `The bundle has no entry file "${entry}".`,
       });
     let preloaded: ReadonlyMap<string, unknown>;
     try {

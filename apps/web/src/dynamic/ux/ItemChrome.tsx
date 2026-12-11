@@ -21,7 +21,7 @@ import {
   type DynamicItemDecorator,
   liveIndexAtom,
   modStatusAtom,
-} from "./engine";
+} from "../store";
 import { chromeControls, itemLayout, itemRuntimeError, summarizeDraft } from "./logic";
 import { ModErrorChip } from "./ModErrorChip";
 import { modDetailHref, useDynamicNavigate } from "./navigation";
