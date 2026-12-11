@@ -45,8 +45,11 @@ import { DynamicWordmark } from "../DynamicWordmark";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
+  actions,
 }: {
   isElectron: boolean;
+  /** The sidebar's own symbols (new thread, projects), on one small-glass capsule as in F1. */
+  actions?: ReactNode;
 }) {
   const stageLabel = useEnvironmentStageLabel();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
@@ -94,6 +97,11 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           </div>
         ) : null}
       </div>
+      {actions ? (
+        <div className="surface-glass relative z-10 flex h-8 shrink-0 items-center rounded-full px-0.5 shadow-glass-control [-webkit-app-region:no-drag]">
+          {actions}
+        </div>
+      ) : null}
     </div>
   );
 });
@@ -169,13 +177,15 @@ function HistoryNavigationButton({
   );
 }
 
+// No wordmark inside the window (doctrine §9): home stays a link for keyboard and screen reader
+// users, visible only while it holds focus. The palette and Back reach it too.
 function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
   const gt = useGT();
   return (
     <Link
       aria-label={gt`Dynamic home`}
       className={cn(
-        "relative z-10 ml-[var(--workspace-titlebar-content-left)] hidden h-7 w-fit min-w-0 shrink-0 items-center overflow-hidden rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex",
+        "relative z-10 ml-[var(--workspace-titlebar-content-left)] hidden h-7 w-0 min-w-0 shrink-0 items-center overflow-hidden rounded-md opacity-0 outline-hidden ring-ring focus-visible:w-fit focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-inset md:flex",
         onBackdrop ? "text-white" : "text-sidebar-muted-foreground",
       )}
       to="/"
@@ -185,7 +195,6 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
   );
 }
 
-// The one quiet home link (plan D3): the product name as text, body 600 in label-2, no tracking.
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
     <DynamicWordmark
