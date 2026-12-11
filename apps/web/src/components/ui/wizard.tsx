@@ -91,11 +91,10 @@ export function WizardSteps({
               ? { type: "button" as const, disabled: isStepDisabled?.(index) }
               : {})}
             className={cn(
-              "flex w-full min-w-0 items-center gap-2 rounded-lg px-2.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:justify-center max-sm:px-2",
+              "flex w-full min-w-0 items-center gap-2 rounded-lg px-2.5 py-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 max-sm:justify-center max-sm:px-2",
               onStepChange &&
-                "cursor-pointer hover:bg-card disabled:cursor-default disabled:hover:bg-transparent",
-              index === currentStep &&
-                "bg-card text-foreground shadow-xs ring-1 ring-inset ring-black/5 hover:bg-card dark:shadow-none dark:ring-white/5",
+                "cursor-pointer hover:bg-fill-4 disabled:cursor-default disabled:hover:bg-transparent",
+              index === currentStep && "bg-fill-2 text-foreground hover:bg-fill-2",
             )}
             aria-current={index === currentStep ? "step" : undefined}
             aria-label={
@@ -107,12 +106,12 @@ export function WizardSteps({
           >
             <span
               className={cn(
-                "grid size-5 shrink-0 place-items-center rounded-full text-sm font-medium ring-1",
+                "grid size-5 shrink-0 place-items-center rounded-full text-xs tabular-nums",
                 index < currentStep
-                  ? "bg-primary text-primary-foreground ring-primary"
+                  ? "bg-system-accent text-white"
                   : index === currentStep
-                    ? "bg-primary/10 text-primary ring-primary/30"
-                    : "bg-card text-muted-foreground ring-black/10 dark:bg-white/5 dark:ring-white/10",
+                    ? "bg-foreground text-background"
+                    : "bg-fill-1 text-label-2",
               )}
               aria-hidden
             >
@@ -120,7 +119,7 @@ export function WizardSteps({
             </span>
             <span
               className={cn(
-                "min-w-0 truncate text-sm font-medium max-sm:hidden",
+                "min-w-0 truncate text-sm max-sm:hidden",
                 index === currentStep ? "text-foreground" : "text-muted-foreground",
               )}
             >

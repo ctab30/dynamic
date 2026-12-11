@@ -224,7 +224,8 @@ export const EnvironmentIdentificationMode = Schema.Literals([
   "none",
 ]);
 export type EnvironmentIdentificationMode = typeof EnvironmentIdentificationMode.Type;
-export const DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE: EnvironmentIdentificationMode = "artwork";
+// No stage art by default (Dynamic design doctrine §10, item 26); every mode stays selectable.
+export const DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE: EnvironmentIdentificationMode = "none";
 
 export const SnapShotKeyChord = KeybindingShortcut.check(
   Schema.makeFilter(
@@ -571,8 +572,9 @@ export const ClientSettingsSchema = Schema.Struct({
   threadPopoutWindowsEnabled: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
+  // Successful tool calls fold into the work group's summary line (design doctrine §6).
   toolCallVisibility: ToolCallVisibility.pipe(
-    Schema.withDecodingDefault(Effect.succeed("showAll" as const)),
+    Schema.withDecodingDefault(Effect.succeed("hideSuccessful" as const)),
   ),
   screenReaderAnnouncements: ScreenReaderAnnouncements.pipe(
     Schema.withDecodingDefault(Effect.succeed("status" as const)),

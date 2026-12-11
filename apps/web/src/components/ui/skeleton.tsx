@@ -2,7 +2,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "~/lib/utils";
 
-const skeletonVariants = cva("bg-muted-foreground/15 motion-safe:animate-skeleton", {
+// Static tonal placeholders: no shimmer or breathing (doctrine §10, item 38).
+const skeletonVariants = cva("bg-fill-2", {
   variants: {
     shape: {
       block: "rounded-sm",

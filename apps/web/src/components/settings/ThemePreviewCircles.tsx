@@ -40,26 +40,34 @@ const STANDARD_THEME_PREVIEW_COLORS: Record<
   ThemeAppearance,
   Readonly<Record<ThemePreviewRole, string>>
 > = {
+  // Dynamic's Native look: Apple's neutrals and the system accent (index.css).
   light: {
-    sidebar: "#fafafa",
-    surface: "#ffffff",
-    accentSurface: "#f4f4f5",
-    messageSurface: "#e4e4e7",
     ...SHARED_STANDARD_THEME_PREVIEW_COLORS.light,
+    sidebar: "#f4f4f6",
+    canvas: "#ffffff",
+    surface: "#ffffff",
+    accentSurface: "#ebebeb",
+    accent: "#ebebeb",
+    messageSurface: "#f3f3f3",
+    messageAction: "#0064e1",
   },
   dark: {
-    sidebar: "#0f0f10",
-    surface: "#121212",
-    accentSurface: "#27272a",
-    messageSurface: "#27272a",
     ...SHARED_STANDARD_THEME_PREVIEW_COLORS.dark,
+    sidebar: "#262628",
+    canvas: "#1e1e1e",
+    surface: "#1e1e1e",
+    accentSurface: "#2f2f2f",
+    accent: "#2f2f2f",
+    messageSurface: "#2c2c2c",
+    messageAction: "#0059d1",
   },
 };
 
 export const STANDARD_THEME_CARDS: ReadonlyArray<ThemeCardDefinition> = [
   {
     id: "default",
-    label: "T3 Code",
+    // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, like "T3 Code" was
+    label: "Dynamic",
     previews: (["light", "dark"] as const).map((mode) => ({
       mode,
       colors: STANDARD_THEME_PREVIEW_COLORS[mode],
