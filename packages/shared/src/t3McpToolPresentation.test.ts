@@ -47,5 +47,10 @@ describe("resolveT3McpSummaryAction", () => {
       "schedule-update",
     );
     expect(resolveT3McpSummaryAction("delegate_task", { task: "x" })).toBe("delegate");
+    expect(resolveT3McpSummaryAction("mcp__t3-code__ui_view", { action: "list" })).toBe("ui-read");
+    expect(resolveT3McpSummaryAction("ui_view", { action: "switch" })).toBe("ui-change");
+    expect(resolveT3McpSummaryAction("ui_history", { action: "list" })).toBe("ui-read");
+    expect(resolveT3McpSummaryAction("ui_history", { action: "undo" })).toBe("ui-change");
+    expect(resolveT3McpSummaryAction("ui_mod_apply", { id: "pulse" })).toBe("ui-change");
   });
 });

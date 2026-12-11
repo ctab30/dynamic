@@ -1573,6 +1573,52 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "ui-read": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Checked the interface ${{ count }} time`,
+                other: part`Checked the interface ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to check the interface ${{ count }} time`,
+                other: part`Tried to check the interface ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "ui-change": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Changed the interface ${{ count }} time`,
+                other: part`Changed the interface ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to change the interface ${{ count }} time`,
+                other: part`Tried to change the interface ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "mcp-server-list": {
       const count = selected.length;
       label = done
