@@ -223,8 +223,8 @@ function StopGenerationButton({
         <button
           type="button"
           className={cn(
-            // Native: Stop is a quiet fill with the alert glyph; a red fill is only for confirmations.
-            "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-fill-2 text-destructive outline-none hover:bg-fill-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:opacity-64 sm:size-7 [&_svg]:pointer-events-none",
+            // Native: Stop is a quiet fill in label-1; red means failed or destructive (R1).
+            "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-fill-2 text-label-1 outline-none hover:bg-fill-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:opacity-64 sm:size-7 [&_svg]:pointer-events-none",
             insidePendingAction && "sm:size-7",
           )}
           onPointerDown={preserveComposerFocusOnPointerDown ? preventPointerFocus : undefined}

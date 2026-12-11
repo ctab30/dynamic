@@ -63,6 +63,42 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
 
   return (
     <>
+      {/* HIG order: the overflow leads, the default action trails (F6). */}
+      {moreOptions.length > 0 ? (
+        <Menu>
+          <MenuTrigger
+            disabled={disabled || isResponding || !canRespond}
+            render={
+              <Button size="icon-sm" variant="secondary" aria-label={gt`More approval options`} />
+            }
+          >
+            <EllipsisIcon />
+          </MenuTrigger>
+          <MenuPopup {...composerFloatingLayerProps} side="top" align="start" width="content">
+            {moreOptions.map((option) => {
+              const item = (
+                <MenuItem
+                  key={option.decision}
+                  disabled={disabled || isResponding || !canRespond}
+                  aria-description={option.warning}
+                  onClick={() => {
+                    if (!disabled && !isResponding && canRespond)
+                      void onRespondToApproval(requestId, option.decision);
+                  }}
+                >
+                  {option.warning ? <TriangleAlertIcon className="size-3 text-warning" /> : null}
+                  <span className="min-w-0 whitespace-normal wrap-break-word">{option.label}</span>
+                </MenuItem>
+              );
+              return option.warning ? (
+                <SharedTooltipTrigger key={option.decision} render={item} label={option.warning} />
+              ) : (
+                item
+              );
+            })}
+          </MenuPopup>
+        </Menu>
+      ) : null}
       {primaryOptions.map((option) => {
         const buttonProps = {
           disabled: disabled || isResponding || !canRespond,
@@ -95,41 +131,6 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
           button
         );
       })}
-      {moreOptions.length > 0 ? (
-        <Menu>
-          <MenuTrigger
-            disabled={disabled || isResponding || !canRespond}
-            render={
-              <Button size="icon-sm" variant="secondary" aria-label={gt`More approval options`} />
-            }
-          >
-            <EllipsisIcon />
-          </MenuTrigger>
-          <MenuPopup {...composerFloatingLayerProps} side="top" align="end" width="content">
-            {moreOptions.map((option) => {
-              const item = (
-                <MenuItem
-                  key={option.decision}
-                  disabled={disabled || isResponding || !canRespond}
-                  aria-description={option.warning}
-                  onClick={() => {
-                    if (!disabled && !isResponding && canRespond)
-                      void onRespondToApproval(requestId, option.decision);
-                  }}
-                >
-                  {option.warning ? <TriangleAlertIcon className="size-3 text-warning" /> : null}
-                  <span className="min-w-0 whitespace-normal wrap-break-word">{option.label}</span>
-                </MenuItem>
-              );
-              return option.warning ? (
-                <SharedTooltipTrigger key={option.decision} render={item} label={option.warning} />
-              ) : (
-                item
-              );
-            })}
-          </MenuPopup>
-        </Menu>
-      ) : null}
     </>
   );
 });
