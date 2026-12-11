@@ -1,6 +1,6 @@
 import { getResolvedOrResolveTheme, registerCustomTheme, type DiffsTheme } from "@pierre/diffs";
 
-/** pierre-light with every syntax color darkened until it reads on every light code surface. */
+/** pierre-light recolored with the Native code palette (below). */
 export const READABLE_LIGHT_THEME_NAME = "t3-light";
 
 const MIN_CONTRAST = 4.5;
@@ -35,34 +35,86 @@ export function readableOnLightCode(color: string, minContrast = MIN_CONTRAST): 
 }
 
 type ZedTheme = NonNullable<DiffsTheme["zed"]>;
+type SyntaxStyle = NonNullable<ZedTheme["style"]["syntax"]>[string];
 
-// Pairs that differ only in lightness would merge at one floor. The darker color of each pair
-// goes further, keeping pierre-light's order: numbers stay darker than operators, punctuation
-// darker than comments, and decorators darker than property names.
-const FURTHER_COLORS = new Set(["#1ca1c7", "#636363", "#1a85d4"]);
-const FURTHER_MIN_CONTRAST = 6;
+/** The Native code palette: four muted hues (OKLCH chroma 0.095, none in the 235-300 degree HSL
+ * band) plus neutral ink, as doctrine §3.4 allows. Each clears 6.5:1 on its code surface. */
+const NATIVE_SYNTAX = {
+  light: {
+    keyword: "#874251",
+    string: "#2d693d",
+    entity: "#0e6288",
+    constant: "#7f4e15",
+    ink: "#262626",
+    quiet: "#636363",
+    comment: "#6b6b6b",
+  },
+  dark: {
+    keyword: "#f0a1af",
+    string: "#8ecc9a",
+    entity: "#7bc5ef",
+    constant: "#e5ae78",
+    ink: "#dddddd",
+    quiet: "#9a9a9a",
+    comment: "#8e8e8e",
+  },
+} as const;
 
-/** The t3-light color for a pierre-light syntax color. */
-function readableSyntaxColor(color: string): string {
-  return readableOnLightCode(
-    color,
-    FURTHER_COLORS.has(color.toLowerCase()) ? FURTHER_MIN_CONTRAST : MIN_CONTRAST,
-  );
-}
+type NativeSyntaxRole = keyof (typeof NATIVE_SYNTAX)["light"];
 
-function withReadableSyntax(theme: ZedTheme): ZedTheme {
-  const syntax = Object.fromEntries(
-    Object.entries(theme.style.syntax ?? {}).map(([scope, style]) => [
+function nativeSyntaxRole(scope: string): NativeSyntaxRole | null {
+  if (scope.startsWith("diff.") || scope === "embedded" || scope.startsWith("emphasis")) {
+    return null;
+  }
+  if (scope.startsWith("comment") || scope === "hint" || scope === "markup.quote") return "comment";
+  if (scope === "markup.strikethrough" || scope === "predictive") return "comment";
+  if (scope.startsWith("string.special.symbol")) return "constant";
+  if (scope.startsWith("string") || scope.startsWith("markup.raw")) return "string";
+  if (scope === "template_string" || scope === "text.literal") return "string";
+  if (/^(keyword|at_keyword|preproc|punctuation\.special|link_uri|markup\.italic)/.test(scope)) {
+    return scope === "keyword.operator" ? "quiet" : "keyword";
+  }
+  if (/^(tag|tag_name|selector$|markup\.heading|markup\.list|title)/.test(scope)) {
+    return scope === "tag.component" ? "entity" : "keyword";
+  }
+  if (/^(number|boolean|value|plain_value|unit|constant|color|variant|markup\.bold)/.test(scope)) {
+    return "constant";
+  }
+  if (/^(variable\.(builtin|special|language)|this|self|label|namespace)$/.test(scope)) {
+    return "constant";
+  }
+  if (/^(function|method|type|constructor|class|enum|decorator|attribute)/.test(scope)) {
+    return "entity";
+  }
+  if (
+    /^(selector\.|id_name|property\.(css|definition)|property_name|markup\.link|link_text)/.test(
       scope,
-      typeof style === "string"
-        ? readableSyntaxColor(style)
-        : style.color
-          ? { ...style, color: readableSyntaxColor(style.color) }
-          : style,
-    ]),
-  );
-  return { ...theme, name: READABLE_LIGHT_THEME_NAME, style: { ...theme.style, syntax } };
+    )
+  ) {
+    return "entity";
+  }
+  if (scope === "primary") return "entity";
+  if (/^(operator|punctuation|selector\.pseudo|pseudo_)/.test(scope)) return "quiet";
+  if (scope === "variable.parameter") return "quiet";
+  return "ink";
 }
+
+function nativeSyntax(theme: ZedTheme, appearance: "light" | "dark", name: string): ZedTheme {
+  const palette = NATIVE_SYNTAX[appearance];
+  const syntax = Object.fromEntries(
+    Object.entries(theme.style.syntax ?? {}).map(([scope, style]): [string, SyntaxStyle] => {
+      const role = nativeSyntaxRole(scope);
+      if (role === null) return [scope, style];
+      return [
+        scope,
+        typeof style === "string" ? palette[role] : { ...style, color: palette[role] },
+      ];
+    }),
+  );
+  return { ...theme, name, style: { ...theme.style, syntax } };
+}
+
+export const NATIVE_DARK_THEME_NAME = "t3-dark";
 
 // Themes resolve on the main thread and reach the diff workers already resolved.
 registerCustomTheme(
@@ -70,7 +122,17 @@ registerCustomTheme(
   async () => {
     const base = await getResolvedOrResolveTheme("pierre-light", "highlights");
     if (!base.zed) throw new Error("pierre-light has no Highlights palette");
-    return withReadableSyntax(base.zed);
+    return nativeSyntax(base.zed, "light", READABLE_LIGHT_THEME_NAME);
+  },
+  "zed",
+);
+
+registerCustomTheme(
+  NATIVE_DARK_THEME_NAME,
+  async () => {
+    const base = await getResolvedOrResolveTheme("pierre-dark", "highlights");
+    if (!base.zed) throw new Error("pierre-dark has no Highlights palette");
+    return nativeSyntax(base.zed, "dark", NATIVE_DARK_THEME_NAME);
   },
   "zed",
 );

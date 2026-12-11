@@ -17,12 +17,12 @@ import {
   notifyThemeSyntaxListeners,
   subscribeToThemeSyntax,
 } from "../themePalette";
-import { READABLE_LIGHT_THEME_NAME } from "./readableSyntaxTheme";
+import { NATIVE_DARK_THEME_NAME, READABLE_LIGHT_THEME_NAME } from "./readableSyntaxTheme";
 
-// Light mode uses a darker pierre-light so syntax stays readable on every code surface.
+// Pierre's palettes recolored to the Native code hues, readable on every code surface.
 export const DIFF_THEME_NAMES = {
   light: READABLE_LIGHT_THEME_NAME,
-  dark: "pierre-dark",
+  dark: NATIVE_DARK_THEME_NAME,
 } as const;
 
 export type DiffThemeName = string;
