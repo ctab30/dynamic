@@ -577,6 +577,12 @@ const resolvePrimaryStartConfig = Effect.fn("desktop.backendConfiguration.resolv
       cwd: environment.backendCwd,
       env: {
         ...backendChildEnvPatch(),
+        // The server prefers T3CODE_HOME to the bootstrap home, so an inherited one must not win
+        // over DYNAMIC_HOME. A dev run without an explicit home keeps the server's dev state.
+        T3CODE_HOME:
+          environment.stateDir === environment.path.join(environment.baseDir, "userdata")
+            ? environment.baseDir
+            : undefined,
         ELECTRON_RUN_AS_NODE: "1",
         T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1",
         T3CODE_CLI_PATH: Option.getOrUndefined(input.cliPath),

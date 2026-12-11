@@ -68,8 +68,21 @@ describe("DesktopEnvironment", () => {
       );
       const production = yield* makeEnvironment();
 
-      assert.equal(development.stateDir, "/Users/alice/.t3/dev");
-      assert.equal(production.stateDir, "/Users/alice/.t3/userdata");
+      assert.equal(development.stateDir, "/Users/alice/.dynamic/dev");
+      assert.equal(production.stateDir, "/Users/alice/.dynamic/userdata");
+    }),
+  );
+
+  it.effect("prefers DYNAMIC_HOME to an inherited T3CODE_HOME", () =>
+    Effect.gen(function* () {
+      const environment = yield* makeEnvironment(
+        {},
+        { DYNAMIC_HOME: "/Users/alice/dynamic-home", T3CODE_HOME: "/Users/alice/.t3" },
+      );
+      const t3HomeOnly = yield* makeEnvironment({}, { T3CODE_HOME: "/Users/alice/other-home" });
+
+      assert.equal(environment.baseDir, "/Users/alice/dynamic-home");
+      assert.equal(t3HomeOnly.baseDir, "/Users/alice/other-home");
     }),
   );
 });

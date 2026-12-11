@@ -568,6 +568,10 @@
       "types": "./src/codexAuthCallback.ts",
       "import": "./src/codexAuthCallback.ts"
     },
+    "./desktopAppScheme": {
+      "types": "./src/desktopAppScheme.ts",
+      "import": "./src/desktopAppScheme.ts"
+    },
     "./codexAuthHandoff": {
       "types": "./src/codexAuthHandoff.ts",
       "import": "./src/codexAuthHandoff.ts"

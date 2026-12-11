@@ -1,3 +1,6 @@
+/** The product name when no desktop shell supplies one. */
+export const DEFAULT_APP_BASE_NAME = "Dynamic";
+
 const NIGHTLY_SERVER_VERSION_PATTERN = /^[^-+]+-(?:nightly|preview)\.\d{8}\.\d+$/;
 
 export function formatAppDisplayName(input: {
@@ -24,7 +27,7 @@ export function resolveWebAppStageLabel(input: {
 }): string {
   return (
     // oxlint-disable-next-line t3code/no-untranslated-copy -- release channel name, part of the product name
-    resolveHostedAppChannelLabel(input.hostedAppChannel) ?? (input.development ? "Dev" : "Beta")
+    resolveHostedAppChannelLabel(input.hostedAppChannel) ?? (input.development ? "Dev" : "Latest")
   );
 }
 
