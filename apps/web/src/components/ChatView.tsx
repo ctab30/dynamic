@@ -87,6 +87,9 @@ import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspaceAtom } from "../state/threadWorkspace";
 import { MissingWorkspaceWarning } from "./chat/ThreadWorkspaceDialog";
 import { ChatBannerLane } from "./chat/ChatBannerLane";
+import { DynamicSlot } from "../dynamic/slots/DynamicSlot";
+import { registerDynamicPanelHost, surfacesAtom } from "../dynamic/store";
+import { DynamicComposerPendingBar } from "../dynamic/ux/DynamicUxHost";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import {
@@ -217,6 +220,7 @@ import {
   selectActiveRightPanel,
   selectActiveRightPanelSurface,
   selectThreadPanelOpen,
+  dynamicPanelSurface,
   selectThreadRightPanelState,
   useRightPanelStore,
 } from "../rightPanelStore";
@@ -1256,6 +1260,27 @@ export default function ChatView(props: ChatViewProps) {
   })();
   const activeThreadRef = useActiveThreadRef(activeThread);
   const activeThreadKey = activeThreadRef ? scopedThreadKey(activeThreadRef) : null;
+  const dynamicPanelHostKey = embedded ? null : activeThreadKey;
+  const dynamicSlotContext = {
+    ...(activeThreadRef ? { threadRef: activeThreadRef } : {}),
+    isDraft: !isServerThread,
+  };
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mods' panels open beside the thread on screen
+  useEffect(() => {
+    const ref = dynamicPanelHostKey === null ? null : parseScopedThreadKey(dynamicPanelHostKey);
+    if (ref === null) return;
+    const panels = () => useRightPanelStore.getState();
+    return registerDynamicPanelHost({
+      open: (modId, panelId) => {
+        const entry = appAtomRegistry
+          .get(surfacesAtom)
+          .panels.find((panel) => panel.modId === modId && panel.panelId === panelId);
+        panels().openDynamicPanel(ref, { modId, panelId, title: entry?.title ?? panelId });
+      },
+      close: (modId, panelId) =>
+        panels().closeSurface(ref, dynamicPanelSurface({ modId, panelId, title: "" }).id),
+    });
+  }, [dynamicPanelHostKey]);
   const activeEnvironmentServerBrowser = useEnvironmentSupportsServerBrowser(
     activeThreadRef?.environmentId ?? null,
   );
@@ -4058,6 +4083,7 @@ export default function ChatView(props: ChatViewProps) {
               setThreadError={setThreadError}
               setThreadErrorBannerDismissTick={setThreadErrorBannerDismissTick}
             />
+            <DynamicSlot name="chat.banner" context={dynamicSlotContext} />
             <div
               {...conversationArea}
               className="relative flex min-h-0 flex-1 flex-col bg-background"
@@ -4212,6 +4238,12 @@ export default function ChatView(props: ChatViewProps) {
                   data-chat-composer-stack="true"
                   className="group/composer-stack pointer-events-auto relative z-10 mx-auto w-full max-w-(--chat-content-max-width)"
                 >
+                  {isDraftHeroState ? null : (
+                    <div className="absolute inset-x-0 bottom-full flex flex-col">
+                      <DynamicSlot name="composer.above" context={dynamicSlotContext} />
+                      <DynamicComposerPendingBar />
+                    </div>
+                  )}
                   {isDraftHeroState ? (
                     <div className="absolute inset-x-0 bottom-full">
                       <div

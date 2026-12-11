@@ -2,8 +2,9 @@ import type { ComponentPropsWithoutRef } from "react";
 
 import { cn } from "../lib/utils";
 import { COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS } from "../workspaceTitlebar";
+import { overridable } from "../dynamic/slots/overridable";
 
-export function WorkspacePageHeader({
+function WorkspacePageHeaderBase({
   electron = false,
   reserveNativeControls = electron,
   className,
@@ -25,3 +26,5 @@ export function WorkspacePageHeader({
     />
   );
 }
+
+export const WorkspacePageHeader = overridable("workspace.pageHeader", WorkspacePageHeaderBase);

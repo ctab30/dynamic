@@ -35,6 +35,7 @@ const RIGHT_PANEL_KINDS = [
   "thread",
   "linked-thread",
   "workflow-run",
+  "dynamic",
 ] as const;
 export type RightPanelKind = (typeof RIGHT_PANEL_KINDS)[number];
 
@@ -124,9 +125,29 @@ export type RightPanelSurface =
       environmentId: string;
       runId: string;
       title: string;
-    };
+    }
+  /** A mod's panel (docs/dynamic/ENGINE_SPEC.md §6.1); the title is the mod's at open time. */
+  | ModPanelSurface;
+
+export type ModPanelSurface = {
+  id: `dynamic:${string}`;
+  kind: "dynamic";
+  modId: string;
+  panelId: string;
+  title: string;
+};
 
 export type ThreadSurface = { id: `thread:${string}`; kind: "thread"; threadId: ThreadId };
+
+export const dynamicPanelSurface = (target: {
+  modId: string;
+  panelId: string;
+  title: string;
+}): ModPanelSurface => ({
+  id: `dynamic:${target.modId}:${target.panelId}`,
+  kind: "dynamic",
+  ...target,
+});
 
 const threadSurface = (threadId: ThreadId): ThreadSurface => ({
   id: `thread:${threadId}`,
@@ -210,7 +231,14 @@ interface RightPanelStoreState {
     ref: ScopedThreadRef,
     kind: Exclude<
       RightPanelKind,
-      "file" | "terminal" | "pull-request" | "issue" | "thread" | "linked-thread" | "workflow-run"
+      | "file"
+      | "terminal"
+      | "pull-request"
+      | "issue"
+      | "thread"
+      | "linked-thread"
+      | "workflow-run"
+      | "dynamic"
     >,
   ) => void;
   /** Opens a side chat or subagent of `ref`'s environment as a tab; `ref` itself has no tab. */
@@ -260,6 +288,11 @@ interface RightPanelStoreState {
     ref: ScopedThreadRef,
     target: { environmentId: string; runId: string; title: string },
   ) => void;
+  /** Opens a mod's panel as a tab, or activates it when it is already open. */
+  openDynamicPanel: (
+    ref: ScopedThreadRef,
+    target: { modId: string; panelId: string; title: string },
+  ) => void;
   setPullRequestDetailTab: (
     ref: ScopedThreadRef,
     surfaceId: string,
@@ -308,7 +341,14 @@ interface RightPanelStoreState {
     ref: ScopedThreadRef,
     kind: Exclude<
       RightPanelKind,
-      "file" | "terminal" | "pull-request" | "issue" | "thread" | "linked-thread" | "workflow-run"
+      | "file"
+      | "terminal"
+      | "pull-request"
+      | "issue"
+      | "thread"
+      | "linked-thread"
+      | "workflow-run"
+      | "dynamic"
     >,
   ) => void;
   setThreadPanelOpen: (
@@ -347,6 +387,7 @@ const singletonSurface = (
     | "thread"
     | "linked-thread"
     | "workflow-run"
+    | "dynamic"
   >,
 ): RightPanelSurface => {
   switch (kind) {
@@ -772,6 +813,17 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
                     if (surface.kind === "linked-thread") {
                       const decoded = decodeLinkedThreadSurface(surface);
                       return decoded === null ? [] : [decoded];
+                    }
+                    if (surface.kind === "dynamic") {
+                      const { modId, panelId, title } = surface as Partial<ModPanelSurface>;
+                      if (typeof modId !== "string" || typeof panelId !== "string") return [];
+                      return [
+                        dynamicPanelSurface({
+                          modId,
+                          panelId,
+                          title: typeof title === "string" ? title : panelId,
+                        }),
+                      ];
                     }
                     if (
                       (surface.kind === "file" || surface.kind === "files") &&
@@ -1241,6 +1293,12 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
               surfaces: [surface],
             };
           }),
+        ),
+      openDynamicPanel: (ref, target) =>
+        set((state) =>
+          userAction(state, scopedThreadKey(ref), (current) =>
+            upsertSurface(current, dynamicPanelSurface(target)),
+          ),
         ),
       setPullRequestDetailTab: (ref, surfaceId, detailTab) =>
         set((state) => {

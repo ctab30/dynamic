@@ -404,6 +404,34 @@ describe("rightPanelStore", () => {
     });
   });
 
+  it("opens a mod's panel as one tab and keeps a saved one through a reload", () => {
+    const store = useRightPanelStore.getState();
+    const target = { modId: "pulse", panelId: "main", title: "Pulse" };
+    store.openDynamicPanel(refA, target);
+    store.open(refA, "diff");
+    store.openDynamicPanel(refA, target);
+    const panel = selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, refA);
+    expect(panel.surfaces.map((surface) => surface.id)).toEqual(["dynamic:pulse:main", "diff"]);
+    expect(panel.activeSurfaceId).toBe("dynamic:pulse:main");
+
+    const migrated = migratePersistedRightPanelState({
+      byThreadKey: {
+        "env-1:thread-A": {
+          isOpen: true,
+          activeSurfaceId: "dynamic:pulse:main",
+          surfaces: [
+            { id: "dynamic:pulse:main", kind: "dynamic", modId: "pulse", panelId: "main" },
+            { id: "dynamic:broken", kind: "dynamic", modId: 7 },
+          ],
+        },
+      },
+    });
+    expect(selectThreadRightPanelState(migrated.byThreadKey, refA).surfaces).toEqual([
+      // A saved tab without a title falls back to the panel id until the mod is open again.
+      { id: "dynamic:pulse:main", kind: "dynamic", modId: "pulse", panelId: "main", title: "main" },
+    ]);
+  });
+
   it("opens a side chat or subagent once per thread, and never the panel's own thread", () => {
     const store = useRightPanelStore.getState();
     const child = ThreadId.make("child");

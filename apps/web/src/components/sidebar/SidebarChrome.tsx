@@ -44,8 +44,12 @@ import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUp
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { DynamicPageNavItems } from "../../dynamic/slots/DynamicPageNavItems";
+import { DynamicSlot } from "../../dynamic/slots/DynamicSlot";
+import { overridable } from "../../dynamic/slots/overridable";
+import { ViewsNavItem } from "../../dynamic/ux/ViewsNavItem";
 
-export const SidebarChromeHeader = memo(function SidebarChromeHeader({
+const SidebarChromeHeaderBase = memo(function SidebarChromeHeader({
   isElectron,
 }: {
   isElectron: boolean;
@@ -186,7 +190,7 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
   );
 }
 
-function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
+function SidebarBrandMarkBase({ onBackdrop }: { onBackdrop: boolean }) {
   return (
     <span className="inline-flex min-w-0 items-baseline gap-1 text-sm font-medium tracking-tight">
       <T3Wordmark aria-label="T3" className="h-[1cap] w-auto shrink-0" />
@@ -202,6 +206,8 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
     </span>
   );
 }
+
+const SidebarBrandMark = overridable("sidebar.brand", SidebarBrandMarkBase);
 
 function SidebarUtilityItem({
   icon,
@@ -309,6 +315,9 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               onClick={handleUsageClick}
             />
           ) : null}
+          <ViewsNavItem />
+          <DynamicPageNavItems />
+          <DynamicSlot name="sidebar.nav" />
         </>
       )}
       <SidebarThreadUndoNotice />
@@ -317,7 +326,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   );
 });
 
-export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
+const SidebarChromeFooterBase = memo(function SidebarChromeFooter() {
   return (
     <SidebarFooter>
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
@@ -325,8 +334,12 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
         <SidebarHostPressureWarning />
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
+        <DynamicSlot name="sidebar.footer" />
       </div>
       <SidebarUtilityMenu />
     </SidebarFooter>
   );
 });
+
+export const SidebarChromeHeader = overridable("sidebar.header", SidebarChromeHeaderBase);
+export const SidebarChromeFooter = overridable("sidebar.footer", SidebarChromeFooterBase);
