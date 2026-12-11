@@ -24,6 +24,7 @@ import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as DesktopPrimaryPaste from "../app/DesktopPrimaryPaste.ts";
 import { makeComponentLogger } from "../app/DesktopObservability.ts";
 import * as DesktopState from "../app/DesktopState.ts";
+import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as ElectronMenu from "../electron/ElectronMenu.ts";
 import { getDesktopOrigin, getDesktopUrl } from "../electron/ElectronProtocol.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
@@ -117,6 +118,7 @@ type DesktopWindowRuntimeServices =
   | DesktopAppSettings.DesktopAppSettings
   | DesktopClientSettings.DesktopClientSettings
   | ElectronApp.ElectronApp
+  | ElectronDialog.ElectronDialog
   | ElectronMenu.ElectronMenu
   | ElectronShell.ElectronShell
   | ElectronTheme.ElectronTheme
@@ -157,6 +159,8 @@ export class DesktopWindow extends Context.Service<
     readonly allowThreadPopout: (name: string) => Effect.Effect<void>;
     readonly revealThreadPopout: (name: string) => Effect.Effect<void>;
     readonly runMainContentsCommand: (command: MainWindowContentsCommand) => Effect.Effect<void>;
+    /** Reloads the app with Dynamic mods off for the renderer's session. */
+    readonly reloadMainInDynamicSafeMode: Effect.Effect<void, DesktopWindowError>;
     readonly syncAppearance: Effect.Effect<void>;
   }
 >()("@t3tools/desktop/window/DesktopWindow") {}
@@ -308,6 +312,18 @@ export function isSameOriginRendererNavigation(input: {
   }
 }
 
+/** Why the renderer starts with mods off; the web runtime shows the reason in its banner. */
+type DynamicSafeModeRequest = "requested" | "crash" | "unresponsive";
+
+const DYNAMIC_SAFE_MODE_PARAM = "dynamic-safe-mode";
+
+/** The app URL with the `dynamic-safe-mode` parameter the web runtime reads before any mod loads. */
+function withDynamicSafeMode(applicationUrl: string, request: DynamicSafeModeRequest): string {
+  const url = new URL(applicationUrl);
+  url.searchParams.set(DYNAMIC_SAFE_MODE_PARAM, request === "requested" ? "1" : request);
+  return url.href;
+}
+
 function isRetryableDevelopmentRendererLoadFailure(input: {
   readonly applicationUrl: string;
   readonly errorCode: number;
@@ -413,6 +429,7 @@ export const make = Effect.gen(function* () {
   const desktopSettings = yield* DesktopAppSettings.DesktopAppSettings;
   const clientSettings = yield* DesktopClientSettings.DesktopClientSettings;
   const electronApp = yield* ElectronApp.ElectronApp;
+  const electronDialog = yield* ElectronDialog.ElectronDialog;
   const rendererHistory = yield* DesktopRendererHistory.DesktopRendererHistory;
   const backendReadyRef = yield* Ref.make(false);
   let backendHasStarted = false;
@@ -431,6 +448,7 @@ export const make = Effect.gen(function* () {
   // A thread pop-out is an empty window the main renderer draws into, so it shares that page's
   // process and state. One IPC call from the app's top frame buys one window with that name.
   const allowedThreadPopoutNames = new Set<string>();
+  const loadMainInDynamicSafeMode = new WeakMap<Electron.BrowserWindow, () => void>();
   const threadPopouts = new Map<string, Electron.BrowserWindow>();
 
   const dismissConnectingSplash = Effect.gen(function* () {
@@ -1008,6 +1026,8 @@ export const make = Effect.gen(function* () {
     let developmentLoadRetryIndex = 0;
     let developmentLoadRetryFiber: Fiber.Fiber<void, never> | undefined;
     let rendererRecoveryTimestamps: number[] = [];
+    let safeModeAfterNextCrash = false;
+    let unresponsivePrompt: AbortController | null = null;
     const clearDevelopmentLoadRetry = () => {
       if (developmentLoadRetryFiber === undefined) {
         return;
@@ -1016,12 +1036,17 @@ export const make = Effect.gen(function* () {
       developmentLoadRetryFiber = undefined;
       runFork(Fiber.interrupt(retryFiber));
     };
-    const loadApplication = () => {
+    const loadApplication = (safeMode?: DynamicSafeModeRequest) => {
       if (window.isDestroyed()) {
         return;
       }
-      void window.loadURL(applicationUrl).catch(() => undefined);
+      const request =
+        safeMode ?? (environment.startInDynamicSafeMode ? ("requested" as const) : undefined);
+      const url =
+        request === undefined ? applicationUrl : withDynamicSafeMode(applicationUrl, request);
+      void window.loadURL(url).catch(() => undefined);
     };
+    loadMainInDynamicSafeMode.set(window, () => loadApplication("requested"));
     const scheduleDevelopmentLoadRetry = () => {
       if (developmentLoadRetryFiber !== undefined || window.isDestroyed()) {
         return undefined;
@@ -1103,6 +1128,14 @@ export const make = Effect.gen(function* () {
             (timestamp) => now - timestamp < RENDERER_RECOVERY_WINDOW_MS,
           );
           const shouldRecover = recoverable && !window.isDestroyed();
+          // A second crash inside the window, or a stuck renderer the user chose to stop,
+          // comes back with mods off: a mod is the likeliest cause and no boundary caught it.
+          const safeMode: DynamicSafeModeRequest | undefined = safeModeAfterNextCrash
+            ? "unresponsive"
+            : rendererRecoveryTimestamps.length > 0
+              ? "crash"
+              : undefined;
+          safeModeAfterNextCrash = false;
           // Past the budget, wait for the oldest attempt to leave the window instead of
           // giving up, so a crash loop backs off but never leaves the window blank.
           const oldestAttempt =
@@ -1123,6 +1156,7 @@ export const make = Effect.gen(function* () {
             exitCode: details.exitCode,
             recovering: shouldRecover,
             ...(shouldRecover ? { reloadInMs } : {}),
+            ...(shouldRecover && safeMode !== undefined ? { dynamicSafeMode: safeMode } : {}),
           });
           if (!shouldRecover) {
             return;
@@ -1130,10 +1164,53 @@ export const make = Effect.gen(function* () {
           rendererRecoveryTimestamps.push(now + reloadInMs);
           yield* Effect.sleep(reloadInMs);
           if (!window.isDestroyed()) {
-            loadApplication();
+            loadApplication(safeMode);
           }
         }),
       );
+    });
+    // No boundary catches a mod stuck in a loop; only stopping the renderer frees the window.
+    window.webContents.on("unresponsive", () => {
+      if (unresponsivePrompt !== null || window.isDestroyed()) return;
+      const prompt = new AbortController();
+      unresponsivePrompt = prompt;
+      runFork(
+        Effect.gen(function* () {
+          yield* logWindowWarning("main window renderer is unresponsive");
+          const { response } = yield* electronDialog.showMessageBox(
+            {
+              type: "warning",
+              message: m(msg("A mod may be stuck. Reload with mods off?")),
+              detail: m(
+                msg(
+                  "Dynamic stopped responding. Reloading turns mods off for this session; your threads keep running.",
+                ),
+              ),
+              buttons: [m(msg("Reload with Mods Off")), m(msg("Wait"))],
+              defaultId: 0,
+              cancelId: 1,
+              noLink: true,
+              signal: prompt.signal,
+            },
+            window,
+          );
+          if (response !== 0 || prompt.signal.aborted || window.isDestroyed()) return;
+          safeModeAfterNextCrash = true;
+          window.webContents.forcefullyCrashRenderer();
+        }).pipe(
+          Effect.catchCause((cause) =>
+            logWindowWarning("failed to ask about an unresponsive renderer", { cause }),
+          ),
+          Effect.ensuring(
+            Effect.sync(() => {
+              if (unresponsivePrompt === prompt) unresponsivePrompt = null;
+            }),
+          ),
+        ),
+      );
+    });
+    window.webContents.on("responsive", () => {
+      unresponsivePrompt?.abort();
     });
 
     const revealSubscribers: RevealSubscription[] = [(fire) => window.once("ready-to-show", fire)];
@@ -1420,6 +1497,10 @@ export const make = Effect.gen(function* () {
       else if (command === "forceReload") webContents.reloadIgnoringCache();
       else webContents.toggleDevTools();
     }),
+    reloadMainInDynamicSafeMode: Effect.gen(function* () {
+      const window = yield* revealOrCreateMain;
+      loadMainInDynamicSafeMode.get(window)?.();
+    }).pipe(Effect.withSpan("desktop.window.reloadMainInDynamicSafeMode")),
     syncAppearance: Effect.gen(function* () {
       const shouldUseDarkColors = yield* electronTheme.shouldUseDarkColors;
       yield* electronWindow.syncAllAppearance((window, { titleBarOverlay }) =>

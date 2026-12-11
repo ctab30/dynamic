@@ -42,6 +42,7 @@ export const DesktopConfig = Config.all({
     Config.map(([dynamicHome, t3Home]) => Option.orElse(dynamicHome, () => t3Home)),
   ),
   devServerUrl: Config.URL("VITE_DEV_SERVER_URL").pipe(Config.option),
+  dynamicSafeMode: optionalBoolean("DYNAMIC_SAFE_MODE"),
   appUserModelIdOverride: trimmedString("T3CODE_DESKTOP_APP_USER_MODEL_ID"),
   devRemoteT3ServerEntryPath: trimmedString("T3CODE_DEV_REMOTE_T3_SERVER_ENTRY_PATH"),
   configuredBackendPort: Config.Port("T3CODE_PORT").pipe(Config.option),

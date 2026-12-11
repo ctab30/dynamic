@@ -25,22 +25,31 @@ export interface DynamicBootRecord {
   readonly streak: number;
 }
 
-/** Whether `href` asks for safe mode, and the address without the parameter if it was there. */
+/** The desktop shell names why it reloaded with mods off, so the banner can say so. */
+const PARAM_REASONS: Readonly<Record<string, DynamicSafeModeReason>> = {
+  "1": "url",
+  crash: "crash-loop",
+  unresponsive: "unresponsive",
+};
+
+/** Why `href` asks for safe mode, if it does, and the address without the parameter. */
 export function readSafeModeParam(href: string): {
-  readonly requested: boolean;
+  readonly reason: DynamicSafeModeReason | null;
   readonly strippedHref: string | null;
 } {
   let url: URL;
   try {
     url = new URL(href);
   } catch {
-    return { requested: false, strippedHref: null };
+    return { reason: null, strippedHref: null };
   }
-  if (!url.searchParams.has(DYNAMIC_SAFE_MODE_PARAM))
-    return { requested: false, strippedHref: null };
-  const requested = url.searchParams.get(DYNAMIC_SAFE_MODE_PARAM) === "1";
+  const value = url.searchParams.get(DYNAMIC_SAFE_MODE_PARAM);
+  if (value === null) return { reason: null, strippedHref: null };
   url.searchParams.delete(DYNAMIC_SAFE_MODE_PARAM);
-  return { requested, strippedHref: url.href };
+  return {
+    reason: Object.hasOwn(PARAM_REASONS, value) ? PARAM_REASONS[value]! : null,
+    strippedHref: url.href,
+  };
 }
 
 const SAFE_MODE_REASONS = new Set<DynamicSafeModeReason>([
@@ -88,13 +97,14 @@ function parseBootRecord(raw: string | null): DynamicBootRecord | null {
  * crash-loop sentinel left by earlier boots.
  */
 export function decideInitialSafeMode(input: {
-  readonly urlRequested: boolean;
+  readonly urlReason: DynamicSafeModeReason | null;
   readonly sessionFlag: string | null;
   readonly bootRecord: string | null;
 }): DynamicSafeMode {
   const boot = parseBootRecord(input.bootRecord);
   const pausedFromBoot = boot?.mods ?? [];
-  if (input.urlRequested) return { active: true, reason: "url", pausedModIds: pausedFromBoot };
+  if (input.urlReason !== null)
+    return { active: true, reason: input.urlReason, pausedModIds: pausedFromBoot };
   const session = parseSessionFlag(input.sessionFlag);
   if (session) return session;
   if (boot && !boot.healthy && boot.streak >= CRASH_LOOP_BOOTS) {

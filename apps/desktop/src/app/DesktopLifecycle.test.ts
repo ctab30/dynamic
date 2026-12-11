@@ -107,6 +107,7 @@ function layerDesktopWindow(
     allowThreadPopout: () => Effect.void,
     revealThreadPopout: () => Effect.void,
     runMainContentsCommand: () => Effect.void,
+    reloadMainInDynamicSafeMode: Effect.void,
     syncAppearance: Effect.void,
   });
 }
