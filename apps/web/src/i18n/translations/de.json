@@ -15994,7 +15994,16 @@
   "e05df18a60c4310e": "Gemeinsame Richtlinie",
   "1a242d5421628927": "Steuert, ob Hintergrundarbeit laufen darf, nachdem ein abonniertes Intervall ausgelöst wurde.",
   "77fdf9a4e5c0285d": "Status der Remote-Branches im Hintergrund aktualisieren.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "Sekunde", "other": "Sekunden" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Sekunde",
+        "other": "Sekunden"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall für Anbieterzustand",
   "bae66b38e31db722": "Verfügbarkeit, Versionen und Anmeldestatus der Anbieter aktualisieren. Aktualisierungen des Modellkatalogs folgen den Update-Prüfungen der Anbieter.",
   "4105164e21ea3baf": "Energiemonitor des Hosts",
@@ -23422,5 +23431,330 @@
         "other": [["shown"], " Threads mit Pull Request"]
       }
     ]
-  ]
+  ],
+  "c8da00eb31c06e22": "This revision has no files.",
+  "e57159863c7b3285": "Safety",
+  "dd80ba7038e5ae88": "Mods in this window",
+  "fe0e577e0f481aa6": "Turn off to run this window without mods until it reloads. Other windows and the saved views do not change.",
+  "b02129e9dd3ec313": "Run mods",
+  "3b3668badd9363ff": "Turn off to stop every mod in every window connected to this machine. Your mods and views are kept.",
+  "94253da8dafcd0d5": "Allow agents to change the interface",
+  "687241623ee52370": "When off, agents can still read the mod guide but cannot add, change or remove mods.",
+  "b89603990a5bbf41": "Turn off every mod at once",
+  "54ab704a3e621326": "Mods run inside Dynamic with full access. These settings prevent accidents; they are not a sandbox. Until you choose, mods made here may do everything and imported mods ask before using the network or app internals. A mod's own choice wins over these.",
+  "41ba887f4fef2f64": ["Has its own choices for ", ["capabilities"]],
+  "cec8425e191d7d72": "Changes arriving",
+  "4059a3db3e6df935": "Full lets new items condense into place. Reduced fades them in. Off shows them at once. Saved on this device; Reduce Motion in your system settings always wins.",
+  "57ffcc9b95e9fabd": "Brand and theme",
+  "a00008e8c7952d8a": "Views use the current theme",
+  "cd5139da51ecc33b": "A view can carry its own theme. Switching to it then applies that theme too.",
+  "c9a4d87a43bb5d24": [
+    "Press ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " anywhere in Dynamic. It works even when a mod hides everything else."
+  ],
+  "b23acc9fb09c5e4b": "Open Appearance",
+  "79140c589030e62d": "Open Views",
+  "a929dc005a8c31f9": ["Could not import ", ["file"]],
+  "ec4a449d0021ce27": "The file is larger than 8 MB.",
+  "7d03b96408d2cb1f": "The file is not JSON. Choose a dynamic-view.json or dynamic-mod.json file.",
+  "b369eec5c5384217": "The file is not a Dynamic mod or view package.",
+  "9c0f379c2345a2b0": "Import…",
+  "a5154c7e7ae4df72": [
+    "Imported ",
+    ["name"],
+    " as ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " unsaved change"],
+        "other": [["count"], " unsaved changes"]
+      }
+    ]
+  ],
+  "c7a733f1cb056742": ["Import ", ["name"]],
+  "dbb9773e178e12e7": ["By ", ["author"], ", version ", ["version"]],
+  "df0efc81cb7bcfa1": ["Version ", ["version"]],
+  "f451bcc4cadff096": "Imported mods arrive as unsaved changes you can keep or remove. Mods run inside Dynamic with full access. These settings prevent accidents; they are not a sandbox.",
+  "f80461bc7597c51b": "1 mod",
+  "ce4ec5dcba713d45": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " mods"
+  ],
+  "c495e8f5d7bb8b48": "What the author says it uses",
+  "539af747286c41fc": "Nothing beyond its own interface.",
+  "10a878b3a6b341aa": "Dynamic checks the code again when it loads and asks before anything risky runs.",
+  "f30b30de478edb44": "Review the code",
+  "3953410e9896a5de": "I read this code and trust it with full access to Dynamic",
+  "e30b840393c5dc4c": "Import",
+  "7c57559458e83b70": "Keep Update",
+  "457477d7090cd189": "Keep Change",
+  "5f576993b3e8685a": "Unkeep Change",
+  "a4322f7361ac4365": "Remove Change",
+  "4efb6396b338fdc9": "Revert Update",
+  "353c27d9b304d9b1": "View Code",
+  "1634284963571239": "History",
+  "d97f15ccef3c1ad8": "Turn Off",
+  "fa53245b11ed092c": "Ask Agent to Change",
+  "b14f71ff61a97d6d": "Default",
+  "58b15181e3ec9393": [
+    "Delete ",
+    ["name"],
+    "? It leaves every view. You can undo this from the history."
+  ],
+  "9c8f23c4c37e2f7b": ["In ", ["views"]],
+  "8d87824265c42352": "Errors",
+  "425438b93ddea47f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " time"],
+        "other": [["count"], " times"]
+      }
+    ]
+  ],
+  "3199c394df759986": "Settings appear while the mod is live",
+  "aa31d7b96c666fd6": ["Revision ", ["revision"]],
+  "297f415036fbc412": "History",
+  "71406e9aa7c27407": "Showing now",
+  "3972d31d9cf29571": "Newest",
+  "fb2c8cfca8240d4d": "Imported from a package",
+  "87b616abcc2d113b": "Made by you",
+  "1039eb6710f04011": "Made by an agent",
+  "dd300f26e811ec2e": [
+    "Made by an agent in",
+    " ",
+    {
+      "t": "button",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
+  "97c52df70f439aec": "Mods",
+  "1e7fc6fc25882dde": "Mods load from this machine's own environment.",
+  "78293586c8a0bdf8": "This mod was deleted.",
+  "b3dd865a998ef4bb": "Export",
+  "141a77bd725f5733": "Turn On",
+  "b90bdbf5c6672fec": "Delete…",
+  "17816a10dd5f0b7c": "Ask Agent to Fix",
+  "fd4c1781ce4d90b0": "It failed three times in a minute, so every window stopped loading it. Retry loads it again.",
+  "f598ad166546ca50": "Another window reported the errors. Open it there, or retry here.",
+  "3a2e8391b135441b": "Apply a view that includes it, or turn it on.",
+  "1a6f007a6165101b": "Loading the source…",
+  "4fc630d6b2bf647f": "Restore",
+  "84cc60619629b9a9": [["name"], " failed to load"],
+  "49214fc08e79a9e9": [["name"], " failed to start"],
+  "9643e1b60fd61e8a": [["name"], " has a style error"],
+  "ee08c92b3f0e9228": [["name"], " failed to render"],
+  "ed5e78dba822938d": [["name"], " hit an error"],
+  "7a648401979c5ce1": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " at",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "v": "v"
+      }
+    }
+  ],
+  "729a81a5e6ffa010": [["status"], ", in ", ["views"]],
+  "b99a29f5b17c2379": "Mods",
+  "555202f210139212": "Each mod is one change to Dynamic's interface. Mods run with full access; these settings prevent accidents, they are not a sandbox.",
+  "365002b25335ecde": "Mods load from this machine's own environment. Connect to it to manage them.",
+  "d8dfd6ad334e6201": "No mods yet. Ask an agent in any chat to change the interface.",
+  "8acb93e0fe231588": "Save as View…",
+  "7c30f03d92336ea7": ["Save to ", ["name"]],
+  "bd039a66df76487f": "More ways to save",
+  "1f955aa2e9cb5922": "Save as New View…",
+  "2d5336ad2ccf2d3b": "Unsaved interface changes",
+  "5343e18d1325d45a": "Review unsaved changes",
+  "1f095be16d81cabb": "1 change",
+  "f39560d80048ce8d": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changes"
+  ],
+  "f510356291976f4f": "Undo",
+  "9b20df3e21a3d401": "Rename",
+  "2d1807be6e745167": [["change"], ", ", ["parts"]],
+  "38cff4f1fa314e4a": "Restore",
+  "faa347d5da0c2210": "Keep Removal",
+  "f1c2b5efcc7cc7e7": "Unsaved changes",
+  "475516fe6baf8ae2": "Nothing is unsaved.",
+  "1316ecb961c016c8": "Redo",
+  "5659744ea058c520": "Mods are off",
+  "e626ac2e6be3f045": "Dynamic restarted twice with mods on, so mods are off for this session.",
+  "0650c1e75686e051": "Dynamic stopped responding with mods on, so mods are off for this session.",
+  "c5f4b1682121934a": "Mods are off for this session.",
+  "033540a0464a7b7a": "Retry All",
+  "8426738189cf6852": "Turn Back On",
+  "eaa984bf15ff7963": "View",
+  "afe8b5bd5d55c0d8": [["name"], " copy"],
+  "68240becc43e9c37": "Enter a name.",
+  "eae83b5bbceeffdc": "A view with this name already exists.",
+  "683a8b2d1883965b": "Rename View",
+  "1dc0bf43467faebb": "Duplicate View",
+  "b0af7b9ac9d466fc": "Save as View",
+  "66d8c1fb5192cdbb": "View name",
+  "5e24f045ec7162fc": "Rename",
+  "f83f09751d091330": "Duplicate",
+  "fad550ba901eab49": "Save",
+  "5cfb996684b96da3": "Your unsaved changes become a view you can switch back to any time.",
+  "e2b00b475418cc94": "The copy keeps the same mods at the same revisions.",
+  "bbe2685ad1331504": "Only the name changes.",
+  "da607db9b09cf712": ["Switch to ", ["name"], "?"],
+  "70a9f3499a66edf4": "Save as New View",
+  "3894ae9d78b02bc0": [
+    "You have",
+    " ",
+    {
+      "t": "Plural",
+      "i": 1,
+      "d": {
+        "b": {
+          "one": {
+            "t": "C2",
+            "i": 2,
+            "c": "1 unsaved change"
+          },
+          "other": [
+            {
+              "i": 2,
+              "v": "v"
+            },
+            " unsaved changes"
+          ]
+        },
+        "t": "p"
+      }
+    },
+    ". Save them first or discard them."
+  ],
+  "02a7e46220969c7f": "Discard Changes",
+  "1f538b6a41b40716": "Open views",
+  "2d7a4481feb5e802": "Active",
+  "7a58b143bb55baf2": "Switch view...",
+  "4db3179d0dd07a33": "Views",
+  "c3cf7bbe7dcf16dd": ["Views, ", ["count"], " unsaved"],
+  "ecf1abbd13dc7120": "Views",
+  "73c3fd98c3d53a2c": "Stock layout",
+  "a4c74588befe4eda": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " change, saved ", ["date"]],
+        "other": [["count"], " changes, saved ", ["date"]]
+      }
+    ]
+  ],
+  "bc98dd9b1671a626": "Active",
+  "be41cc9fc3d4de33": "Apply",
+  "62bb5d9324f8161c": ["More for ", ["name"]],
+  "b0a66fc424f34119": "Rename…",
+  "dcf86ee06e4b2c63": "Duplicate…",
+  "c9de0c20ccede618": "Export",
+  "60bb6d9565e67629": "Delete",
+  "28cb18ad250219c4": "Views",
+  "aaf3316c500cc0ef": "Describe a View…",
+  "1a836a7223b1d100": "Views",
+  "01c744c2c88b2998": "Views load from this machine's own environment. Connect to it to see them.",
+  "5f501b7b473b567c": "No saved views yet. Keep changes from any chat to save one.",
+  "59f5067c3cdb8258": "Live",
+  "d293bc7129cf344a": "Kept",
+  "551267832946d908": "Unsaved",
+  "87caa98ed4a2c8cd": "Failed",
+  "e5360fb178ad14a6": "Paused after errors",
+  "aff20fbfc74d4f7e": "Turned off",
+  "7982ff9e847ff920": "Saved",
+  "cf5ad3ea64831a4f": "Added",
+  "e41e99b982d1de5c": "Updated",
+  "29ae23c48d809830": "Removed",
+  "9341d5a40af049f8": "Styles",
+  "3f317862d853b13b": "Behavior",
+  "3eff099920897b72": "Changed settings",
+  "6e575e96bed7d23b": "Command",
+  "29cbd70a7ae55a64": "Settings",
+  "83933c9f521bf7b0": "Read threads",
+  "a013b80862e70d8c": "Read projects",
+  "fc07c9aea2471e3a": "Open pages and threads",
+  "2bdc2837062b1d9d": "Save its own data",
+  "6b88f00feccce959": "Send messages",
+  "4072dc21fac2756a": "Start threads",
+  "57c082062baa4c67": "Change threads",
+  "9e22af224c53897c": "Use the network",
+  "962c222f3891a995": "Full app access",
+  "d23adf1ec1ee0377": "Thread titles, status and the latest reply.",
+  "de2768a580b90e79": "Project names and folders.",
+  "f8e6d08d59507fd6": "Moves between pages, threads and settings.",
+  "64db106a208871fa": "Keeps a small amount of data on this machine's server.",
+  "c41414ef8f35d856": "Sends a message to an agent as you.",
+  "a68ed574dc11ab22": "Starts a new thread as you.",
+  "988dba5103b174b0": "Renames, archives or settles threads.",
+  "caa2b60d0403bbcb": "Loads remote images and fonts or calls other servers.",
+  "68580eb7403a5608": "Uses any part of the app directly, including the desktop bridge.",
+  "b434d5198eade40f": "Allow",
+  "cd8911b157562f70": "Ask",
+  "3f6da291193a4ad4": "Block",
+  "db0fa3791566dffd": "Full",
+  "39dc3dfcd20bcc7e": "Reduced",
+  "12df708c277d9e7b": "Off",
+  "6d003f115c7988fd": "This window is not connected to its own environment.",
+  "a6e13c4822a7e4ce": "Cancelled.",
+  "51bc71138b8e2e56": ["Could not keep ", ["name"]],
+  "81010c030011278a": ["Kept ", ["name"], " in a new view"],
+  "f43c2ca9af410bb1": ["Could not unkeep ", ["name"]],
+  "bba3252b2b943b5d": ["Could not remove ", ["name"]],
+  "61eb4b3061c7057d": ["Removed ", ["name"]],
+  "bf4460ba6992a045": ["Could not revert ", ["name"]],
+  "96329f22b5383d9d": ["Reverted ", ["name"]],
+  "d38fce8457ceb6f6": ["Could not turn off ", ["name"]],
+  "0bf5a9ecf8fdf3c0": ["Could not turn on ", ["name"]],
+  "71a0325b1f894a27": ["Could not delete ", ["name"]],
+  "54f7dace038a1165": ["Deleted ", ["name"]],
+  "52a2ecb0ca1ba145": ["Could not restore revision ", ["revision"], " of ", ["name"]],
+  "9e274ea6067af549": ["Could not retry ", ["name"]],
+  "c291fa6ce1d60859": "Could not discard the changes",
+  "89e125b1ba885d5f": [
+    "Discarded ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " change"],
+        "other": [["count"], " changes"]
+      }
+    ]
+  ],
+  "3d3e22ee46aa9847": "Could not save the view",
+  "8da57f0ee83c72af": "Could not switch views",
+  "0cb55bc3f708ef56": "Could not rename the view",
+  "1cd2e914b9e81e62": "Could not duplicate the view",
+  "ed3e38074ae85052": "Could not undo",
+  "a45e1ec1bc7f1431": "Could not redo",
+  "26b8e29e380ef05d": "Could not change whether mods run",
+  "be796e4975a648cd": "Could not change whether agents may change the interface",
+  "29f7431746a06989": "Could not change the permission",
+  "a3d4caab6e2cc0b2": "Could not import the package",
+  "2d0ab0d191d54cca": "Could not export the mod",
+  "7e55b1d624cc5367": "Could not export the view"
 }
