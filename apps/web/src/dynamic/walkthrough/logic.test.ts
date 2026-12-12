@@ -1,3 +1,4 @@
+import { walkthroughTodoSeedItems } from "@t3tools/shared/dynamic/walkthroughTodo";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -28,6 +29,20 @@ function memoryStorage(
     },
   };
 }
+
+describe("walkthrough to-do seed", () => {
+  it("returns the same three distinct tasks every time", () => {
+    const first = walkthroughTodoSeedItems();
+    const again = walkthroughTodoSeedItems();
+    expect(again).toEqual(first);
+    expect(first.map((item) => item.text)).toEqual([
+      "Check the live layout",
+      "Keep this list in a view",
+      "Undo a change",
+    ]);
+    expect(new Set(first.map((item) => item.id)).size).toBe(first.length);
+  });
+});
 
 describe("walkthrough state", () => {
   it("walks intro to finish and back, and closes without losing the step", () => {

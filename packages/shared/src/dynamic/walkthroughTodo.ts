@@ -7,12 +7,31 @@ import { DYNAMIC_MOD_PACKAGE_FORMAT } from "@t3tools/contracts";
 
 export const WALKTHROUGH_TODO_MOD_ID = "walkthrough-todos";
 
+/** The demo list. Replaying the tour writes this same set, so tasks never accumulate. */
+export const WALKTHROUGH_TODO_SEED = [
+  { id: "sample-layout", text: "Check the live layout", done: false },
+  { id: "sample-keep", text: "Keep this list in a view", done: false },
+  { id: "sample-undo", text: "Undo a change", done: false },
+] as const;
+
+export function walkthroughTodoSeedItems(): Array<{
+  id: string;
+  text: string;
+  done: boolean;
+}> {
+  return WALKTHROUGH_TODO_SEED.map((item) => ({
+    id: item.id,
+    text: item.text,
+    done: item.done,
+  }));
+}
+
 const TODO_TSX = [
   'import { useState } from "react";',
   'import { useModState } from "@dynamic/host";',
   "",
   "export function TodoList() {",
-  '  const [items, setItems] = useModState("items", []);',
+  `  const [items, setItems] = useModState("items", ${JSON.stringify(WALKTHROUGH_TODO_SEED)});`,
   '  const [draft, setDraft] = useState("");',
   "  const list = Array.isArray(items) ? items : [];",
   "  const add = () => {",

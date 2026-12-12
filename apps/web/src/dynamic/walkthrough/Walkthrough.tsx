@@ -1,10 +1,17 @@
+import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { useAtomValue } from "@effect/atom-react";
 import type { DynamicModPackage } from "@t3tools/contracts";
-import { WALKTHROUGH_TODO_MOD_ID } from "@t3tools/shared/dynamic/walkthroughTodo";
+import {
+  WALKTHROUGH_TODO_MOD_ID,
+  walkthroughTodoSeedItems,
+} from "@t3tools/shared/dynamic/walkthroughTodo";
 import { useGT } from "gt-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Button } from "../../components/ui/button";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
+import { dynamicUiEnvironment } from "../commands";
+import { localEnvironmentIdAtom } from "../../state/primaryEnvironment";
 import { liveIndexAtom } from "../store";
 import { summarizeDraft } from "../ux/logic";
 import { useDynamicActions } from "../ux/useDynamicActions";
@@ -38,6 +45,19 @@ const STEP_SELECTORS: Record<WalkthroughStepId, readonly string[]> = {
 type InstallState = "idle" | "ready" | "failed";
 
 let installInflight: Promise<boolean> | null = null;
+
+/** Replaces whatever the list stored with the same three sample tasks. */
+async function seedWalkthroughTodoStorage(): Promise<void> {
+  const environmentId = appAtomRegistry.get(localEnvironmentIdAtom);
+  if (!environmentId) return;
+  const settled = await runAtomCommand(appAtomRegistry, dynamicUiEnvironment.storageSet, {
+    environmentId,
+    input: { modId: WALKTHROUGH_TODO_MOD_ID, key: "items", value: walkthroughTodoSeedItems() },
+  });
+  if (settled._tag !== "Success") {
+    console.error("[dynamic] could not seed the walkthrough to-do list");
+  }
+}
 
 function installWalkthroughTodo(
   importPackage: (pkg: DynamicModPackage) => Promise<unknown>,
@@ -134,9 +154,11 @@ function Spotlight({
   useEffect(() => {
     if (!state.open || state.step !== "todo") return;
     let cancelled = false;
-    void installWalkthroughTodo(importPackage).then((ok) => {
-      if (!cancelled) setInstall(ok ? "ready" : "failed");
-    });
+    void installWalkthroughTodo(importPackage)
+      .then((ok) => (ok ? seedWalkthroughTodoStorage().then(() => true) : false))
+      .then((ok) => {
+        if (!cancelled) setInstall(ok ? "ready" : "failed");
+      });
     return () => {
       cancelled = true;
     };
@@ -231,10 +253,10 @@ function Spotlight({
   return (
     <div className="pointer-events-none fixed inset-0 z-40" data-dynamic-walkthrough="">
       {hole === null ? (
-        <div className="absolute inset-0 bg-black/40" />
+        <div className="absolute inset-0 z-0 bg-black/40" />
       ) : (
         <div
-          className="absolute rounded-lg ring-2 ring-label-1/80"
+          className="absolute z-0 rounded-lg ring-2 ring-label-1/80"
           style={{
             top: hole.top,
             left: hole.left,
@@ -249,7 +271,7 @@ function Spotlight({
         role="dialog"
         aria-modal="false"
         aria-label={gt`Dynamic walkthrough`}
-        className="pointer-events-auto absolute flex w-80 max-w-[calc(100vw-24px)] flex-col gap-3 rounded-xl bg-fill-3 p-4 text-label-1 shadow-lg"
+        className="pointer-events-auto absolute z-10 flex w-80 max-w-[calc(100vw-24px)] flex-col gap-3 rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-lg"
         style={{ top: cardBox.top, left: cardBox.left }}
       >
         <p className="text-xs text-label-2 tabular-nums">
