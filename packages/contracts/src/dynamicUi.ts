@@ -41,6 +41,8 @@ export const DYNAMIC_MOD_LIMITS = {
   historyEntries: 500,
   inspectNodes: 200,
   reportErrors: 20,
+  layoutRegions: 80,
+  layoutWarnings: 20,
 } as const;
 
 export const DynamicModId = Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9-]{1,47}$/));
@@ -435,6 +437,61 @@ export const DynamicMountStatus = Schema.Literals([
 ]);
 export type DynamicMountStatus = typeof DynamicMountStatus.Type;
 
+export const DynamicLayoutFlow = Schema.Literals(["row", "column", "grid", "block", "contents"]);
+export type DynamicLayoutFlow = typeof DynamicLayoutFlow.Type;
+
+export const DynamicLayoutOccupant = Schema.Struct({
+  modId: DynamicModId,
+  key: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(600))),
+});
+export type DynamicLayoutOccupant = typeof DynamicLayoutOccupant.Type;
+
+/** One slot, panel, page, anchor, or host landmark, measured in the live window. */
+export const DynamicLayoutRegion = Schema.Struct({
+  id: Schema.String.check(Schema.isMaxLength(160)),
+  kind: Schema.Literals(["slot", "panel", "page", "anchor", "landmark"]),
+  mounted: Schema.Boolean,
+  visible: Schema.Boolean,
+  rect: Schema.optionalKey(DynamicRect),
+  flow: Schema.optionalKey(DynamicLayoutFlow),
+  /** Inner size of the container the mod can use, in CSS pixels. */
+  available: Schema.optionalKey(Schema.Struct({ width: Schema.Number, height: Schema.Number })),
+  occupants: Schema.Array(DynamicLayoutOccupant).check(Schema.isMaxLength(20)),
+});
+export type DynamicLayoutRegion = typeof DynamicLayoutRegion.Type;
+
+export const DynamicLayoutMap = Schema.Struct({
+  route: DynamicRoute,
+  panel: Schema.Struct({
+    open: Schema.Boolean,
+    surface: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(200))),
+  }),
+  regions: Schema.Array(DynamicLayoutRegion).check(
+    Schema.isMaxLength(DYNAMIC_MOD_LIMITS.layoutRegions),
+  ),
+});
+export type DynamicLayoutMap = typeof DynamicLayoutMap.Type;
+
+export const DynamicLayoutWarning = Schema.Struct({
+  kind: Schema.Literals(["overlap", "clipped", "offscreen", "fixed-in-flow"]),
+  modId: DynamicModId,
+  contributionKey: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(600))),
+  /** The landmark, slot, or other mod this warning is about. */
+  target: Schema.String.check(Schema.isMaxLength(200)),
+  overlap: Schema.optionalKey(
+    Schema.Struct({
+      area: Schema.Number,
+      rect: DynamicRect,
+    }),
+  ),
+  suggestion: Schema.String.check(Schema.isMaxLength(500)),
+});
+export type DynamicLayoutWarning = typeof DynamicLayoutWarning.Type;
+
+const DynamicLayoutWarningList = Schema.Array(DynamicLayoutWarning).check(
+  Schema.isMaxLength(DYNAMIC_MOD_LIMITS.layoutWarnings),
+);
+
 export const DynamicMountReport = Schema.Struct({
   status: DynamicMountStatus,
   client: Schema.optionalKey(DynamicMountClient),
@@ -443,6 +500,10 @@ export const DynamicMountReport = Schema.Struct({
   css: Schema.optionalKey(DynamicCssMount),
   /** Class names the mod renders that have no CSS in the app or in its own sheet. */
   unstyledClasses: Schema.Array(Schema.String),
+  /** Overlap, clipping, offscreen, and fixed-in-flow findings from the mount. */
+  layoutWarnings: Schema.optionalKey(DynamicLayoutWarningList),
+  /** The overlap entries from `layoutWarnings`, so an agent can read collisions directly. */
+  collisions: Schema.optionalKey(DynamicLayoutWarningList),
 });
 export type DynamicMountReport = typeof DynamicMountReport.Type;
 
@@ -500,6 +561,8 @@ export const DynamicInspectResult = Schema.Struct({
   ),
   problems: Schema.Array(DynamicInspectProblem),
   truncated: Schema.Boolean,
+  /** Live slot, panel, page, anchor, and chrome rects. Present on every inspect. */
+  layout: Schema.optionalKey(DynamicLayoutMap),
 });
 export type DynamicInspectResult = typeof DynamicInspectResult.Type;
 
@@ -870,6 +933,8 @@ export const DynamicUiReport = Schema.Union([
     contributions: Schema.Array(DynamicContributionMount),
     css: Schema.NullOr(DynamicCssMount),
     unstyledClasses: Schema.Array(Schema.String).check(Schema.isMaxLength(100)),
+    layoutWarnings: Schema.optionalKey(DynamicLayoutWarningList),
+    collisions: Schema.optionalKey(DynamicLayoutWarningList),
   }),
   Schema.TaggedStruct("Errors", {
     modId: DynamicModId,

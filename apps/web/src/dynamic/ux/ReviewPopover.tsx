@@ -121,6 +121,7 @@ export function ReviewPopover({ trigger }: { readonly trigger: ReactElement }) {
               size="xs"
               variant="ghost"
               disabled={!actions.canWrite}
+              data-dynamic-undo=""
               onClick={() => void actions.undo()}
             >
               <Undo2Icon aria-hidden />

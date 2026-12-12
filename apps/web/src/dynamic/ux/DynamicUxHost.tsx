@@ -1,3 +1,4 @@
+import { DynamicWalkthrough } from "../walkthrough/Walkthrough";
 import { PendingBar } from "./PendingBar";
 import { SafeModeBanner } from "./SafeModeBanner";
 import { ViewSwitchHost } from "./ViewPalette";
@@ -13,6 +14,7 @@ export function DynamicUxOverlay() {
       <PendingBar placement="overlay" />
       <SafeModeBanner />
       <ViewSwitchHost />
+      <DynamicWalkthrough />
     </>
   );
 }

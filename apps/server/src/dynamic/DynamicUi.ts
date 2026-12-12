@@ -454,10 +454,19 @@ export function nextStepFor(
       }
       return `${missing?.key ?? "A contribution"} is not on screen at ${route}. It mounts when the user opens that surface.`;
     }
-    case "mounted":
+    case "mounted": {
+      const collision = report.collisions?.[0];
+      if (collision !== undefined) {
+        return `Mounted, but it overlaps ${collision.target}. ${collision.suggestion}`;
+      }
+      const layoutWarning = report.layoutWarnings?.[0];
+      if (layoutWarning !== undefined) {
+        return `Mounted with a layout warning (${layoutWarning.kind} on ${layoutWarning.target}). ${layoutWarning.suggestion}`;
+      }
       return report.unstyledClasses.length > 0
         ? `Mounted, but these classes have no CSS: ${report.unstyledClasses.slice(0, 8).join(", ")}. Style them in mod.css.`
         : "Mounted on the user's screen as an unsaved change. The user keeps it with ★; iterate with the same id.";
+    }
   }
 }
 

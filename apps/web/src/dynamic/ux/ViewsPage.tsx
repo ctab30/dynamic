@@ -10,6 +10,7 @@ import { DynamicViewSchematic } from "../../components/ui/dynamic-view-schematic
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../../components/ui/menu";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { WorkspacePageContainer } from "../../components/WorkspacePageContainer";
+import { requestDynamicWalkthrough } from "../walkthrough/logic";
 import { DESCRIBE_VIEW_PROMPT, useAskAgent } from "./askAgent";
 import { DynamicSuppress } from "../slots/DynamicSuppress";
 import { liveIndexAtom } from "../store";
@@ -174,6 +175,9 @@ export function ViewsPage() {
             <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">
               {gt({ context: "dynamic ui views, page title" })`Views`}
             </h1>
+            <Button size="xs" variant="ghost" onClick={() => requestDynamicWalkthrough()}>
+              {gt({ context: "dynamic ui views, starts the walkthrough" })`Start Walkthrough`}
+            </Button>
             <Button
               size="xs"
               variant="ghost"

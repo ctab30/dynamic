@@ -26,7 +26,8 @@ export const DYNAMIC_SLOTS = [
     file: "routes/__root.tsx",
     context: [],
     chatOnly: false,
-    description: "Fixed layer over the whole app, on every route. Position children yourself.",
+    description:
+      "Fixed layer over the whole app, on every route. Transient only, never a lasting widget.",
   },
   {
     id: "sidebar.top",

@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
-import { PowerIcon, PowerOffIcon, PuzzleIcon } from "lucide-react";
+import { ListChecksIcon, PowerIcon, PowerOffIcon, PuzzleIcon } from "lucide-react";
 import { createElement } from "react";
 
 import {
@@ -8,6 +8,7 @@ import {
   type CommandPaletteActionItem,
 } from "../../components/CommandPalette.logic";
 import { enterDynamicSafeMode, exitDynamicSafeMode } from "../startDynamicUi";
+import { requestDynamicWalkthrough } from "../walkthrough/logic";
 import { liveIndexAtom, safeModeAtom, surfacesAtom } from "../store";
 
 /**
@@ -19,15 +20,25 @@ export function useDynamicPaletteItems(): ReadonlyArray<CommandPaletteActionItem
   const { commands } = useAtomValue(surfacesAtom);
   const safeMode = useAtomValue(safeModeAtom);
   const index = useAtomValue(liveIndexAtom);
-  const items: CommandPaletteActionItem[] = commands.map((command) => ({
-    kind: "action",
-    value: `action:dynamic:${command.key}`,
-    searchTerms: [command.title, command.modName, ...command.keywords],
-    title: command.title,
-    description: command.modName,
-    icon: createElement(PuzzleIcon, { className: ITEM_ICON_CLASS }),
-    run: command.run,
-  }));
+  const items: CommandPaletteActionItem[] = [
+    {
+      kind: "action",
+      value: "action:dynamic:walkthrough",
+      searchTerms: ["dynamic", "walkthrough", "tour", "to-do", "todo"],
+      title: gt`Start Dynamic Walkthrough`,
+      icon: createElement(ListChecksIcon, { className: ITEM_ICON_CLASS }),
+      run: async () => requestDynamicWalkthrough(),
+    },
+    ...commands.map((command): CommandPaletteActionItem => ({
+      kind: "action",
+      value: `action:dynamic:${command.key}`,
+      searchTerms: [command.title, command.modName, ...command.keywords],
+      title: command.title,
+      description: command.modName,
+      icon: createElement(PuzzleIcon, { className: ITEM_ICON_CLASS }),
+      run: command.run,
+    })),
+  ];
   if (safeMode.active) {
     items.push({
       kind: "action",

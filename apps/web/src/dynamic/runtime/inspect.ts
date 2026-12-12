@@ -7,6 +7,8 @@ import type {
 } from "@t3tools/contracts";
 import { DYNAMIC_MOD_LIMITS } from "@t3tools/contracts";
 
+import { readLayoutMap } from "./layout";
+
 /**
  * `ui_inspect` (docs/dynamic/ENGINE_SPEC.md §7.2): an outline of what this window shows, so the
  * agent can check a mod's result. Breadth-first from the scope, visible elements only, with stable
@@ -188,5 +190,6 @@ export function inspectDocument(
     nodes,
     problems,
     truncated,
+    layout: readLayoutMap(doc, route),
   };
 }

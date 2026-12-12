@@ -21,7 +21,7 @@ function Root({
       data-slot="dynamic-item"
       data-state={state}
       className={cn(
-        "group/dynamic-item relative rounded-md",
+        "group/dynamic-item pointer-events-auto relative rounded-md",
         // Inset: an ancestor's overflow would clip a ring outside the item.
         "data-[state=pending]:hover:ring-1 data-[state=pending]:hover:ring-system-accent/40 data-[state=pending]:hover:ring-inset",
         "data-[state=pending]:has-focus-visible:ring-1 data-[state=pending]:has-focus-visible:ring-system-accent/40 data-[state=pending]:has-focus-visible:ring-inset",

@@ -66,6 +66,7 @@ function ItemChromeControls({
           aria-label={label}
           aria-pressed={pressed}
           disabled={disabled}
+          data-dynamic-control={key}
           onClick={onClick}
         >
           {icon}

@@ -32,6 +32,7 @@ export function ViewsNavItem() {
             aria-label={label}
             size="icon"
             className="relative"
+            data-dynamic-views-nav=""
             onClick={() => {
               if (isMobile) setOpenMobile(false);
               navigate(DYNAMIC_VIEWS_PATH);
