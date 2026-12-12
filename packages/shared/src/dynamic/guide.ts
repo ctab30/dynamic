@@ -237,7 +237,8 @@ const INTRO = lines(
 const RULES = lines(
   "Rules",
   "- One mod per visible change. The same `id` updates it, so iterate on it instead of making new ones.",
-  "- Prefer, in order: a slot; an override in `before`, `after` or `props` mode; an anchor; an override in `wrap` or `replace` mode (those remount the target, so they come last).",
+  "- Call ui_inspect first. Lasting UI goes in a flow slot or a panel. app.overlay is transient only. No position:fixed in a flow slot. Topic `slots`.",
+  "- Prefer a slot, then an override in `before`, `after` or `props`, then an anchor, then `wrap` or `replace` (those remount the target).",
   "- `mod.tsx` is the entry. Export named functions; each `contributes[].export` names one. Put styles in `mod.css`. At most 12 files and 256 KB.",
   "- Imports: `react`, `@dynamic/host`, `@dynamic/ui/<name>`, `@dynamic/icons` (lucide names), `@effect/atom-react`, and your own `./files`. Nothing else resolves. `@dynamic/app/<path>` reaches app internals that break when the app updates: last resort (topic internals).",
   "- Style with `@dynamic/ui` components and theme variables (`var(--background)`, `--foreground`, `--muted-foreground`, `--card`, `--border`, `--primary`, `--accent`), never fixed colors. Prefix every class with the mod id and define it in `mod.css`: Tailwind classes the app does not already use have no CSS.",
@@ -252,7 +253,7 @@ const AFTER_APPLY = lines(
   "- `mount.status`: `mounted` is done; `partial` means a contribution is not on the user's screen (`next` says where it shows); `errors` lists runtime errors mapped to your file and line; `no_client` or `timeout`: check later with ui_mod_status.",
   "- Fix small mistakes with `edits: [{file, find, replace}]` (applied to the latest revision) instead of resending every file. `find` must match exactly once.",
   "- `unstyledClasses` have no CSS: define them in `mod.css`. `css.unmatchedSelectors` matched nothing on screen.",
-  "- ui_mod_status shows errors and revisions; ui_inspect outlines what the window renders, scoped to a `modId` or a selector.",
+  "- `mount.collisions` or `layoutWarnings`: the mod overlaps or is clipped. Fix with the same id. ui_inspect `layout` has the live rects.",
 );
 
 const CONTRIBUTIONS = lines(
@@ -365,6 +366,10 @@ function slots(): string {
   return lines(
     "Slots render your component at fixed places. Each contribution gets `{slot, context}`; `context.threadRef` is `{environmentId, threadId}` where listed. With no contribution a slot renders nothing.",
     "`order` (-1000 to 1000) sorts contributions in one slot. Slots marked thread pages only mount when a thread is open; ui_mod_apply then reports `partial` with `not-on-screen` on other routes.",
+    "Placement: call ui_inspect and skip a slot whose `occupants` is already full or whose `available` is smaller than the thing you are adding.",
+    "Flow slots (sidebar.top, sidebar.footer, sidebar.nav, chat.banner, composer.above, chat.header.trailing, thread.row.trailing) participate in the page. Do not use position:fixed inside them.",
+    "app.overlay floats over everything. Use it for a popover that goes away. A to-do list, a counter, or anything the user keeps belongs in sidebar.footer or a panel.",
+    'A panel (`kind: "panel"`) gets its own right-panel tab and cannot cover the composer. Prefer it when the content is taller than a sidebar card.',
     "",
     DYNAMIC_SLOTS.map(slotLine),
     "",

@@ -1977,7 +1977,12 @@ function RightPanelTabsBase({ ref, ...props }: RightPanelTabsProps) {
           />
         ) : null}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col" data-right-panel-surface-content>
+      <div
+        className="flex min-h-0 min-w-0 flex-1 flex-col"
+        data-right-panel-surface-content
+        data-right-panel-open={props.open === false ? "false" : "true"}
+        {...(props.activeSurfaceId ? { "data-right-panel-surface": props.activeSurfaceId } : {})}
+      >
         {props.activeSurfaceId === null ? (
           <RightPanelEmptyState
             open={props.open ?? true}

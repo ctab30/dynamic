@@ -56,6 +56,7 @@ import { applyModCss, modSheet, removeModCss } from "./css";
 import { runEffect, type EffectRun } from "./effects";
 import { errorMessage, mergeRuntimeError, toRuntimeError, type AttributedError } from "./errors";
 import { inspectDocument } from "./inspect";
+import { detectLayoutWarnings } from "./layout";
 import {
   createModTimers,
   DynamicLoadError,
@@ -819,6 +820,7 @@ export function createDynamicRuntime(options: DynamicRuntimeOptions) {
         failed: mod.failed.has(itemKey) || mod.failed.has(linked.key),
       };
     });
+    const layout = detectLayoutWarnings(doc, mod.modId);
     transport.report({
       _tag: "Mounted",
       modId: mod.modId,
@@ -826,6 +828,8 @@ export function createDynamicRuntime(options: DynamicRuntimeOptions) {
       contributions: contributionMounts(doc, contributions, anchors.matchCount),
       css: cssMount(doc, modSheet(mod.modId)),
       unstyledClasses: unstyledClasses(doc, mod.modId),
+      layoutWarnings: layout.layoutWarnings,
+      collisions: layout.collisions,
     });
   }
 

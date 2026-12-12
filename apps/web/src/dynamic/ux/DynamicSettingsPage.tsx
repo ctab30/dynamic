@@ -39,6 +39,7 @@ import {
   useDynamicNavigate,
 } from "./navigation";
 import { useDynamicActions } from "./useDynamicActions";
+import { requestDynamicWalkthrough } from "../walkthrough/logic";
 
 const POLICY_DECISIONS: ReadonlyArray<DynamicPolicyDecision> = ["allow", "ask", "block"];
 const MOTION_SETTINGS = DynamicMotionSetting.literals;
@@ -105,6 +106,15 @@ function SafetySection() {
             onCheckedChange={(checked) => void actions.setAgentsMayChangeUi(Boolean(checked))}
             aria-label={gt`Allow agents to change the interface`}
           />
+        }
+      />
+      <DynamicSettingsRow
+        title={gt`Walkthrough`}
+        description={gt`See how a mod is added, kept, and undone.`}
+        control={
+          <Button size="xs" variant="outline" onClick={() => requestDynamicWalkthrough()}>
+            {gt`Start Walkthrough`}
+          </Button>
         }
       />
       <DynamicSettingsRow

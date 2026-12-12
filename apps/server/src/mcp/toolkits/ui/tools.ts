@@ -46,7 +46,7 @@ const ModId = DynamicModId.annotate({ description: "The mod's id, e.g. `pulse`."
 const GuideTool = Tool.make("ui_guide", {
   ...shared,
   description:
-    "Read before changing Dynamic's own interface, only when the user asks to change, add or remove something in this app. Returns the mod API, slots, override points, stable selectors, the live mods with their health, and the rules. Call before `ui_mod_apply`.",
+    "Read before changing Dynamic's own interface, only when the user asks to change, add or remove something in this app. Returns the mod API, slots, override points, stable selectors, placement rules, the live mods, and the rules. Call `ui_inspect` next, then `ui_mod_apply`. Prefer a flow slot or a panel. Reserve `app.overlay` for a transient popover.",
   parameters: Schema.Struct({
     topic: Schema.optionalKey(
       Schema.Literals(DYNAMIC_GUIDE_TOPICS).annotate({ description: "Default `overview`." }),
@@ -66,7 +66,7 @@ const GuideTool = Tool.make("ui_guide", {
 const ModApplyTool = Tool.make("ui_mod_apply", {
   ...shared,
   description:
-    "Create or update a mod: TSX, CSS and behavior loaded live into Dynamic's running interface, only when the user asks to change this app. The same `id` updates it. Returns compile diagnostics with code frames, or shows the change live as unsaved for the user to keep or remove and reports whether it mounted on the user's screen, with runtime errors mapped to your source lines. Never edit repo files to change this app's interface. Live full-access or default caller thread only.",
+    "Create or update a mod: TSX, CSS and behavior loaded live into Dynamic's running interface, only when the user asks to change this app. Call `ui_inspect` first and avoid occupied slots. The same `id` updates it. Returns compile diagnostics, or shows the change live as unsaved and reports whether it mounted, with runtime errors and `layoutWarnings` / `collisions` when it overlaps chrome, another mod, or is clipped. Fix those before you finish. Never edit repo files to change this app's interface. Live full-access or default caller thread only.",
   parameters: Schema.Struct({
     id: ModId,
     name: Schema.optionalKey(
@@ -147,7 +147,7 @@ const ModHealth = Schema.Struct({
 const ModStatusTool = Tool.make("ui_mod_status", {
   ...shared,
   description:
-    "Read a mod's health on connected clients, its recent errors mapped to source lines, its revisions, and with `includeSource` its files. Use after `ui_mod_apply` reports errors or when the user says a mod looks wrong.",
+    "Read a mod's health on connected clients, its recent errors mapped to source lines, its revisions, `mounts[].layoutWarnings` and `collisions`, and with `includeSource` its files. Use after `ui_mod_apply` reports errors or a layout warning, or when the user says a mod looks wrong.",
   parameters: Schema.Struct({
     id: Schema.optionalKey(ModId.annotate({ description: "Omit for every live mod." })),
     revision: Schema.optionalKey(NonNegativeInt),
@@ -169,7 +169,7 @@ const ModStatusTool = Tool.make("ui_mod_status", {
 const InspectTool = Tool.make("ui_inspect", {
   ...shared,
   description:
-    "Outline what a connected Dynamic window shows: elements, stable data attributes, text, sizes, and problems such as clipped, zero-size or low-contrast elements. Scope it to a mod or a CSS selector to check a mod's result.",
+    "Outline what a connected Dynamic window shows, including `layout`: viewport-sized chrome landmarks and every slot, panel, page and anchor with its rect, flow, available space and which mods occupy it. Also lists elements, text, sizes, and problems such as clipped or low-contrast. Call this before `ui_mod_apply`. Scope it with a mod or a CSS selector to check one result.",
   parameters: Schema.Struct({
     modId: Schema.optionalKey(DynamicModId),
     selector: DynamicProbe.fields.selector,

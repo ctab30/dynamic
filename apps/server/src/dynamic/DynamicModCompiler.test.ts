@@ -1,5 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
+import { canonicalJson } from "@t3tools/shared/dynamic/canonicalJson";
 import type { DynamicHostManifest } from "@t3tools/shared/dynamic/hostManifest.generated";
+import { walkthroughTodoUnsigned } from "@t3tools/shared/dynamic/walkthroughTodo";
 import * as Effect from "effect/Effect";
 
 import {
@@ -8,6 +10,7 @@ import {
   engineRangeAccepts,
   isStableAnchorSelector,
 } from "./DynamicModCompiler.ts";
+import { sha256Integrity } from "./support.ts";
 
 const PULSE_TSX = [
   'import { useModState } from "@dynamic/host";',
@@ -373,6 +376,26 @@ describe("compileMod", () => {
       assert.notStrictEqual(edited.sourceHash, first.sourceHash);
       const otherHost = yield* compileMod(pulse({ hostManifest: { ...HOST, hash: "next-host" } }));
       assert.notStrictEqual(otherHost.sourceHash, first.sourceHash);
+    }),
+  );
+
+  it.effect("compiles the walkthrough to-do list and matches its package integrity", () =>
+    Effect.gen(function* () {
+      const unsigned = walkthroughTodoUnsigned();
+      const result = yield* compileMod({
+        manifest: unsigned.manifest,
+        files: { ...unsigned.files },
+        revision: 1,
+        hostManifest: HOST,
+      });
+      assert.isTrue(result.ok);
+      assert.deepStrictEqual(result.manifest?.capabilities, ["storage"]);
+      const integrity = sha256Integrity(canonicalJson(unsigned));
+      const digest = yield* Effect.promise(() =>
+        crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalJson(unsigned))),
+      );
+      assert.strictEqual(integrity, `sha256-${Buffer.from(digest).toString("base64")}`);
+      assert.match(integrity, /^sha256-[A-Za-z0-9+/]{43}=$/);
     }),
   );
 });

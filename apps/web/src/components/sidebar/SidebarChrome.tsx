@@ -46,6 +46,7 @@ import { DynamicPageNavItems } from "../../dynamic/slots/DynamicPageNavItems";
 import { DynamicSlot } from "../../dynamic/slots/DynamicSlot";
 import { overridable } from "../../dynamic/slots/overridable";
 import { ViewsNavItem } from "../../dynamic/ux/ViewsNavItem";
+import { DynamicWalkthroughPrompt } from "../../dynamic/walkthrough/Walkthrough";
 
 const SidebarChromeHeaderBase = memo(function SidebarChromeHeader({
   isElectron,
@@ -341,10 +342,11 @@ const SidebarChromeFooterBase = memo(function SidebarChromeFooter() {
   return (
     <SidebarFooter>
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
-      <div className="-mb-1 flex flex-col gap-2 empty:hidden">
+      <div className="-mb-1 flex min-w-0 flex-col gap-2 [&:not(:has(>:not(.contents)))]:hidden">
         <SidebarHostPressureWarning />
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
+        <DynamicWalkthroughPrompt />
         <DynamicSlot name="sidebar.footer" />
       </div>
       <SidebarUtilityMenu />

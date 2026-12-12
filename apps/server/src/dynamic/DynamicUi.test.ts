@@ -494,6 +494,47 @@ describe("DynamicUi clients", () => {
     ),
   );
 
+  it.effect("returns layout collisions on the mount report and on status", () =>
+    withDynamicUi((ui) =>
+      Effect.gen(function* () {
+        const added = yield* applyCard(ui, "card", "one");
+        assert.isTrue(added.ok);
+        const revision = added.ok ? added.revision : 0;
+        yield* connect(ui, "client-front", true);
+        const collision = {
+          kind: "overlap" as const,
+          modId: "card" as const,
+          target: "sidebar",
+          overlap: { area: 1200, rect: { x: 0, y: 0, width: 40, height: 30 } },
+          suggestion: "Put a widget that stays in sidebar.footer.",
+        };
+        const waiting = yield* ui.awaitMount("card", revision).pipe(Effect.forkChild);
+        yield* ui.recordReport({
+          clientId: "client-front",
+          report: {
+            _tag: "Mounted",
+            modId: "card",
+            revision,
+            contributions: [{ key: "slot:app.overlay:Card", mounted: true }],
+            css: null,
+            unstyledClasses: [],
+            layoutWarnings: [collision],
+            collisions: [collision],
+          },
+          canWrite: true,
+        });
+        yield* TestClock.adjust("750 millis");
+        const report = yield* Fiber.join(waiting);
+        assert.strictEqual(report.status, "mounted");
+        assert.strictEqual(report.collisions?.[0]?.target, "sidebar");
+        assert.include(DynamicUi.nextStepFor(report, []), "overlaps sidebar");
+        const status = yield* ui.status({ id: "card" });
+        assert.strictEqual(status.mods[0]?.mounts[0]?.collisions?.[0]?.target, "sidebar");
+        assert.strictEqual(status.mods[0]?.mounts[0]?.layoutWarnings?.[0]?.kind, "overlap");
+      }),
+    ),
+  );
+
   it.effect("sends a probe to one client and returns its reply", () =>
     withDynamicUi((ui) =>
       Effect.gen(function* () {

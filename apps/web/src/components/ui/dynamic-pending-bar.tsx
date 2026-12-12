@@ -35,8 +35,8 @@ function Root({
 }
 
 /**
- * Positions the bar: on the composer's top edge, or under the toolbar across the chat column
- * (`[data-chat-column]` is the positioned ancestor once the engine mounts it there).
+ * Positions the bar: on the composer's top edge, or under the toolbar in the main column.
+ * The overlay bar starts after the expanded sidebar so it does not cover the sidebar search.
  */
 function Anchor({
   placement,
@@ -50,7 +50,7 @@ function Anchor({
         "pointer-events-none flex",
         placement === "composer"
           ? "absolute inset-x-0 bottom-full justify-center px-3"
-          : "absolute inset-x-0 top-(--workspace-topbar-height) z-30",
+          : "fixed top-(--workspace-topbar-height) right-0 left-0 z-30 md:group-data-[sidebar-state=expanded]/sidebar-wrapper:left-(--sidebar-width)",
         className,
       )}
       {...props}

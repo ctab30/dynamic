@@ -19,7 +19,11 @@ export function DynamicModPage({ modId, path }: { readonly modId: string; readon
   const entry = pages.find((page) => page.modId === modId && page.pageId === pageId) ?? null;
   if (entry !== null) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col overflow-auto" data-dynamic-page={entry.key}>
+      <div
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-auto"
+        data-dynamic-page={entry.key}
+        data-dynamic-page-id={pageId}
+      >
         <ModItem entry={entry} props={{ pageId, path: rest.join("/") }} />
       </div>
     );

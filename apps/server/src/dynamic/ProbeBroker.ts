@@ -4,6 +4,7 @@ import {
   type DynamicCssMount,
   DYNAMIC_MOD_LIMITS,
   type DynamicMountClient,
+  type DynamicLayoutWarning,
   type DynamicMountReport,
   type DynamicProbe,
   type DynamicProbeResult,
@@ -54,6 +55,8 @@ interface StoredReport {
     readonly contributions: ReadonlyArray<DynamicContributionMount>;
     readonly css: DynamicCssMount | null;
     readonly unstyledClasses: ReadonlyArray<string>;
+    readonly layoutWarnings: DynamicMountReport["layoutWarnings"];
+    readonly collisions: DynamicMountReport["collisions"];
   } | null;
   errors: Array<DynamicRuntimeError>;
 }
@@ -110,6 +113,8 @@ function summarize(
     errors: stored?.errors ?? [],
     ...(stored?.mounted?.css ? { css: stored.mounted.css } : {}),
     unstyledClasses: stored?.mounted?.unstyledClasses ?? [],
+    layoutWarnings: stored?.mounted?.layoutWarnings ?? [],
+    collisions: stored?.mounted?.collisions ?? [],
   };
 }
 
@@ -261,6 +266,8 @@ export const makeProbeBroker = Effect.gen(function* () {
       readonly contributions: ReadonlyArray<DynamicContributionMount>;
       readonly css: DynamicCssMount | null;
       readonly unstyledClasses: ReadonlyArray<string>;
+      readonly layoutWarnings?: ReadonlyArray<DynamicLayoutWarning> | undefined;
+      readonly collisions?: ReadonlyArray<DynamicLayoutWarning> | undefined;
     },
   ) {
     const stored = storedFor(clientId, input.modId, input.revision);
@@ -268,6 +275,8 @@ export const makeProbeBroker = Effect.gen(function* () {
       contributions: input.contributions,
       css: input.css,
       unstyledClasses: input.unstyledClasses,
+      layoutWarnings: input.layoutWarnings ?? [],
+      collisions: input.collisions ?? [],
     };
     yield* releaseWaiters(clientId, input.modId, input.revision);
   });

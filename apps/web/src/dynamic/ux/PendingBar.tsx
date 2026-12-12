@@ -35,14 +35,19 @@ function SaveControls({ onSaveAs }: { readonly onSaveAs: () => void }) {
   const disabled = !actions.canWrite;
   if (summary.activeIsOriginal || summary.activeView === null) {
     return (
-      <Button size="xs" disabled={disabled} onClick={onSaveAs}>
+      <Button size="xs" disabled={disabled} data-dynamic-save-view="" onClick={onSaveAs}>
         {gt({ context: "dynamic ui views, button that asks for a name" })`Save as View…`}
       </Button>
     );
   }
   return (
     <Group aria-label={gt`Save changes`}>
-      <Button size="xs" disabled={disabled} onClick={() => void actions.saveView(undefined)}>
+      <Button
+        size="xs"
+        disabled={disabled}
+        data-dynamic-save-view=""
+        onClick={() => void actions.saveView(undefined)}
+      >
         {gt({ context: "dynamic ui views, button" })`Save to ${{ name: summary.activeView.name }}`}
       </Button>
       <GroupSeparator />

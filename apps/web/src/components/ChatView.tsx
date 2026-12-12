@@ -4259,7 +4259,7 @@ export default function ChatView(props: ChatViewProps) {
                   className="group/composer-stack pointer-events-auto relative z-10 mx-auto w-full max-w-(--chat-content-max-width)"
                 >
                   {isDraftHeroState ? null : (
-                    <div className="absolute inset-x-0 bottom-full flex flex-col">
+                    <div className="absolute inset-x-0 bottom-full flex w-full min-w-0 flex-col">
                       <DynamicSlot name="composer.above" context={dynamicSlotContext} />
                       <DynamicComposerPendingBar />
                     </div>
